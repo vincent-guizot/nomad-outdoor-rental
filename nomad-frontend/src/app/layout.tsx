@@ -1,33 +1,29 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/oswald";
 import "./globals.css";
 import { Providers } from "./providers";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Header } from "@/components/layout/header";
+import { BRAND_950_HEX } from "@/styles/meta-colors";
 
-// Metadata minimal untuk sekarang — detail SEO (OG image, description
-// per-halaman, sitemap, dll) sengaja ditunda sampai fase SEO.
+// Metadata dasar. Halaman detail (produk, journal, koleksi) menambahkan
+// title/description sendiri lewat generateMetadata.
 export const metadata: Metadata = {
-  title: "Nomad — Gear for the Journey",
-  description: "Premium outdoor gear for every adventure.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:5100"),
+  title: { default: "Nomad — Gear for the Journey", template: "%s · Nomad" },
+  description: "Premium outdoor gear to buy or rent. Built for the wild, trusted by explorers.",
+  icons: { icon: "/favicon.svg" },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: BRAND_950_HEX,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <Providers>
-          <div className="flex min-h-screen">
-            <Sidebar />
-            <div className="flex-1 flex flex-col">
-              <Header />
-              <main className="flex-1 p-6">{children}</main>
-            </div>
-          </div>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

@@ -8,7 +8,7 @@
 
 **Pages Included**
 
-• Product Detail
+- Product Detail
 
 ---
 
@@ -20,13 +20,10 @@ Unlike a traditional e-commerce product page, Nomad should present products as p
 
 The page should answer four questions immediately:
 
-• What is this product?
-
-• Why should I choose it?
-
-• Can I buy or rent it?
-
-• Is it suitable for my next adventure?
+- What is this product?
+- Why should I choose it?
+- Can I buy or rent it?
+- Is it suitable for my next adventure?
 
 The experience should feel premium, informative, editorial, and trustworthy.
 
@@ -692,16 +689,11 @@ Users should confidently decide whether the product is suitable for their next a
 
 Every interaction should reinforce the Nomad brand values:
 
-• Premium
-
-• Minimal
-
-• Calm
-
-• Trustworthy
-
-• Nature Inspired
-
-• Adventure Focused
+- Premium
+- Minimal
+- Calm
+- Trustworthy
+- Nature Inspired
+- Adventure Focused
 
 The page should encourage exploration, educate users about the equipment, and provide a seamless path to purchase or rental through elegant layouts, generous whitespace, immersive photography, and subtle interactions.

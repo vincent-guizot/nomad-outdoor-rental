@@ -8,13 +8,10 @@
 
 **Pages Included**
 
-• Rent
-
-• Payment
-
-• Transactions
-
-• About
+- Rent
+- Payment
+- Transactions
+- About
 
 ---
 
@@ -28,17 +25,12 @@ The experience should be seamless, trustworthy, transparent, and premium.
 
 Users should always understand:
 
-• What they are purchasing or renting
-
-• What happens next
-
-• Current order status
-
-• Rental timeline
-
-• Payment status
-
-• Return process
+- What they are purchasing or renting
+- What happens next
+- Current order status
+- Rental timeline
+- Payment status
+- Return process
 
 Every step should reduce uncertainty.
 
@@ -824,14 +816,10 @@ Every interaction should reduce uncertainty.
 
 Users should always know:
 
-• What they ordered
-
-• What they rented
-
-• Current status
-
-• Next step
-
-• Estimated timeline
+- What they ordered
+- What they rented
+- Current status
+- Next step
+- Estimated timeline
 
 Commerce should feel calm, trustworthy, premium, and effortless—reflecting Nomad's identity as a modern outdoor gear ecosystem rather than a conventional online store.

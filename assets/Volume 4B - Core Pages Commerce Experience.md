@@ -8,11 +8,9 @@
 
 **Pages Included**
 
-• Shop
-
-• Categories
-
-• Collections
+- Shop
+- Categories
+- Collections
 
 ---
 

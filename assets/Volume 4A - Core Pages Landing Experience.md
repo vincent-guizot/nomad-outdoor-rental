@@ -8,9 +8,8 @@
 
 **Pages Included**
 
-• Splash / Landing Page
-
-• Home Dashboard
+- Splash / Landing Page
+- Home Dashboard
 
 ---
 
@@ -20,13 +19,10 @@ The Landing Experience is the emotional entrance to the Nomad ecosystem.
 
 Users should immediately understand:
 
-• What Nomad is
-
-• Why it exists
-
-• What they can do
-
-• Feel inspired to start an adventure
+- What Nomad is
+- Why it exists
+- What they can do
+- Feel inspired to start an adventure
 
 The first impression should feel like opening the door of a cozy mountain cabin before beginning a journey.
 

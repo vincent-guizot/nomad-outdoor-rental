@@ -75,12 +75,12 @@ To become Southeast Asia's most trusted outdoor gear ecosystem by delivering pre
 
 # 4. Mission
 
-• Provide high-quality outdoor gear.
-• Simplify gear rental.
-• Encourage sustainable outdoor lifestyles.
-• Inspire people through educational journals.
-• Build a strong outdoor community.
-• Deliver a premium digital shopping experience.
+- Provide high-quality outdoor gear.
+- Simplify gear rental.
+- Encourage sustainable outdoor lifestyles.
+- Inspire people through educational journals.
+- Build a strong outdoor community.
+- Deliver a premium digital shopping experience.
 
 ---
 
@@ -112,16 +112,16 @@ Professional.
 
 ## Personality Traits
 
-• Premium
-• Modern
-• Natural
-• Minimal
-• Reliable
-• Calm
-• Intelligent
-• Friendly
-• Sustainable
-• Adventurous
+- Premium
+- Modern
+- Natural
+- Minimal
+- Reliable
+- Calm
+- Intelligent
+- Friendly
+- Sustainable
+- Adventurous
 
 ---
 
@@ -177,32 +177,32 @@ Nomad supports explorers at every skill level.
 
 ## Occupation
 
-• Software Engineer
-• Designer
-• Freelancer
-• Entrepreneur
-• Photographer
-• Remote Worker
-• Digital Nomad
-• Content Creator
-• University Student
+- Software Engineer
+- Designer
+- Freelancer
+- Entrepreneur
+- Photographer
+- Remote Worker
+- Digital Nomad
+- Content Creator
+- University Student
 
 ---
 
 ## Interests
 
-• Hiking
-• Camping
-• Backpacking
-• Trekking
-• Traveling
-• Road Trips
-• Photography
-• Coffee Brewing
-• Nature
-• Mountains
-• Lakes
-• National Parks
+- Hiking
+- Camping
+- Backpacking
+- Trekking
+- Traveling
+- Road Trips
+- Photography
+- Coffee Brewing
+- Nature
+- Mountains
+- Lakes
+- National Parks
 
 ---
 
@@ -232,10 +232,10 @@ Travels to mountains every month.
 
 Needs:
 
-• Gear rental
-• Compact camping equipment
-• Travel inspiration
-• Product recommendations
+- Gear rental
+- Compact camping equipment
+- Travel inspiration
+- Product recommendations
 
 ---
 
@@ -253,11 +253,11 @@ Purchases premium equipment.
 
 Needs:
 
-• Fast delivery
-• Premium products
-• Warranty
-• Membership
-• Order history
+- Fast delivery
+- Premium products
+- Warranty
+- Membership
+- Order history
 
 ---
 
@@ -275,10 +275,10 @@ Limited budget.
 
 Needs:
 
-• Rental equipment
-• Educational articles
-• Beginner guides
-• Affordable options
+- Rental equipment
+- Educational articles
+- Beginner guides
+- Affordable options
 
 ---
 
@@ -313,12 +313,12 @@ Examples:
 
 Tone should always feel:
 
-• Calm
-• Friendly
-• Inspiring
-• Helpful
-• Professional
-• Premium
+- Calm
+- Friendly
+- Inspiring
+- Helpful
+- Professional
+- Premium
 
 ---
 
@@ -492,16 +492,16 @@ Avoid stock-photo clichés whenever possible.
 
 Preferred environments:
 
-• Mountains
-• Forests
-• Lakes
-• Rivers
-• National Parks
-• Campsites
-• Sunrise
-• Sunset
-• Golden Hour
-• Misty Morning
+- Mountains
+- Forests
+- Lakes
+- Rivers
+- National Parks
+- Campsites
+- Sunrise
+- Sunset
+- Golden Hour
+- Misty Morning
 
 ---
 
@@ -509,14 +509,14 @@ Lifestyle Photography
 
 Show real people:
 
-• Hiking
-• Setting up tents
-• Brewing coffee
-• Cooking outdoors
-• Walking through forests
-• Carrying backpacks
-• Reading maps
-• Sitting around campfires
+- Hiking
+- Setting up tents
+- Brewing coffee
+- Cooking outdoors
+- Walking through forests
+- Carrying backpacks
+- Reading maps
+- Sitting around campfires
 
 ---
 
@@ -536,12 +536,12 @@ Minimal styling.
 
 Avoid:
 
-• Cartoon illustrations
-• Neon colors
-• Overly saturated images
-• Unrealistic AI fantasy scenes
-• Busy backgrounds
-• Low-resolution images
+- Cartoon illustrations
+- Neon colors
+- Overly saturated images
+- Unrealistic AI fantasy scenes
+- Busy backgrounds
+- Low-resolution images
 
 ---
 
@@ -633,13 +633,13 @@ Nomad equips every journey.
 
 Every future design should achieve the following goals:
 
-• Feel premium without being intimidating.
-• Use nature as the primary visual inspiration.
-• Prioritize clarity over decoration.
-• Encourage outdoor exploration.
-• Support both shopping and rental experiences.
-• Deliver a consistent ecosystem across every page.
-• Maintain a timeless design that still feels modern years from now.
+- Feel premium without being intimidating.
+- Use nature as the primary visual inspiration.
+- Prioritize clarity over decoration.
+- Encourage outdoor exploration.
+- Support both shopping and rental experiences.
+- Deliver a consistent ecosystem across every page.
+- Maintain a timeless design that still feels modern years from now.
 
 ---
 

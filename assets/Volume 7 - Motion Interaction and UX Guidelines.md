@@ -25,15 +25,11 @@ Not technology.
 
 Animations should resemble:
 
-• Wind
-
-• Water
-
-• Clouds
-
-• Sunrise
-
-• Slow camera movement
+- Wind
+- Water
+- Clouds
+- Sunrise
+- Slow camera movement
 
 Never use aggressive or playful animations.
 

@@ -67,26 +67,26 @@ No clutter.
 
 Design Style
 
-• Modern
-• Premium
-• Minimal
-• Scandinavian
-• Outdoor
-• Calm
-• Elegant
-• Editorial
-• Nature Inspired
+- Modern
+- Premium
+- Minimal
+- Scandinavian
+- Outdoor
+- Calm
+- Elegant
+- Editorial
+- Nature Inspired
 
 Visual Inspiration
 
-• Patagonia
-• REI
-• Arc'teryx
-• Fjällräven
-• Apple
-• Airbnb
-• Linear
-• Stripe
+- Patagonia
+- REI
+- Arc'teryx
+- Fjällräven
+- Apple
+- Airbnb
+- Linear
+- Stripe
 
 ---
 
@@ -98,7 +98,7 @@ Forest Green
 
 HEX
 
-#355E3B
+`#355E3B`
 
 Usage
 
@@ -120,7 +120,7 @@ Deep Forest
 
 HEX
 
-#1F3A2E
+`#1F3A2E`
 
 Usage
 
@@ -140,7 +140,7 @@ Olive
 
 HEX
 
-#5F7147
+`#5F7147`
 
 Usage
 
@@ -158,7 +158,7 @@ Moss
 
 HEX
 
-#87986A
+`#87986A`
 
 Usage
 
@@ -176,7 +176,7 @@ Warm White
 
 HEX
 
-#FAFAF8
+`#FAFAF8`
 
 Default page background.
 
@@ -188,7 +188,7 @@ Cream
 
 HEX
 
-#F7F4ED
+`#F7F4ED`
 
 Cards
 
@@ -202,7 +202,7 @@ Forms
 
 HEX
 
-#E7E2D8
+`#E7E2D8`
 
 Very soft borders.
 
@@ -212,7 +212,7 @@ Very soft borders.
 
 HEX
 
-#ECE8E1
+`#ECE8E1`
 
 Used between sections.
 
@@ -222,7 +222,7 @@ Used between sections.
 
 HEX
 
-#1C1C1C
+`#1C1C1C`
 
 ---
 
@@ -230,7 +230,7 @@ HEX
 
 HEX
 
-#666666
+`#666666`
 
 ---
 
@@ -238,7 +238,7 @@ HEX
 
 HEX
 
-#9A9A9A
+`#9A9A9A`
 
 ---
 
@@ -246,7 +246,7 @@ HEX
 
 HEX
 
-#2E7D32
+`#2E7D32`
 
 ---
 
@@ -254,7 +254,7 @@ HEX
 
 HEX
 
-#D4A017
+`#D4A017`
 
 ---
 
@@ -262,7 +262,7 @@ HEX
 
 HEX
 
-#C0392B
+`#C0392B`
 
 ---
 
@@ -270,7 +270,7 @@ HEX
 
 HEX
 
-#2563EB
+`#2563EB`
 
 ---
 
@@ -648,7 +648,7 @@ Width
 
 Background
 
-#1F3A2E
+`#1F3A2E`
 
 Text
 

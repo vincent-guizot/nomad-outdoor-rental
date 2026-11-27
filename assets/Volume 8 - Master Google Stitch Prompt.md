@@ -182,63 +182,63 @@ Primary
 
 Forest Green
 
-#355E3B
+`#355E3B`
 
 Primary Dark
 
-#1F3A2E
+`#1F3A2E`
 
 Secondary
 
-#5F7147
+`#5F7147`
 
 Accent
 
-#87986A
+`#87986A`
 
 Background
 
-#FAFAF8
+`#FAFAF8`
 
 Surface
 
-#F7F4ED
+`#F7F4ED`
 
 Border
 
-#E7E2D8
+`#E7E2D8`
 
 Divider
 
-#ECE8E1
+`#ECE8E1`
 
 Text
 
-#1C1C1C
+`#1C1C1C`
 
 Secondary Text
 
-#666666
+`#666666`
 
 Muted Text
 
-#9A9A9A
+`#9A9A9A`
 
 Success
 
-#2E7D32
+`#2E7D32`
 
 Warning
 
-#D4A017
+`#D4A017`
 
 Error
 
-#C0392B
+`#C0392B`
 
 Information
 
-#2563EB
+`#2563EB`
 
 ---
 

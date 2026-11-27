@@ -15,14 +15,14 @@ This document defines every reusable UI component used across the Nomad ecosyste
 
 Every component should follow these principles:
 
-• Reusable
-• Accessible
-• Minimal
-• Consistent
-• Responsive
-• Premium
-• Easy to Scan
-• Photography First
+- Reusable
+- Accessible
+- Minimal
+- Consistent
+- Responsive
+- Premium
+- Easy to Scan
+- Photography First
 
 Components should never compete for attention.
 
@@ -64,21 +64,21 @@ Top Left
 
 Menu Items
 
-• Home
-• Shop
-• Categories
-• Rent
-• Collections
-• Journal
-• Transactions
-• About
+- Home
+- Shop
+- Categories
+- Rent
+- Collections
+- Journal
+- Transactions
+- About
 
 Bottom Navigation
 
-• Wishlist
-• Notifications
-• Cart
-• Profile
+- Wishlist
+- Notifications
+- Cart
+- Profile
 
 Interaction
 

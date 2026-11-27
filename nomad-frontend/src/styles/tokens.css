@@ -1,0 +1,124 @@
+/*
+ * Nomad design tokens — SATU-SATUNYA file yang boleh berisi nilai warna mentah.
+ * Komponen hanya memakai kelas Tailwind yang membaca token di bawah
+ * (bg-card, text-ink, bg-brand-800, text-success, …). Lihat tailwind.config.ts.
+ *
+ * Format warna "R G B" (tanpa rgb()) supaya Tailwind bisa menambah opacity: bg-brand-800/50.
+ *
+ * 1. Brand scale   — skala hijau Nomad (Volume 2 — Design System)
+ * 2. Semantic      — peran warna (background, foreground, primary, success, …) + mitra & swatch produk
+ * 3. Typography    — keluarga font
+ * 4. Shape         — radius & bayangan
+ *
+ * Dark mode: override token semantik di bawah :root[data-theme="dark"].
+ */
+
+:root {
+  /* ------------------------------------------------------------------ 1. Brand scale */
+  --color-brand-50: 244 246 240;
+  --color-brand-100: 233 238 228;
+  --color-brand-200: 199 212 195;
+  --color-brand-300: 169 184 154;
+  --color-brand-400: 135 152 106; /* Accent / Sage  #87986A */
+  --color-brand-500: 79 112 82;
+  --color-brand-600: 53 94 59; /* Primary / Forest Green #355E3B */
+  --color-brand-700: 44 69 48;
+  --color-brand-800: 31 58 46; /* Primary Dark / Deep Forest #1F3A2E */
+  --color-brand-900: 22 36 28;
+  --color-brand-950: 16 28 20; /* Sidebar */
+
+  /* ------------------------------------------------------------------ 2. Semantic */
+  --color-background: 247 245 239; /* #F7F5EF cream */
+  --color-foreground: 28 28 28; /* #1C1C1C */
+  --color-card: 255 255 255;
+  --color-surface: 241 238 230;
+  --color-border: 231 226 216; /* #E7E2D8 */
+  --color-muted: 102 102 102; /* #666666 */
+  --color-subtle: 154 154 154; /* #9A9A9A */
+  --color-white: 255 255 255;
+  --color-black: 0 0 0;
+
+  --color-primary: var(--color-brand-600);
+  --color-primary-hover: var(--color-brand-700);
+  --color-primary-foreground: 255 255 255;
+  --color-secondary: 95 113 71; /* Olive #5F7147 */
+  --color-accent: 201 168 118; /* Sand */
+  --color-accent-light: 226 211 178;
+  --color-accent-foreground: 107 83 38;
+
+  --color-success: 46 125 50;
+  --color-success-light: 232 244 233;
+  --color-warning: 212 160 23;
+  --color-warning-light: 253 246 222;
+  --color-warning-foreground: 156 98 8;
+  --color-destructive: 192 57 43;
+  --color-destructive-light: 252 236 234;
+  --color-info: 37 99 235;
+  --color-info-light: 234 241 254;
+
+  /* Latar gelap di belakang teks hero (foto memudar ke warna ini) */
+  --color-scrim: 29 27 24;
+
+  /* Warna mitra (logo pembayaran & login sosial) */
+  --color-partner-visa: 26 31 113;
+  --color-partner-mastercard: 235 0 27;
+  --color-partner-mastercard-alt: 247 158 27;
+  --color-partner-amex: 46 119 188;
+  --color-partner-jcb: 14 76 150;
+  --color-partner-paypal: 0 48 135;
+  --color-partner-gopay: 0 174 214;
+  --color-partner-ovo: 76 52 148;
+  --color-partner-dana: 17 142 234;
+  --color-partner-atome: 229 247 74;
+  --color-partner-google-blue: 66 133 244;
+  --color-partner-google-green: 52 168 83;
+  --color-partner-google-yellow: 251 188 5;
+  --color-partner-google-red: 234 67 53;
+  --color-partner-facebook: 24 119 242;
+
+  /* Swatch warna varian produk */
+  --color-swatch-green: 47 74 50;
+  --color-swatch-grey: 124 124 124;
+  --color-swatch-red: 139 35 35;
+  --color-swatch-black: 28 28 28;
+  --color-swatch-blue: 31 78 121;
+  --color-swatch-brown: 107 74 43;
+  --color-swatch-orange: 200 100 42;
+  --color-swatch-navy: 29 43 74;
+  --color-swatch-silver: 192 192 192;
+  --color-swatch-clear: 232 238 240;
+  --color-swatch-default: 153 153 153;
+
+  /* ------------------------------------------------------------------ 3. Typography */
+  --font-body: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-heading: "Manrope Variable", Manrope, system-ui, sans-serif; /* Volume 2: Manrope untuk heading */
+  --font-display: "Oswald Variable", Oswald, Impact, sans-serif; /* judul hero condensed (mockup) */
+
+  /* ------------------------------------------------------------------ 4. Shape */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(var(--color-brand-950) / 0.04), 0 2px 8px rgb(var(--color-brand-950) / 0.04);
+  --shadow-lift: 0 8px 24px rgb(var(--color-brand-950) / 0.1);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-background: 15 22 18;
+  --color-foreground: 236 240 232;
+  --color-card: 23 33 27;
+  --color-surface: 30 43 35;
+  --color-border: 45 61 50;
+  --color-muted: 170 180 168;
+  --color-subtle: 122 134 122;
+
+  --color-accent-foreground: 226 211 178;
+  --color-success-light: 30 52 34;
+  --color-warning-light: 58 48 20;
+  --color-warning-foreground: 240 196 90;
+  --color-destructive-light: 64 30 27;
+  --color-info-light: 25 38 66;
+
+  color-scheme: dark;
+}

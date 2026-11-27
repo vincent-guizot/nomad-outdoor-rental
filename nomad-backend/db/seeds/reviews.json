@@ -1,0 +1,353 @@
+[
+  {
+    "productId": 38,
+    "userId": 63,
+    "userName": "Noah C.",
+    "rating": 4,
+    "title": "Very good value",
+    "body": "Does what it promises. Used it on a rainy week in Scotland; a few details could be more refined.",
+    "createdAt": "2026-01-07T17:44:00.000Z"
+  },
+  {
+    "productId": 8,
+    "userId": 4,
+    "userName": "Jake M.",
+    "rating": 5,
+    "title": "Worth every penny",
+    "body": "Used it on a desert trip in Moab and it performed flawlessly. Quality is obvious the moment you unpack it.",
+    "createdAt": "2026-01-10T20:51:00.000Z"
+  },
+  {
+    "productId": 33,
+    "userId": 11,
+    "userName": "Valentina N.",
+    "rating": 5,
+    "title": "Exceeded expectations",
+    "body": "Took it on a rainy week in Scotland. Light, well made, and easy to use even with cold hands.",
+    "createdAt": "2026-01-16T21:46:00.000Z"
+  },
+  {
+    "productId": 24,
+    "userId": 37,
+    "userName": "Elijah R.",
+    "rating": 5,
+    "title": "Bombproof",
+    "body": "Three weekends in and still looks new. Survived a desert trip in Moab without a scratch.",
+    "createdAt": "2026-01-11T19:55:00.000Z"
+  },
+  {
+    "productId": 12,
+    "userId": 14,
+    "userName": "Sofia R.",
+    "rating": 5,
+    "title": "Bombproof",
+    "body": "Three weekends in and still looks new. Survived an Appalachian Trail section without a scratch.",
+    "createdAt": "2026-01-30T16:42:00.000Z"
+  },
+  {
+    "productId": 8,
+    "userId": 48,
+    "userName": "Mei W.",
+    "rating": 5,
+    "title": "New favorite piece of kit",
+    "body": "After a Zion overnight I can say this earned a permanent spot in my pack.",
+    "createdAt": "2026-01-25T09:49:00.000Z"
+  },
+  {
+    "productId": 13,
+    "userId": 41,
+    "userName": "Maya K.",
+    "rating": 5,
+    "title": "Exceeded expectations",
+    "body": "Took it on a Lake District loop. Light, well made, and easy to use even with cold hands.",
+    "createdAt": "2026-01-30T20:55:00.000Z"
+  },
+  {
+    "productId": 32,
+    "userId": 53,
+    "userName": "Ruby M.",
+    "rating": 5,
+    "title": "Worth every penny",
+    "body": "Used it on the Kepler Track and it performed flawlessly. Quality is obvious the moment you unpack it.",
+    "createdAt": "2026-01-29T13:57:00.000Z"
+  },
+  {
+    "productId": 25,
+    "userId": 23,
+    "userName": "Hiro C.",
+    "rating": 5,
+    "title": "New favorite piece of kit",
+    "body": "After the Kepler Track I can say this earned a permanent spot in my pack.",
+    "createdAt": "2026-02-18T08:57:00.000Z"
+  },
+  {
+    "productId": 21,
+    "userId": 23,
+    "userName": "Hiro C.",
+    "rating": 5,
+    "title": "New favorite piece of kit",
+    "body": "After a weekend in the Rockies I can say this earned a permanent spot in my pack.",
+    "createdAt": "2026-03-04T11:46:00.000Z"
+  },
+  {
+    "productId": 29,
+    "userId": 37,
+    "userName": "Elijah R.",
+    "rating": 5,
+    "title": "Exceeded expectations",
+    "body": "Took it on a Zion overnight. Light, well made, and easy to use even with cold hands.",
+    "createdAt": "2026-03-26T14:43:00.000Z"
+  },
+  {
+    "productId": 18,
+    "userId": 45,
+    "userName": "Noah S.",
+    "rating": 5,
+    "title": "New favorite piece of kit",
+    "body": "After an Appalachian Trail section I can say this earned a permanent spot in my pack.",
+    "createdAt": "2026-03-25T14:49:00.000Z"
+  },
+  {
+    "productId": 9,
+    "userId": 1,
+    "userName": "Vincent G.",
+    "rating": 4,
+    "title": "Great, with one small gripe",
+    "body": "Solid performer on a weekend in the Rockies. Only wish it packed down a little smaller.",
+    "createdAt": "2026-05-03T21:56:00.000Z"
+  },
+  {
+    "productId": 9,
+    "userId": 5,
+    "userName": "Olivia R.",
+    "rating": 4,
+    "title": "Would buy again",
+    "body": "Comfortable and reliable on a Lake District loop. Took a bit of practice to get the setup right.",
+    "createdAt": "2026-05-27T12:41:00.000Z"
+  },
+  {
+    "productId": 15,
+    "userId": 22,
+    "userName": "Lucas B.",
+    "rating": 5,
+    "title": "New favorite piece of kit",
+    "body": "After a Lake District loop I can say this earned a permanent spot in my pack.",
+    "createdAt": "2026-05-21T12:45:00.000Z"
+  },
+  {
+    "productId": 7,
+    "userId": 48,
+    "userName": "Mei W.",
+    "rating": 4,
+    "title": "Very good value",
+    "body": "Does what it promises. Used it on an alpine hut-to-hut trek; a few details could be more refined.",
+    "createdAt": "2026-06-23T09:40:00.000Z"
+  },
+  {
+    "productId": 29,
+    "userId": 59,
+    "userName": "Mateo P.",
+    "rating": 3,
+    "title": "Mixed feelings",
+    "body": "Works, but I had to fiddle with it a lot on a Lake District loop.",
+    "createdAt": "2026-06-24T13:54:00.000Z"
+  },
+  {
+    "productId": 23,
+    "userId": 39,
+    "userName": "Mia N.",
+    "rating": 5,
+    "title": "Bombproof",
+    "body": "Three weekends in and still looks new. Survived a Pacific Crest Trail section without a scratch.",
+    "createdAt": "2026-07-17T17:41:00.000Z"
+  },
+  {
+    "productId": 19,
+    "userId": 64,
+    "userName": "Ethan B.",
+    "rating": 4,
+    "title": "Would buy again",
+    "body": "Comfortable and reliable on a family car-camping weekend. Took a bit of practice to get the setup right.",
+    "createdAt": "2026-07-08T17:51:00.000Z"
+  },
+  {
+    "productId": 22,
+    "userId": 62,
+    "userName": "Sofia F.",
+    "rating": 5,
+    "title": "Bombproof",
+    "body": "Three weekends in and still looks new. Survived a desert trip in Moab without a scratch.",
+    "createdAt": "2026-08-11T15:51:00.000Z"
+  },
+  {
+    "productId": 27,
+    "userId": 8,
+    "userName": "Jade L.",
+    "rating": 5,
+    "title": "Exceeded expectations",
+    "body": "Took it on an alpine hut-to-hut trek. Light, well made, and easy to use even with cold hands.",
+    "createdAt": "2026-08-28T20:48:00.000Z"
+  },
+  {
+    "productId": 11,
+    "userId": 62,
+    "userName": "Sofia F.",
+    "rating": 5,
+    "title": "New favorite piece of kit",
+    "body": "After the Kepler Track I can say this earned a permanent spot in my pack.",
+    "createdAt": "2026-09-07T15:48:00.000Z"
+  },
+  {
+    "productId": 5,
+    "userId": 43,
+    "userName": "Hannah C.",
+    "rating": 5,
+    "title": "New favorite piece of kit",
+    "body": "After a family car-camping weekend I can say this earned a permanent spot in my pack.",
+    "createdAt": "2026-09-12T16:45:00.000Z"
+  },
+  {
+    "productId": 1,
+    "userId": 51,
+    "userName": "Ana N.",
+    "rating": 5,
+    "title": "Worth every penny",
+    "body": "Used it on an Appalachian Trail section and it performed flawlessly. Quality is obvious the moment you unpack it.",
+    "createdAt": "2026-09-22T19:41:00.000Z"
+  },
+  {
+    "productId": 35,
+    "userId": 46,
+    "userName": "Hiro B.",
+    "rating": 4,
+    "title": "Very good value",
+    "body": "Does what it promises. Used it on a weekend in the Rockies; a few details could be more refined.",
+    "createdAt": "2026-09-20T21:56:00.000Z"
+  },
+  {
+    "productId": 37,
+    "userId": 64,
+    "userName": "Ethan B.",
+    "rating": 5,
+    "title": "Bombproof",
+    "body": "Three weekends in and still looks new. Survived a weekend in the Rockies without a scratch.",
+    "createdAt": "2026-09-30T10:47:00.000Z"
+  },
+  {
+    "productId": 33,
+    "userId": 59,
+    "userName": "Mateo P.",
+    "rating": 5,
+    "title": "Worth every penny",
+    "body": "Used it on a desert trip in Moab and it performed flawlessly. Quality is obvious the moment you unpack it.",
+    "createdAt": "2026-09-27T13:56:00.000Z"
+  },
+  {
+    "productId": 32,
+    "userId": 22,
+    "userName": "Lucas B.",
+    "rating": 5,
+    "title": "New favorite piece of kit",
+    "body": "After a Lake District loop I can say this earned a permanent spot in my pack.",
+    "createdAt": "2026-10-23T15:41:00.000Z"
+  },
+  {
+    "productId": 15,
+    "userId": 63,
+    "userName": "Noah C.",
+    "rating": 3,
+    "title": "Decent but not perfect",
+    "body": "Fine for an alpine hut-to-hut trek, but heavier than I expected for the price.",
+    "createdAt": "2026-11-12T09:40:00.000Z"
+  },
+  {
+    "productId": 41,
+    "userId": 9,
+    "userName": "Chloe C.",
+    "rating": 4,
+    "title": "Would buy again",
+    "body": "Comfortable and reliable on a Yosemite backpacking trip. Took a bit of practice to get the setup right.",
+    "createdAt": "2026-10-30T15:56:00.000Z"
+  },
+  {
+    "productId": 24,
+    "userId": 62,
+    "userName": "Sofia F.",
+    "rating": 5,
+    "title": "Worth every penny",
+    "body": "Used it on a family car-camping weekend and it performed flawlessly. Quality is obvious the moment you unpack it.",
+    "createdAt": "2026-11-14T08:41:00.000Z"
+  },
+  {
+    "productId": 1,
+    "userId": 22,
+    "userName": "Lucas B.",
+    "rating": 5,
+    "title": "Exceeded expectations",
+    "body": "Took it on a desert trip in Moab. Light, well made, and easy to use even with cold hands.",
+    "createdAt": "2026-11-14T18:49:00.000Z"
+  },
+  {
+    "productId": 32,
+    "userId": 43,
+    "userName": "Hannah C.",
+    "rating": 3,
+    "title": "Decent but not perfect",
+    "body": "Fine for a Lake District loop, but heavier than I expected for the price.",
+    "createdAt": "2026-11-09T10:53:00.000Z"
+  },
+  {
+    "productId": 24,
+    "userId": 24,
+    "userName": "Yuki M.",
+    "rating": 5,
+    "title": "Worth every penny",
+    "body": "Used it on a Banff canoe trip and it performed flawlessly. Quality is obvious the moment you unpack it.",
+    "createdAt": "2026-11-20T19:49:00.000Z"
+  },
+  {
+    "productId": 18,
+    "userId": 50,
+    "userName": "Nora W.",
+    "rating": 4,
+    "title": "Very good value",
+    "body": "Does what it promises. Used it on an Appalachian Trail section; a few details could be more refined.",
+    "createdAt": "2026-11-17T18:55:00.000Z"
+  },
+  {
+    "productId": 25,
+    "userId": 49,
+    "userName": "Tom B.",
+    "rating": 5,
+    "title": "Exceeded expectations",
+    "body": "Took it on a Yosemite backpacking trip. Light, well made, and easy to use even with cold hands.",
+    "createdAt": "2026-11-16T21:57:00.000Z"
+  },
+  {
+    "productId": 26,
+    "userId": 55,
+    "userName": "Maya B.",
+    "rating": 4,
+    "title": "Great, with one small gripe",
+    "body": "Solid performer on a Lake District loop. Only wish it packed down a little smaller.",
+    "createdAt": "2026-11-19T11:55:00.000Z"
+  },
+  {
+    "productId": 3,
+    "userId": 55,
+    "userName": "Maya B.",
+    "rating": 5,
+    "title": "Worth every penny",
+    "body": "Used it on a family car-camping weekend and it performed flawlessly. Quality is obvious the moment you unpack it.",
+    "createdAt": "2026-11-22T22:54:00.000Z"
+  },
+  {
+    "productId": 25,
+    "userId": 24,
+    "userName": "Yuki M.",
+    "rating": 5,
+    "title": "Worth every penny",
+    "body": "Used it on a rainy week in Scotland and it performed flawlessly. Quality is obvious the moment you unpack it.",
+    "createdAt": "2026-11-23T17:56:00.000Z"
+  }
+]

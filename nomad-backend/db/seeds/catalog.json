@@ -1,0 +1,4778 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Tents",
+      "slug": "tents",
+      "icon": "tents_and_shelters",
+      "tagline": "Shelter for every adventure",
+      "image": "/images/categories/tents.jpg"
+    },
+    {
+      "id": 2,
+      "name": "Backpacks",
+      "slug": "backpacks",
+      "icon": "backpacks_and_bags",
+      "tagline": "Carry comfort, go further",
+      "image": "/images/categories/backpacks.jpg"
+    },
+    {
+      "id": 3,
+      "name": "Sleeping",
+      "slug": "sleeping",
+      "icon": "sleeping_gear",
+      "tagline": "Rest well, explore more",
+      "image": "/images/categories/sleeping.jpg"
+    },
+    {
+      "id": 4,
+      "name": "Cooking",
+      "slug": "cooking",
+      "icon": "camp_kitchen",
+      "tagline": "Fuel your adventure",
+      "image": "/images/categories/cooking.jpg"
+    },
+    {
+      "id": 5,
+      "name": "Clothing",
+      "slug": "clothing",
+      "icon": "outdoor_clothing",
+      "tagline": "Wear it. Live it. Explore it.",
+      "image": "/images/categories/clothing.jpg"
+    },
+    {
+      "id": 6,
+      "name": "Footwear",
+      "slug": "footwear",
+      "icon": "footwear",
+      "tagline": "Steps to new horizons",
+      "image": "/images/categories/footwear.jpg"
+    },
+    {
+      "id": 7,
+      "name": "Accessories",
+      "slug": "accessories",
+      "icon": "camp_accessories",
+      "tagline": "Small gear, big difference",
+      "image": "/images/categories/accessories.jpg"
+    },
+    {
+      "id": 8,
+      "name": "Tools",
+      "slug": "tools",
+      "icon": "tools_and_repair",
+      "tagline": "Be prepared, always",
+      "image": "/images/categories/tools.jpg"
+    }
+  ],
+  "outdoorActivities": [
+    {
+      "id": 1,
+      "slug": "hiking",
+      "name": "Hiking",
+      "icon": "hiking",
+      "description": "Day hikes and trail walks"
+    },
+    {
+      "id": 2,
+      "slug": "trekking",
+      "name": "Trekking",
+      "icon": "trekking",
+      "description": "Multi-day treks"
+    },
+    {
+      "id": 3,
+      "slug": "camping",
+      "name": "Camping",
+      "icon": "camping",
+      "description": "Car and campground camping"
+    },
+    {
+      "id": 4,
+      "slug": "wild-camping",
+      "name": "Wild Camping",
+      "icon": "wild_camping",
+      "description": "Off-grid nights under the stars"
+    },
+    {
+      "id": 5,
+      "slug": "mountaineering",
+      "name": "Mountaineering",
+      "icon": "mountaineering",
+      "description": "Alpine routes and summits"
+    },
+    {
+      "id": 6,
+      "slug": "expedition",
+      "name": "Expedition",
+      "icon": "expedition",
+      "description": "Long, remote adventures"
+    },
+    {
+      "id": 7,
+      "slug": "rock-climbing",
+      "name": "Rock Climbing",
+      "icon": "rock_climbing",
+      "description": "Crags and multi-pitch"
+    },
+    {
+      "id": 8,
+      "slug": "bouldering",
+      "name": "Bouldering",
+      "icon": "bouldering",
+      "description": "Short, powerful problems"
+    },
+    {
+      "id": 9,
+      "slug": "kayaking",
+      "name": "Kayaking",
+      "icon": "kayaking",
+      "description": "Lakes, rivers and coasts"
+    },
+    {
+      "id": 10,
+      "slug": "canoeing",
+      "name": "Canoeing",
+      "icon": "canoeing",
+      "description": "Paddling and portages"
+    },
+    {
+      "id": 11,
+      "slug": "fishing",
+      "name": "Fishing",
+      "icon": "fishing",
+      "description": "Alpine lakes and rivers"
+    },
+    {
+      "id": 12,
+      "slug": "cycling",
+      "name": "Cycling",
+      "icon": "cycling",
+      "description": "Bikepacking and touring"
+    },
+    {
+      "id": 13,
+      "slug": "overlanding",
+      "name": "Overlanding",
+      "icon": "overlanding",
+      "description": "Road trips and vehicle camping"
+    },
+    {
+      "id": 14,
+      "slug": "skiing-and-snowboarding",
+      "name": "Skiing & Snowboarding",
+      "icon": "skiing_and_snowboarding",
+      "description": "Slopes and backcountry"
+    },
+    {
+      "id": 15,
+      "slug": "winter-adventure",
+      "name": "Winter Adventure",
+      "icon": "winter_adventure",
+      "description": "Snowshoeing and cold-weather trips"
+    }
+  ],
+  "outdoorFeatures": [
+    {
+      "id": 1,
+      "slug": "waterproof",
+      "name": "Waterproof",
+      "icon": "waterproof"
+    },
+    {
+      "id": 2,
+      "slug": "windproof",
+      "name": "Windproof",
+      "icon": "windproof"
+    },
+    {
+      "id": 3,
+      "slug": "breathable",
+      "name": "Breathable",
+      "icon": "breathable"
+    },
+    {
+      "id": 4,
+      "slug": "lightweight",
+      "name": "Lightweight",
+      "icon": "lightweight"
+    },
+    {
+      "id": 5,
+      "slug": "insulated",
+      "name": "Insulated",
+      "icon": "insulated"
+    },
+    {
+      "id": 6,
+      "slug": "uv-protection",
+      "name": "UV Protection",
+      "icon": "uv_protection"
+    },
+    {
+      "id": 7,
+      "slug": "quick-dry",
+      "name": "Quick Dry",
+      "icon": "quick_dry"
+    },
+    {
+      "id": 8,
+      "slug": "durable",
+      "name": "Durable",
+      "icon": "durable"
+    },
+    {
+      "id": 9,
+      "slug": "portable",
+      "name": "Portable",
+      "icon": "portable"
+    },
+    {
+      "id": 10,
+      "slug": "eco-friendly",
+      "name": "Eco-Friendly",
+      "icon": "eco_friendly"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "MSR Hubba Hubba NX 2P",
+      "slug": "msr-hubba-hubba-nx-2p",
+      "brand": "MSR",
+      "category": "tents",
+      "price": 549.95,
+      "rentPricePerDay": 22.0,
+      "colors": [
+        "Green",
+        "Grey",
+        "Red"
+      ],
+      "sizes": [],
+      "rating": 4.8,
+      "reviewCount": 120,
+      "badge": "Best Seller",
+      "featured": true,
+      "isRentable": true,
+      "description": "Lightweight, durable, and built for hardcore adventures. The perfect balance of weight, livability, and weather protection for 3-season backpacking.",
+      "specs": {
+        "weight": "3.5 lbs",
+        "capacity": "2 Person",
+        "season": "3 Season",
+        "waterproof": "1200mm"
+      },
+      "features": [
+        "Easy Setup",
+        "Excellent Ventilation",
+        "Spacious Interior",
+        "Weather Protection"
+      ],
+      "subtitle": "2-Person Backpacking Tent",
+      "subcategory": "Backpacking Tents",
+      "image": "/images/products/msr-hubba-hubba-nx-2p.jpg",
+      "fallbackIcon": "tents_and_shelters",
+      "featuredRank": null,
+      "rentRank": 1,
+      "stock": 34,
+      "rentalStock": 5,
+      "included": [
+        "Tent body & rainfly",
+        "Color-coded poles",
+        "Stakes & guylines",
+        "Stuff sack"
+      ],
+      "createdAt": "2025-01-06T00:00:00Z",
+      "overview": [
+        "The Hubba Hubba NX 2-person tent is perfect for backpackers who need a lightweight, easy-to-pitch shelter without sacrificing livable space.",
+        "With its symmetrical design, dual doors, and large vestibules, it offers great ventilation and plenty of room for you and your gear. Built with premium materials for long-lasting performance in rugged conditions.",
+        "Whether you're thru-hiking, bikepacking, or heading out for a weekend adventure, the Hubba Hubba NX has you covered."
+      ],
+      "featureHighlights": [
+        {
+          "title": "Easy Setup",
+          "text": "Color-coded poles and clip system"
+        },
+        {
+          "title": "Excellent Ventilation",
+          "text": "Stay cool with large mesh panels"
+        },
+        {
+          "title": "Spacious Interior",
+          "text": "Steep walls and smart design"
+        },
+        {
+          "title": "Weather Protection",
+          "text": "Durable fabric and secure in storms"
+        }
+      ],
+      "activities": [
+        "trekking",
+        "wild-camping",
+        "mountaineering",
+        "cycling"
+      ],
+      "featureTags": [
+        "lightweight",
+        "waterproof",
+        "durable"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Osprey Atmos AG 65",
+      "slug": "osprey-atmos-ag-65",
+      "brand": "Osprey",
+      "category": "backpacks",
+      "price": 370.0,
+      "rentPricePerDay": 15.0,
+      "colors": [
+        "Black",
+        "Green"
+      ],
+      "sizes": [
+        "S/M",
+        "L/XL"
+      ],
+      "rating": 4.7,
+      "reviewCount": 98,
+      "badge": null,
+      "featured": true,
+      "isRentable": true,
+      "description": "Premium trekking backpack with Anti-Gravity suspension for all-day comfort on the trail.",
+      "specs": {
+        "weight": "4.6 lbs",
+        "capacity": "65L",
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Anti-Gravity Suspension",
+        "Adjustable Fit",
+        "Multiple Pockets",
+        "Rain Cover Included"
+      ],
+      "subtitle": "Premium trekking backpack",
+      "subcategory": "Trekking Packs",
+      "image": "/images/products/osprey-atmos-ag-65.jpg",
+      "fallbackIcon": "backpacks_and_bags",
+      "featuredRank": null,
+      "rentRank": 2,
+      "stock": 34,
+      "rentalStock": 3,
+      "included": [
+        "Backpack",
+        "Rain cover",
+        "Owner's manual"
+      ],
+      "createdAt": "2025-01-11T00:00:00Z",
+      "activities": [
+        "trekking",
+        "expedition",
+        "hiking"
+      ],
+      "featureTags": [
+        "durable",
+        "breathable"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Sea to Summit Spark II",
+      "slug": "sea-to-summit-spark-ii",
+      "brand": "Sea to Summit",
+      "category": "sleeping",
+      "price": 149.0,
+      "rentPricePerDay": 6.0,
+      "colors": [
+        "Blue"
+      ],
+      "sizes": [
+        "Regular",
+        "Long"
+      ],
+      "rating": 4.6,
+      "reviewCount": 76,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Ultralight down sleeping bag designed for fast-and-light backpacking trips.",
+      "specs": {
+        "weight": "1.1 lbs",
+        "capacity": null,
+        "season": "3 Season",
+        "waterproof": null
+      },
+      "features": [
+        "Ultralight Down Fill",
+        "Compact Pack Size",
+        "Water-Resistant Shell"
+      ],
+      "subtitle": "Ultralight down sleeping bag",
+      "subcategory": "Down Sleeping Bags",
+      "image": "/images/products/sea-to-summit-spark-ii.jpg",
+      "fallbackIcon": "sleeping_gear",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 41,
+      "rentalStock": 3,
+      "included": [
+        "Sleeping item",
+        "Compression sack",
+        "Storage sack"
+      ],
+      "createdAt": "2025-01-16T00:00:00Z",
+      "activities": [
+        "trekking",
+        "wild-camping",
+        "mountaineering"
+      ],
+      "featureTags": [
+        "lightweight",
+        "insulated",
+        "portable"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Nomad Camp Stove",
+      "slug": "nomad-camp-stove",
+      "brand": "Nomad",
+      "category": "cooking",
+      "price": 89.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.9,
+      "reviewCount": 63,
+      "badge": null,
+      "featured": true,
+      "isRentable": false,
+      "description": "Compact and reliable camp stove for cooking anywhere in the backcountry.",
+      "specs": {
+        "weight": "2.2 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Wind-Resistant Burner",
+        "Foldable Design",
+        "Compatible with Standard Fuel Canisters"
+      ],
+      "subtitle": "Compact camp stove",
+      "subcategory": "Stoves",
+      "image": "/images/products/nomad-camp-stove.jpg",
+      "fallbackIcon": "camp_kitchen",
+      "featuredRank": 4,
+      "rentRank": null,
+      "stock": 27,
+      "rentalStock": 0,
+      "included": [
+        "Stove unit",
+        "Carry case",
+        "Quick-start guide"
+      ],
+      "createdAt": "2025-01-21T00:00:00Z",
+      "activities": [
+        "camping",
+        "overlanding"
+      ],
+      "featureTags": [
+        "portable",
+        "durable"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Jetboil Flash 2.0",
+      "slug": "jetboil-flash-2",
+      "brand": "Jetboil",
+      "category": "cooking",
+      "price": 129.95,
+      "rentPricePerDay": 5.0,
+      "colors": [
+        "Black",
+        "Grey"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 63,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Compact cooking system that boils water in under two minutes.",
+      "specs": {
+        "weight": "0.9 lbs",
+        "capacity": "1L",
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Fast Boil Time",
+        "Integrated Igniter",
+        "Compact & Lightweight"
+      ],
+      "subtitle": "Compact cooking system",
+      "subcategory": "Stoves",
+      "image": "/images/products/jetboil-flash-2.jpg",
+      "fallbackIcon": "camp_kitchen",
+      "featuredRank": null,
+      "rentRank": 4,
+      "stock": 6,
+      "rentalStock": 5,
+      "included": [
+        "Stove unit",
+        "Carry case",
+        "Quick-start guide"
+      ],
+      "createdAt": "2025-01-26T00:00:00Z",
+      "activities": [
+        "trekking",
+        "expedition",
+        "cycling"
+      ],
+      "featureTags": [
+        "portable",
+        "lightweight"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "All-Weather Jacket",
+      "slug": "all-weather-jacket",
+      "brand": "Nomad",
+      "category": "clothing",
+      "price": 139.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Brown",
+        "Black",
+        "Green"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "rating": 4.5,
+      "reviewCount": 54,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Durable, weatherproof jacket built to keep you protected in any condition.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": "All Season",
+        "waterproof": "5000mm"
+      },
+      "features": [
+        "Windproof",
+        "Waterproof",
+        "Breathable Fabric",
+        "Adjustable Hood"
+      ],
+      "subtitle": "Weatherproof shell jacket",
+      "subcategory": "Jackets",
+      "image": "/images/products/all-weather-jacket.jpg",
+      "fallbackIcon": "outdoor_clothing",
+      "featuredRank": 5,
+      "rentRank": null,
+      "stock": 9,
+      "rentalStock": 0,
+      "included": [
+        "Garment",
+        "Care instructions"
+      ],
+      "createdAt": "2025-01-31T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking",
+        "winter-adventure"
+      ],
+      "featureTags": [
+        "waterproof",
+        "windproof",
+        "breathable"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Hiking Boots Pro",
+      "slug": "hiking-boots-pro",
+      "brand": "Nomad",
+      "category": "footwear",
+      "price": 169.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Brown"
+      ],
+      "sizes": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "rating": 4.7,
+      "reviewCount": 88,
+      "badge": null,
+      "featured": true,
+      "isRentable": false,
+      "description": "Rugged hiking boots with superior traction and ankle support for any terrain.",
+      "specs": {
+        "weight": "2.4 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": "Yes"
+      },
+      "features": [
+        "Waterproof Membrane",
+        "Reinforced Toe Cap",
+        "High-Grip Outsole"
+      ],
+      "subtitle": "Waterproof hiking boots",
+      "subcategory": "Hiking Boots",
+      "image": "/images/products/hiking-boots-pro.jpg",
+      "fallbackIcon": "footwear",
+      "featuredRank": 6,
+      "rentRank": null,
+      "stock": 14,
+      "rentalStock": 0,
+      "included": [
+        "Pair of shoes",
+        "Spare laces"
+      ],
+      "createdAt": "2025-02-05T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking",
+        "mountaineering"
+      ],
+      "featureTags": [
+        "waterproof",
+        "durable"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Goal Zero Lighthouse 600",
+      "slug": "goal-zero-lighthouse-600",
+      "brand": "Goal Zero",
+      "category": "accessories",
+      "price": 79.95,
+      "rentPricePerDay": 3.0,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 72,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Rechargeable lantern with built-in power bank for charging devices on the go.",
+      "specs": {
+        "weight": "1.0 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "USB Power Bank",
+        "Dimmable Light",
+        "Hand Crank Charging"
+      ],
+      "subtitle": "Rechargeable lantern",
+      "subcategory": "Lighting",
+      "image": "/images/products/goal-zero-lighthouse-600.jpg",
+      "fallbackIcon": "lighting",
+      "featuredRank": null,
+      "rentRank": 8,
+      "stock": 27,
+      "rentalStock": 3,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-02-10T00:00:00Z",
+      "activities": [
+        "camping",
+        "overlanding"
+      ],
+      "featureTags": [
+        "portable",
+        "durable"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Black Diamond Trek Poles",
+      "slug": "black-diamond-trek-poles",
+      "brand": "Black Diamond",
+      "category": "accessories",
+      "price": 139.0,
+      "rentPricePerDay": 6.0,
+      "colors": [
+        "Black",
+        "Grey"
+      ],
+      "sizes": [],
+      "rating": 4.5,
+      "reviewCount": 128,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Adjustable trekking poles for stability and reduced strain on long trails.",
+      "specs": {
+        "weight": "1.1 lbs (pair)",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Adjustable Length",
+        "Cork Grip Handles",
+        "Foldable Design"
+      ],
+      "subtitle": "Trekking poles",
+      "subcategory": "Trekking Poles",
+      "image": "/images/products/black-diamond-trek-poles.jpg",
+      "fallbackIcon": "camp_accessories",
+      "featuredRank": null,
+      "rentRank": 5,
+      "stock": 18,
+      "rentalStock": 6,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-02-15T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking",
+        "mountaineering"
+      ],
+      "featureTags": [
+        "lightweight",
+        "durable"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Petzl Actik Core Headlamp",
+      "slug": "petzl-actik-core-headlamp",
+      "brand": "Petzl",
+      "category": "accessories",
+      "price": 59.95,
+      "rentPricePerDay": null,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 84,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Compact rechargeable headlamp with reliable brightness for night hikes and camp use.",
+      "specs": {
+        "weight": "0.2 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": "IPX4"
+      },
+      "features": [
+        "Rechargeable Battery",
+        "Red Night Vision Mode",
+        "Adjustable Strap"
+      ],
+      "subtitle": "Rechargeable headlamp",
+      "subcategory": "Lighting",
+      "image": "/images/products/petzl-actik-core-headlamp.jpg",
+      "fallbackIcon": "lighting",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 9,
+      "rentalStock": 0,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-02-20T00:00:00Z",
+      "activities": [
+        "hiking",
+        "rock-climbing",
+        "camping"
+      ],
+      "featureTags": [
+        "lightweight",
+        "waterproof"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Therm-a-Rest NeoAir XLite",
+      "slug": "therm-a-rest-neoair-xlite",
+      "brand": "Therm-a-Rest",
+      "category": "sleeping",
+      "price": 209.95,
+      "rentPricePerDay": 8.0,
+      "colors": [
+        "Green"
+      ],
+      "sizes": [
+        "Regular",
+        "Long"
+      ],
+      "rating": 4.8,
+      "reviewCount": 101,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Ultralight sleeping pad offering exceptional warmth-to-weight ratio for backpacking.",
+      "specs": {
+        "weight": "0.75 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Ultralight",
+        "High R-Value Insulation",
+        "Compact Pack Size"
+      ],
+      "subtitle": "Ultralight sleeping pad",
+      "subcategory": "Sleeping Pads",
+      "image": "/images/products/therm-a-rest-neoair-xlite.jpg",
+      "fallbackIcon": "sleeping_gear",
+      "featuredRank": null,
+      "rentRank": 6,
+      "stock": 22,
+      "rentalStock": 10,
+      "included": [
+        "Sleeping item",
+        "Compression sack",
+        "Storage sack"
+      ],
+      "createdAt": "2025-02-25T00:00:00Z",
+      "activities": [
+        "trekking",
+        "wild-camping",
+        "bouldering"
+      ],
+      "featureTags": [
+        "lightweight",
+        "insulated",
+        "portable"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Helinox Chair One",
+      "slug": "helinox-chair-one",
+      "brand": "Helinox",
+      "category": "accessories",
+      "price": 109.95,
+      "rentPricePerDay": 4.0,
+      "colors": [
+        "Black",
+        "Green"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 58,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Ultra-portable camping chair that packs down small without sacrificing comfort.",
+      "specs": {
+        "weight": "2.0 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Ultra-Portable",
+        "Sturdy Aluminum Frame",
+        "Quick Setup"
+      ],
+      "subtitle": "Ultralight camping chair",
+      "subcategory": "Camp Furniture",
+      "image": "/images/products/helinox-chair-one.jpg",
+      "fallbackIcon": "camp_furniture",
+      "featuredRank": null,
+      "rentRank": 7,
+      "stock": 27,
+      "rentalStock": 3,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-03-02T00:00:00Z",
+      "activities": [
+        "camping",
+        "fishing",
+        "overlanding",
+        "bouldering"
+      ],
+      "featureTags": [
+        "portable",
+        "lightweight"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Nomad 2P Tent",
+      "slug": "nomad-2p-tent",
+      "brand": "Nomad",
+      "category": "tents",
+      "price": 249.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Orange",
+        "Green"
+      ],
+      "sizes": [],
+      "rating": 4.8,
+      "reviewCount": 120,
+      "badge": "Best Seller",
+      "featured": true,
+      "isRentable": false,
+      "description": "Reliable 2-person tent built for weekend getaways and everyday adventures.",
+      "specs": {
+        "weight": "4.1 lbs",
+        "capacity": "2 Person",
+        "season": "3 Season",
+        "waterproof": "1000mm"
+      },
+      "features": [
+        "Quick Pitch",
+        "Double-Wall Design",
+        "Two Vestibules"
+      ],
+      "subtitle": "2-Person Camping Tent",
+      "subcategory": "Camping Tents",
+      "image": "/images/products/nomad-2p-tent.jpg",
+      "fallbackIcon": "tents_and_shelters",
+      "featuredRank": 1,
+      "rentRank": null,
+      "stock": 27,
+      "rentalStock": 0,
+      "included": [
+        "Tent body & rainfly",
+        "Color-coded poles",
+        "Stakes & guylines",
+        "Stuff sack"
+      ],
+      "createdAt": "2025-03-07T00:00:00Z",
+      "activities": [
+        "camping",
+        "hiking"
+      ],
+      "featureTags": [
+        "waterproof",
+        "durable"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Trailblazer 45L Backpack",
+      "slug": "trailblazer-45l-backpack",
+      "brand": "Nomad",
+      "category": "backpacks",
+      "price": 159.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Green",
+        "Black"
+      ],
+      "sizes": [
+        "One Size"
+      ],
+      "rating": 4.7,
+      "reviewCount": 98,
+      "badge": null,
+      "featured": true,
+      "isRentable": false,
+      "description": "Versatile 45L backpack for multi-day treks and everyday hauling.",
+      "specs": {
+        "weight": "3.2 lbs",
+        "capacity": "45L",
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Padded Hip Belt",
+        "Hydration Compatible",
+        "Multiple Compartments"
+      ],
+      "subtitle": "45L Hiking Backpack",
+      "subcategory": "Hiking Packs",
+      "image": "/images/products/trailblazer-45l-backpack.jpg",
+      "fallbackIcon": "backpacks_and_bags",
+      "featuredRank": 2,
+      "rentRank": null,
+      "stock": 22,
+      "rentalStock": 0,
+      "included": [
+        "Backpack",
+        "Rain cover",
+        "Owner's manual"
+      ],
+      "createdAt": "2025-03-12T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking"
+      ],
+      "featureTags": [
+        "durable",
+        "breathable"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Summit 0°C Sleeping Bag",
+      "slug": "summit-0c-sleeping-bag",
+      "brand": "Nomad",
+      "category": "sleeping",
+      "price": 129.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Blue"
+      ],
+      "sizes": [
+        "Regular"
+      ],
+      "rating": 4.6,
+      "reviewCount": 76,
+      "badge": null,
+      "featured": true,
+      "isRentable": false,
+      "description": "Reliable 0°C rated sleeping bag for cold-weather camping trips.",
+      "specs": {
+        "weight": "2.8 lbs",
+        "capacity": null,
+        "season": "Cold Weather",
+        "waterproof": null
+      },
+      "features": [
+        "0°C Rating",
+        "Insulated Hood",
+        "Full-Length Zipper"
+      ],
+      "subtitle": "Cold-weather sleeping bag",
+      "subcategory": "Synthetic Sleeping Bags",
+      "image": "/images/products/summit-0c-sleeping-bag.jpg",
+      "fallbackIcon": "sleeping_gear",
+      "featuredRank": 3,
+      "rentRank": null,
+      "stock": 22,
+      "rentalStock": 0,
+      "included": [
+        "Sleeping item",
+        "Compression sack",
+        "Storage sack"
+      ],
+      "createdAt": "2025-03-17T00:00:00Z",
+      "activities": [
+        "camping",
+        "winter-adventure"
+      ],
+      "featureTags": [
+        "insulated"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Sea to Summit Spark III",
+      "slug": "sea-to-summit-spark-iii",
+      "brand": "Sea to Summit",
+      "category": "sleeping",
+      "price": 179.0,
+      "rentPricePerDay": 7.0,
+      "colors": [
+        "Blue"
+      ],
+      "sizes": [
+        "Regular",
+        "Long"
+      ],
+      "rating": 4.6,
+      "reviewCount": 76,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Ultralight down sleeping bag with roomier fit than the Spark II.",
+      "specs": {
+        "weight": "1.3 lbs",
+        "capacity": null,
+        "season": "3 Season",
+        "waterproof": null
+      },
+      "features": [
+        "Ultralight Down Fill",
+        "Roomier Fit",
+        "Compact Pack Size"
+      ],
+      "subtitle": "Ultralight down sleeping bag",
+      "subcategory": "Down Sleeping Bags",
+      "image": "/images/products/sea-to-summit-spark-iii.jpg",
+      "fallbackIcon": "sleeping_gear",
+      "featuredRank": null,
+      "rentRank": 3,
+      "stock": 9,
+      "rentalStock": 10,
+      "included": [
+        "Sleeping item",
+        "Compression sack",
+        "Storage sack"
+      ],
+      "createdAt": "2025-03-22T00:00:00Z",
+      "activities": [
+        "trekking",
+        "mountaineering"
+      ],
+      "featureTags": [
+        "lightweight",
+        "insulated"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Explorer Lantern",
+      "slug": "explorer-lantern",
+      "brand": "Nomad",
+      "category": "accessories",
+      "price": 49.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 41,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Classic-style camp lantern with warm, adjustable lighting.",
+      "specs": {
+        "weight": "0.8 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Adjustable Brightness",
+        "Long Battery Life",
+        "Compact Design"
+      ],
+      "subtitle": "Classic camp lantern",
+      "subcategory": "Lighting",
+      "image": "/images/products/explorer-lantern.jpg",
+      "fallbackIcon": "lighting",
+      "featuredRank": 7,
+      "rentRank": null,
+      "stock": 22,
+      "rentalStock": 0,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-03-27T00:00:00Z",
+      "activities": [
+        "camping",
+        "overlanding",
+        "canoeing"
+      ],
+      "featureTags": [
+        "portable",
+        "eco-friendly"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Multi-Tool Pro",
+      "slug": "multi-tool-pro",
+      "brand": "Nomad",
+      "category": "tools",
+      "price": 45.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Silver/Black"
+      ],
+      "sizes": [],
+      "rating": 4.5,
+      "reviewCount": 37,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Compact multi-tool with everything you need for quick repairs on the trail.",
+      "specs": {
+        "weight": "0.4 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "8-in-1 Functionality",
+        "Stainless Steel",
+        "Includes Belt Pouch"
+      ],
+      "subtitle": "Pocket multi-tool",
+      "subcategory": "Multi-Tools",
+      "image": "/images/products/multi-tool-pro.jpg",
+      "fallbackIcon": "tools_and_repair",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 34,
+      "rentalStock": 0,
+      "included": [
+        "Tool",
+        "Sheath / pouch"
+      ],
+      "createdAt": "2025-04-01T00:00:00Z",
+      "activities": [
+        "camping",
+        "fishing",
+        "cycling"
+      ],
+      "featureTags": [
+        "portable",
+        "durable"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "The North Face Stormbreak 2",
+      "slug": "north-face-stormbreak-2",
+      "brand": "The North Face",
+      "category": "tents",
+      "price": 169.0,
+      "rentPricePerDay": 7.0,
+      "colors": [
+        "Grey",
+        "Green"
+      ],
+      "sizes": [],
+      "rating": 4.4,
+      "reviewCount": 63,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Affordable and reliable freestanding tent, great for beginners and weekend trips.",
+      "specs": {
+        "weight": "5.1 lbs",
+        "capacity": "2 Person",
+        "season": "3 Season",
+        "waterproof": "1500mm"
+      },
+      "features": [
+        "Freestanding Design",
+        "Color-Coded Poles",
+        "Single Door & Vestibule"
+      ],
+      "subtitle": "2-Person Tent",
+      "subcategory": "Backpacking Tents",
+      "image": "/images/products/north-face-stormbreak-2.jpg",
+      "fallbackIcon": "tents_and_shelters",
+      "featuredRank": null,
+      "rentRank": 9,
+      "stock": 18,
+      "rentalStock": 5,
+      "included": [
+        "Tent body & rainfly",
+        "Color-coded poles",
+        "Stakes & guylines",
+        "Stuff sack"
+      ],
+      "createdAt": "2025-04-06T00:00:00Z",
+      "activities": [
+        "camping",
+        "hiking"
+      ],
+      "featureTags": [
+        "waterproof",
+        "durable"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Big Agnes Copper Spur HV UL2",
+      "slug": "big-agnes-copper-spur-hv-ul2",
+      "brand": "Big Agnes",
+      "category": "tents",
+      "price": 529.95,
+      "rentPricePerDay": 21.0,
+      "colors": [
+        "Green",
+        "Grey"
+      ],
+      "sizes": [],
+      "rating": 4.7,
+      "reviewCount": 98,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Ultralight backpacking tent with near-vertical walls for maximum livable space.",
+      "specs": {
+        "weight": "2.8 lbs",
+        "capacity": "2 Person",
+        "season": "3 Season",
+        "waterproof": "1200mm"
+      },
+      "features": [
+        "Ultralight",
+        "High Volume Design",
+        "Dual Doors & Vestibules"
+      ],
+      "subtitle": "Ultralight 2-Person Tent",
+      "subcategory": "Backpacking Tents",
+      "image": "/images/products/big-agnes-copper-spur-hv-ul2.jpg",
+      "fallbackIcon": "tents_and_shelters",
+      "featuredRank": null,
+      "rentRank": 10,
+      "stock": 27,
+      "rentalStock": 8,
+      "included": [
+        "Tent body & rainfly",
+        "Color-coded poles",
+        "Stakes & guylines",
+        "Stuff sack"
+      ],
+      "createdAt": "2025-04-11T00:00:00Z",
+      "activities": [
+        "trekking",
+        "cycling",
+        "wild-camping"
+      ],
+      "featureTags": [
+        "lightweight",
+        "waterproof"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "NEMO Dagger Osmo 2P",
+      "slug": "nemo-dagger-osmo-2p",
+      "brand": "NEMO",
+      "category": "tents",
+      "price": 499.95,
+      "rentPricePerDay": 20.0,
+      "colors": [
+        "Green",
+        "Grey"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 86,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Spacious backpacking tent with recycled fabrics and a durable, weatherproof build.",
+      "specs": {
+        "weight": "3.4 lbs",
+        "capacity": "2 Person",
+        "season": "3 Season",
+        "waterproof": "1200mm"
+      },
+      "features": [
+        "Recycled Fabric",
+        "Divvy Sack System",
+        "Dual Vestibules"
+      ],
+      "subtitle": "2-Person Backpacking Tent",
+      "subcategory": "Backpacking Tents",
+      "image": "/images/products/nemo-dagger-osmo-2p.jpg",
+      "fallbackIcon": "tents_and_shelters",
+      "featuredRank": null,
+      "rentRank": 11,
+      "stock": 34,
+      "rentalStock": 6,
+      "included": [
+        "Tent body & rainfly",
+        "Color-coded poles",
+        "Stakes & guylines",
+        "Stuff sack"
+      ],
+      "createdAt": "2025-04-16T00:00:00Z",
+      "activities": [
+        "trekking",
+        "wild-camping"
+      ],
+      "featureTags": [
+        "eco-friendly",
+        "waterproof"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Patagonia Down Sweater Jacket",
+      "slug": "patagonia-down-sweater-jacket",
+      "brand": "Patagonia",
+      "category": "clothing",
+      "price": 229.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Black",
+        "Navy",
+        "Green"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "rating": 4.8,
+      "reviewCount": 142,
+      "badge": "Best Seller",
+      "featured": true,
+      "isRentable": false,
+      "description": "Lightweight, packable down jacket that provides exceptional warmth for its weight.",
+      "specs": {
+        "weight": "0.9 lbs",
+        "capacity": null,
+        "season": "Cold Weather",
+        "waterproof": null
+      },
+      "features": [
+        "600-Fill Down",
+        "Packable",
+        "Windproof Shell"
+      ],
+      "subtitle": "Packable down jacket",
+      "subcategory": "Jackets",
+      "image": "/images/products/patagonia-down-sweater-jacket.jpg",
+      "fallbackIcon": "outdoor_clothing",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 18,
+      "rentalStock": 0,
+      "included": [
+        "Garment",
+        "Care instructions"
+      ],
+      "createdAt": "2025-04-21T00:00:00Z",
+      "activities": [
+        "hiking",
+        "skiing-and-snowboarding",
+        "winter-adventure"
+      ],
+      "featureTags": [
+        "insulated",
+        "windproof",
+        "lightweight"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Salomon X Ultra 4 Hiking Shoes",
+      "slug": "salomon-x-ultra-4",
+      "brand": "Salomon",
+      "category": "footwear",
+      "price": 149.99,
+      "rentPricePerDay": null,
+      "colors": [
+        "Grey",
+        "Black"
+      ],
+      "sizes": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "rating": 4.6,
+      "reviewCount": 112,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Lightweight hiking shoes with excellent grip and stability on technical terrain.",
+      "specs": {
+        "weight": "1.8 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": "Yes"
+      },
+      "features": [
+        "Contagrip Outsole",
+        "Quicklace System",
+        "Advanced Chassis"
+      ],
+      "subtitle": "Lightweight hiking shoes",
+      "subcategory": "Hiking Shoes",
+      "image": "/images/products/salomon-x-ultra-4.jpg",
+      "fallbackIcon": "footwear",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 18,
+      "rentalStock": 0,
+      "included": [
+        "Pair of shoes",
+        "Spare laces"
+      ],
+      "createdAt": "2025-04-26T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking"
+      ],
+      "featureTags": [
+        "waterproof",
+        "breathable",
+        "lightweight"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Leatherman Wave Plus",
+      "slug": "leatherman-wave-plus",
+      "brand": "Leatherman",
+      "category": "tools",
+      "price": 99.95,
+      "rentPricePerDay": null,
+      "colors": [
+        "Silver"
+      ],
+      "sizes": [],
+      "rating": 4.8,
+      "reviewCount": 156,
+      "badge": "Best Seller",
+      "featured": true,
+      "isRentable": false,
+      "description": "Full-size multi-tool with 18 tools built for durability and everyday utility.",
+      "specs": {
+        "weight": "0.5 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "18 Tools in One",
+        "Stainless Steel Construction",
+        "Includes Nylon Sheath"
+      ],
+      "subtitle": "18-in-1 multi-tool",
+      "subcategory": "Multi-Tools",
+      "image": "/images/products/leatherman-wave-plus.jpg",
+      "fallbackIcon": "tools_and_repair",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 55,
+      "rentalStock": 0,
+      "included": [
+        "Tool",
+        "Sheath / pouch"
+      ],
+      "createdAt": "2025-05-01T00:00:00Z",
+      "activities": [
+        "camping",
+        "overlanding",
+        "expedition"
+      ],
+      "featureTags": [
+        "durable",
+        "portable"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "MSR PocketRocket 2 Stove",
+      "slug": "msr-pocketrocket-2",
+      "brand": "MSR",
+      "category": "cooking",
+      "price": 49.95,
+      "rentPricePerDay": 3.0,
+      "colors": [
+        "Red"
+      ],
+      "sizes": [],
+      "rating": 4.7,
+      "reviewCount": 94,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Ultralight, compact canister stove that boils water in about 3.5 minutes.",
+      "specs": {
+        "weight": "0.2 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Ultralight",
+        "Compact Fold-Up Design",
+        "Precise Flame Control"
+      ],
+      "subtitle": "Ultralight canister stove",
+      "subcategory": "Stoves",
+      "image": "/images/products/msr-pocketrocket-2.jpg",
+      "fallbackIcon": "camp_kitchen",
+      "featuredRank": null,
+      "rentRank": 12,
+      "stock": 34,
+      "rentalStock": 10,
+      "included": [
+        "Stove unit",
+        "Carry case",
+        "Quick-start guide"
+      ],
+      "createdAt": "2025-05-06T00:00:00Z",
+      "activities": [
+        "trekking",
+        "mountaineering",
+        "cycling"
+      ],
+      "featureTags": [
+        "lightweight",
+        "portable"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Nalgene Wide Mouth Bottle 1L",
+      "slug": "nalgene-wide-mouth-1l",
+      "brand": "Nalgene",
+      "category": "accessories",
+      "price": 14.95,
+      "rentPricePerDay": null,
+      "colors": [
+        "Blue",
+        "Green",
+        "Clear"
+      ],
+      "sizes": [
+        "1L"
+      ],
+      "rating": 4.7,
+      "reviewCount": 203,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Durable, BPA-free water bottle trusted by adventurers for decades.",
+      "specs": {
+        "weight": "0.3 lbs",
+        "capacity": "1L",
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "BPA-Free",
+        "Leak-Proof Cap",
+        "Wide Mouth for Easy Filling"
+      ],
+      "subtitle": "1L water bottle",
+      "subcategory": "Hydration",
+      "image": "/images/products/nalgene-wide-mouth-1l.jpg",
+      "fallbackIcon": "hydration",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 12,
+      "rentalStock": 0,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-05-11T00:00:00Z",
+      "activities": [
+        "hiking",
+        "camping",
+        "cycling"
+      ],
+      "featureTags": [
+        "eco-friendly",
+        "durable"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Osprey Daylite Sling",
+      "slug": "osprey-daylite-sling",
+      "brand": "Osprey",
+      "category": "backpacks",
+      "price": 55.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Black",
+        "Grey"
+      ],
+      "sizes": [],
+      "rating": 4.5,
+      "reviewCount": 67,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Compact sling pack perfect for day hikes and everyday carry.",
+      "specs": {
+        "weight": "0.7 lbs",
+        "capacity": "6L",
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Adjustable Sling Strap",
+        "Front Panel Pocket",
+        "Hydration Compatible"
+      ],
+      "subtitle": "Compact sling pack",
+      "subcategory": "Daypacks",
+      "image": "/images/products/osprey-daylite-sling.jpg",
+      "fallbackIcon": "backpacks_and_bags",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 34,
+      "rentalStock": 0,
+      "included": [
+        "Backpack",
+        "Rain cover",
+        "Owner's manual"
+      ],
+      "createdAt": "2025-05-16T00:00:00Z",
+      "activities": [
+        "hiking",
+        "cycling"
+      ],
+      "featureTags": [
+        "lightweight",
+        "quick-dry"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "REI Co-op Trailmade Rain Jacket",
+      "slug": "rei-trailmade-rain-jacket",
+      "brand": "REI Co-op",
+      "category": "clothing",
+      "price": 89.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Green",
+        "Black"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "rating": 4.4,
+      "reviewCount": 58,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Affordable, packable rain jacket for unpredictable weather on the trail.",
+      "specs": {
+        "weight": "0.6 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": "2000mm"
+      },
+      "features": [
+        "Waterproof",
+        "Packable",
+        "Adjustable Hood & Cuffs"
+      ],
+      "subtitle": "Packable rain jacket",
+      "subcategory": "Jackets",
+      "image": "/images/products/rei-trailmade-rain-jacket.jpg",
+      "fallbackIcon": "outdoor_clothing",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 22,
+      "rentalStock": 0,
+      "included": [
+        "Garment",
+        "Care instructions"
+      ],
+      "createdAt": "2025-05-21T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking"
+      ],
+      "featureTags": [
+        "waterproof",
+        "windproof",
+        "lightweight"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Smartwool Merino Hiking Socks",
+      "slug": "smartwool-merino-hiking-socks",
+      "brand": "Smartwool",
+      "category": "clothing",
+      "price": 19.95,
+      "rentPricePerDay": null,
+      "colors": [
+        "Grey",
+        "Green"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "rating": 4.8,
+      "reviewCount": 187,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Cushioned merino wool socks that regulate temperature and resist odor.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Merino Wool Blend",
+        "Cushioned Sole",
+        "Odor Resistant"
+      ],
+      "subtitle": "Merino hiking socks",
+      "subcategory": "Socks",
+      "image": "/images/products/smartwool-merino-hiking-socks.jpg",
+      "fallbackIcon": "outdoor_clothing",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 18,
+      "rentalStock": 0,
+      "included": [
+        "Garment",
+        "Care instructions"
+      ],
+      "createdAt": "2025-05-26T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking"
+      ],
+      "featureTags": [
+        "breathable",
+        "quick-dry",
+        "eco-friendly"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Big Agnes Rapide SL Sleeping Pad",
+      "slug": "big-agnes-rapide-sl",
+      "brand": "Big Agnes",
+      "category": "sleeping",
+      "price": 179.95,
+      "rentPricePerDay": 7.0,
+      "colors": [
+        "Grey"
+      ],
+      "sizes": [
+        "Regular",
+        "Long"
+      ],
+      "rating": 4.6,
+      "reviewCount": 49,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Self-inflating sleeping pad with quick-inflate valve and plush comfort.",
+      "specs": {
+        "weight": "1.1 lbs",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Quick-Inflate Valve",
+        "Self-Inflating",
+        "Compact Pack Size"
+      ],
+      "subtitle": "Self-inflating sleeping pad",
+      "subcategory": "Sleeping Pads",
+      "image": "/images/products/big-agnes-rapide-sl.jpg",
+      "fallbackIcon": "sleeping_gear",
+      "featuredRank": null,
+      "rentRank": 13,
+      "stock": 9,
+      "rentalStock": 6,
+      "included": [
+        "Sleeping item",
+        "Compression sack",
+        "Storage sack"
+      ],
+      "createdAt": "2025-05-31T00:00:00Z",
+      "activities": [
+        "camping",
+        "overlanding"
+      ],
+      "featureTags": [
+        "insulated",
+        "portable"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Ultralight Sleeping Pad",
+      "slug": "ultralight-sleeping-pad",
+      "brand": "Nomad",
+      "category": "sleeping",
+      "price": 69.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Green"
+      ],
+      "sizes": [
+        "Regular"
+      ],
+      "rating": 4.5,
+      "reviewCount": 37,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Insulated, ultralight air pad that packs to the size of a water bottle.",
+      "specs": {
+        "weight": "0.9 lbs",
+        "capacity": null,
+        "season": "3 Season",
+        "waterproof": null
+      },
+      "features": [
+        "Ultralight",
+        "Insulated Baffles",
+        "Compact Pack Size"
+      ],
+      "subtitle": "Inflatable sleeping pad",
+      "subcategory": "Sleeping Pads",
+      "image": "/images/products/ultralight-sleeping-pad.jpg",
+      "fallbackIcon": "sleeping_gear",
+      "featuredRank": 8,
+      "rentRank": null,
+      "stock": 34,
+      "rentalStock": 0,
+      "included": [
+        "Sleeping item",
+        "Compression sack",
+        "Storage sack"
+      ],
+      "createdAt": "2025-06-10T00:00:00Z",
+      "activities": [
+        "trekking",
+        "wild-camping"
+      ],
+      "featureTags": [
+        "lightweight",
+        "insulated"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Trekking Poles",
+      "slug": "trekking-poles",
+      "brand": "Nomad",
+      "category": "accessories",
+      "price": 39.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.4,
+      "reviewCount": 29,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Telescoping aluminium poles with comfortable foam grips for everyday trails.",
+      "specs": {
+        "weight": "1.2 lbs (pair)",
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Telescoping",
+        "Foam Grips",
+        "Flick Locks"
+      ],
+      "subtitle": "Aluminium trekking poles",
+      "subcategory": "Trekking Poles",
+      "image": "/images/products/trekking-poles.jpg",
+      "fallbackIcon": "camp_accessories",
+      "featuredRank": 9,
+      "rentRank": null,
+      "stock": 14,
+      "rentalStock": 0,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-06-12T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking"
+      ],
+      "featureTags": [
+        "lightweight",
+        "portable"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Trail Compass Pro",
+      "slug": "trail-compass-pro",
+      "brand": "Nomad",
+      "category": "accessories",
+      "price": 34.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 41,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Liquid-filled baseplate compass with declination adjustment and glow-in-the-dark markings.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Declination Adjustment",
+        "Luminous Markings",
+        "Map Scales"
+      ],
+      "subtitle": "Baseplate compass",
+      "subcategory": "Navigation",
+      "image": "/images/products/trail-compass-pro.jpg",
+      "fallbackIcon": "navigation",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 41,
+      "rentalStock": 0,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-07-03T00:00:00Z",
+      "activities": [
+        "hiking",
+        "trekking",
+        "expedition"
+      ],
+      "featureTags": [
+        "lightweight",
+        "waterproof"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Trailhead First Aid Kit",
+      "slug": "trailhead-first-aid-kit",
+      "brand": "Nomad",
+      "category": "accessories",
+      "price": 42.0,
+      "rentPricePerDay": null,
+      "colors": [
+        "Green"
+      ],
+      "sizes": [],
+      "rating": 4.8,
+      "reviewCount": 66,
+      "badge": null,
+      "featured": false,
+      "isRentable": false,
+      "description": "Compact, well-organized first aid kit for 1–4 people on day hikes and weekend trips.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Organized Pockets",
+        "Water-Resistant Pouch",
+        "Refillable"
+      ],
+      "subtitle": "Lightweight first aid kit",
+      "subcategory": "Safety & First Aid",
+      "image": "/images/products/trailhead-first-aid-kit.jpg",
+      "fallbackIcon": "safety_and_first_aid",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 12,
+      "rentalStock": 0,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-07-04T00:00:00Z",
+      "activities": [
+        "hiking",
+        "expedition",
+        "rock-climbing"
+      ],
+      "featureTags": [
+        "lightweight",
+        "waterproof"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Packable Fishing Rod Kit",
+      "slug": "packable-fishing-rod-kit",
+      "brand": "Nomad",
+      "category": "accessories",
+      "price": 79.0,
+      "rentPricePerDay": 3.0,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.4,
+      "reviewCount": 23,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Telescopic rod and spinning reel that collapses to backpack size for alpine lakes and rivers.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Telescopic Rod",
+        "Spinning Reel",
+        "Carry Case"
+      ],
+      "subtitle": "Telescopic rod & reel",
+      "subcategory": "Fishing Gear",
+      "image": "/images/products/packable-fishing-rod-kit.jpg",
+      "fallbackIcon": "fishing_gear",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 27,
+      "rentalStock": 8,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-07-05T00:00:00Z",
+      "activities": [
+        "fishing",
+        "canoeing",
+        "kayaking"
+      ],
+      "featureTags": [
+        "portable",
+        "lightweight"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Alpine Snow Goggles",
+      "slug": "alpine-snow-goggles",
+      "brand": "Nomad",
+      "category": "clothing",
+      "price": 69.0,
+      "rentPricePerDay": 3.0,
+      "colors": [
+        "Black",
+        "Green"
+      ],
+      "sizes": [],
+      "rating": 4.5,
+      "reviewCount": 31,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Anti-fog, UV-protective goggles with a wide field of view for skiing and winter treks.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Anti-Fog Lens",
+        "100% UV Protection",
+        "Helmet Compatible"
+      ],
+      "subtitle": "Anti-fog snow goggles",
+      "subcategory": "Winter & Snow",
+      "image": "/images/products/alpine-snow-goggles.jpg",
+      "fallbackIcon": "winter_and_snow",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 0,
+      "rentalStock": 5,
+      "included": [
+        "Garment",
+        "Care instructions"
+      ],
+      "createdAt": "2025-07-06T00:00:00Z",
+      "activities": [
+        "skiing-and-snowboarding",
+        "winter-adventure",
+        "mountaineering"
+      ],
+      "featureTags": [
+        "uv-protection",
+        "windproof"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Summit Climbing Helmet",
+      "slug": "summit-climbing-helmet",
+      "brand": "Nomad",
+      "category": "accessories",
+      "price": 89.0,
+      "rentPricePerDay": 4.0,
+      "colors": [
+        "Green",
+        "Grey"
+      ],
+      "sizes": [
+        "S/M",
+        "M/L"
+      ],
+      "rating": 4.7,
+      "reviewCount": 28,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Lightweight hybrid-shell helmet for climbing, via ferrata, and scrambling.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Hybrid Shell",
+        "Adjustable Fit",
+        "Headlamp Clips"
+      ],
+      "subtitle": "Lightweight climbing helmet",
+      "subcategory": "Climbing & Adventure",
+      "image": "/images/products/summit-climbing-helmet.jpg",
+      "fallbackIcon": "climbing_and_adventure",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 22,
+      "rentalStock": 6,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-07-07T00:00:00Z",
+      "activities": [
+        "rock-climbing",
+        "bouldering",
+        "mountaineering"
+      ],
+      "featureTags": [
+        "lightweight",
+        "breathable",
+        "durable"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Roll-Top Dry Bag 20L",
+      "slug": "roll-top-dry-bag-20l",
+      "brand": "Nomad",
+      "category": "backpacks",
+      "price": 29.0,
+      "rentPricePerDay": 3.0,
+      "colors": [
+        "Green",
+        "Orange"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 52,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Fully waterproof roll-top bag for kayaking, canoeing, and rainy portages.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Roll-Top Closure",
+        "Welded Seams",
+        "Shoulder Strap"
+      ],
+      "subtitle": "Waterproof dry bag",
+      "subcategory": "Water Sports",
+      "image": "/images/products/roll-top-dry-bag-20l.jpg",
+      "fallbackIcon": "water_sports",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 22,
+      "rentalStock": 10,
+      "included": [
+        "Backpack",
+        "Rain cover",
+        "Owner's manual"
+      ],
+      "createdAt": "2025-07-08T00:00:00Z",
+      "activities": [
+        "kayaking",
+        "canoeing",
+        "fishing"
+      ],
+      "featureTags": [
+        "waterproof",
+        "durable"
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Explorer Binoculars 10x42",
+      "slug": "explorer-binoculars-10x42",
+      "brand": "Nomad",
+      "category": "accessories",
+      "price": 149.0,
+      "rentPricePerDay": 6.0,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.6,
+      "reviewCount": 37,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Bright, fog-proof 10x42 binoculars for wildlife spotting and route finding.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "10x Magnification",
+        "Fog-Proof",
+        "Neck Strap & Case"
+      ],
+      "subtitle": "Waterproof binoculars",
+      "subcategory": "Photo & Optics",
+      "image": "/images/products/explorer-binoculars-10x42.jpg",
+      "fallbackIcon": "photo_and_optics",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 41,
+      "rentalStock": 4,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-07-09T00:00:00Z",
+      "activities": [
+        "hiking",
+        "expedition",
+        "overlanding"
+      ],
+      "featureTags": [
+        "waterproof",
+        "durable"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Expedition Duffel 60L",
+      "slug": "expedition-duffel-60l",
+      "brand": "Nomad",
+      "category": "backpacks",
+      "price": 119.0,
+      "rentPricePerDay": 5.0,
+      "colors": [
+        "Green",
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.8,
+      "reviewCount": 45,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "Tough, weatherproof duffel that converts to a backpack — built for gear hauls and long trips.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "Backpack Straps",
+        "Weatherproof Fabric",
+        "Packs Into Own Pocket"
+      ],
+      "subtitle": "Weatherproof travel duffel",
+      "subcategory": "Travel & Storage",
+      "image": "/images/products/expedition-duffel-60l.jpg",
+      "fallbackIcon": "travel_and_storage",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 27,
+      "rentalStock": 6,
+      "included": [
+        "Backpack",
+        "Rain cover",
+        "Owner's manual"
+      ],
+      "createdAt": "2025-07-10T00:00:00Z",
+      "activities": [
+        "expedition",
+        "overlanding",
+        "cycling"
+      ],
+      "featureTags": [
+        "waterproof",
+        "durable"
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Solar Power Bank 20K",
+      "slug": "solar-power-bank-20k",
+      "brand": "Goal Zero",
+      "category": "accessories",
+      "price": 69.0,
+      "rentPricePerDay": 3.0,
+      "colors": [
+        "Black"
+      ],
+      "sizes": [],
+      "rating": 4.5,
+      "reviewCount": 39,
+      "badge": null,
+      "featured": false,
+      "isRentable": true,
+      "description": "20,000 mAh power bank with a fold-out solar panel to keep phones and GPS charged off-grid.",
+      "specs": {
+        "weight": null,
+        "capacity": null,
+        "season": null,
+        "waterproof": null
+      },
+      "features": [
+        "20,000 mAh",
+        "Fold-Out Solar Panel",
+        "USB-C Fast Charge"
+      ],
+      "subtitle": "Solar-charging power bank",
+      "subcategory": "Power & Electronics",
+      "image": "/images/products/solar-power-bank-20k.jpg",
+      "fallbackIcon": "power_and_electronics",
+      "featuredRank": null,
+      "rentRank": null,
+      "stock": 14,
+      "rentalStock": 10,
+      "included": [
+        "Product",
+        "Carry pouch",
+        "Charging cable (if applicable)"
+      ],
+      "createdAt": "2025-07-11T00:00:00Z",
+      "activities": [
+        "camping",
+        "expedition",
+        "overlanding"
+      ],
+      "featureTags": [
+        "portable",
+        "eco-friendly"
+      ]
+    }
+  ],
+  "images": [
+    {
+      "id": 1,
+      "productId": 1,
+      "url": "/images/products/msr-hubba-hubba-nx-2p.jpg",
+      "alt": "MSR Hubba Hubba NX 2P",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 2,
+      "productId": 1,
+      "url": "/images/products/msr-hubba-hubba-nx-2p-2.jpg",
+      "alt": "MSR Hubba Hubba NX 2P",
+      "order": 2,
+      "isPrimary": false
+    },
+    {
+      "id": 3,
+      "productId": 1,
+      "url": "/images/products/msr-hubba-hubba-nx-2p-3.jpg",
+      "alt": "MSR Hubba Hubba NX 2P",
+      "order": 3,
+      "isPrimary": false
+    },
+    {
+      "id": 4,
+      "productId": 1,
+      "url": "/images/products/msr-hubba-hubba-nx-2p-4.jpg",
+      "alt": "MSR Hubba Hubba NX 2P",
+      "order": 4,
+      "isPrimary": false
+    },
+    {
+      "id": 5,
+      "productId": 1,
+      "url": "/images/products/msr-hubba-hubba-nx-2p-5.jpg",
+      "alt": "MSR Hubba Hubba NX 2P",
+      "order": 5,
+      "isPrimary": false
+    },
+    {
+      "id": 6,
+      "productId": 2,
+      "url": "/images/products/osprey-atmos-ag-65.jpg",
+      "alt": "Osprey Atmos AG 65",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 7,
+      "productId": 3,
+      "url": "/images/products/sea-to-summit-spark-ii.jpg",
+      "alt": "Sea to Summit Spark II",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 8,
+      "productId": 4,
+      "url": "/images/products/nomad-camp-stove.jpg",
+      "alt": "Nomad Camp Stove",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 9,
+      "productId": 5,
+      "url": "/images/products/jetboil-flash-2.jpg",
+      "alt": "Jetboil Flash 2.0",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 10,
+      "productId": 6,
+      "url": "/images/products/all-weather-jacket.jpg",
+      "alt": "All-Weather Jacket",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 11,
+      "productId": 7,
+      "url": "/images/products/hiking-boots-pro.jpg",
+      "alt": "Hiking Boots Pro",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 12,
+      "productId": 8,
+      "url": "/images/products/goal-zero-lighthouse-600.jpg",
+      "alt": "Goal Zero Lighthouse 600",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 13,
+      "productId": 9,
+      "url": "/images/products/black-diamond-trek-poles.jpg",
+      "alt": "Black Diamond Trek Poles",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 14,
+      "productId": 10,
+      "url": "/images/products/petzl-actik-core-headlamp.jpg",
+      "alt": "Petzl Actik Core Headlamp",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 15,
+      "productId": 11,
+      "url": "/images/products/therm-a-rest-neoair-xlite.jpg",
+      "alt": "Therm-a-Rest NeoAir XLite",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 16,
+      "productId": 12,
+      "url": "/images/products/helinox-chair-one.jpg",
+      "alt": "Helinox Chair One",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 17,
+      "productId": 13,
+      "url": "/images/products/nomad-2p-tent.jpg",
+      "alt": "Nomad 2P Tent",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 18,
+      "productId": 14,
+      "url": "/images/products/trailblazer-45l-backpack.jpg",
+      "alt": "Trailblazer 45L Backpack",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 19,
+      "productId": 15,
+      "url": "/images/products/summit-0c-sleeping-bag.jpg",
+      "alt": "Summit 0°C Sleeping Bag",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 20,
+      "productId": 16,
+      "url": "/images/products/sea-to-summit-spark-iii.jpg",
+      "alt": "Sea to Summit Spark III",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 21,
+      "productId": 17,
+      "url": "/images/products/explorer-lantern.jpg",
+      "alt": "Explorer Lantern",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 22,
+      "productId": 18,
+      "url": "/images/products/multi-tool-pro.jpg",
+      "alt": "Multi-Tool Pro",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 23,
+      "productId": 19,
+      "url": "/images/products/north-face-stormbreak-2.jpg",
+      "alt": "The North Face Stormbreak 2",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 24,
+      "productId": 20,
+      "url": "/images/products/big-agnes-copper-spur-hv-ul2.jpg",
+      "alt": "Big Agnes Copper Spur HV UL2",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 25,
+      "productId": 21,
+      "url": "/images/products/nemo-dagger-osmo-2p.jpg",
+      "alt": "NEMO Dagger Osmo 2P",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 26,
+      "productId": 22,
+      "url": "/images/products/patagonia-down-sweater-jacket.jpg",
+      "alt": "Patagonia Down Sweater Jacket",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 27,
+      "productId": 23,
+      "url": "/images/products/salomon-x-ultra-4.jpg",
+      "alt": "Salomon X Ultra 4 Hiking Shoes",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 28,
+      "productId": 24,
+      "url": "/images/products/leatherman-wave-plus.jpg",
+      "alt": "Leatherman Wave Plus",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 29,
+      "productId": 25,
+      "url": "/images/products/msr-pocketrocket-2.jpg",
+      "alt": "MSR PocketRocket 2 Stove",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 30,
+      "productId": 26,
+      "url": "/images/products/nalgene-wide-mouth-1l.jpg",
+      "alt": "Nalgene Wide Mouth Bottle 1L",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 31,
+      "productId": 27,
+      "url": "/images/products/osprey-daylite-sling.jpg",
+      "alt": "Osprey Daylite Sling",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 32,
+      "productId": 28,
+      "url": "/images/products/rei-trailmade-rain-jacket.jpg",
+      "alt": "REI Co-op Trailmade Rain Jacket",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 33,
+      "productId": 29,
+      "url": "/images/products/smartwool-merino-hiking-socks.jpg",
+      "alt": "Smartwool Merino Hiking Socks",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 34,
+      "productId": 30,
+      "url": "/images/products/big-agnes-rapide-sl.jpg",
+      "alt": "Big Agnes Rapide SL Sleeping Pad",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 35,
+      "productId": 31,
+      "url": "/images/products/ultralight-sleeping-pad.jpg",
+      "alt": "Ultralight Sleeping Pad",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 36,
+      "productId": 32,
+      "url": "/images/products/trekking-poles.jpg",
+      "alt": "Trekking Poles",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 37,
+      "productId": 33,
+      "url": "/images/products/trail-compass-pro.jpg",
+      "alt": "Trail Compass Pro",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 38,
+      "productId": 34,
+      "url": "/images/products/trailhead-first-aid-kit.jpg",
+      "alt": "Trailhead First Aid Kit",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 39,
+      "productId": 35,
+      "url": "/images/products/packable-fishing-rod-kit.jpg",
+      "alt": "Packable Fishing Rod Kit",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 40,
+      "productId": 36,
+      "url": "/images/products/alpine-snow-goggles.jpg",
+      "alt": "Alpine Snow Goggles",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 41,
+      "productId": 37,
+      "url": "/images/products/summit-climbing-helmet.jpg",
+      "alt": "Summit Climbing Helmet",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 42,
+      "productId": 38,
+      "url": "/images/products/roll-top-dry-bag-20l.jpg",
+      "alt": "Roll-Top Dry Bag 20L",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 43,
+      "productId": 39,
+      "url": "/images/products/explorer-binoculars-10x42.jpg",
+      "alt": "Explorer Binoculars 10x42",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 44,
+      "productId": 40,
+      "url": "/images/products/expedition-duffel-60l.jpg",
+      "alt": "Expedition Duffel 60L",
+      "order": 1,
+      "isPrimary": true
+    },
+    {
+      "id": 45,
+      "productId": 41,
+      "url": "/images/products/solar-power-bank-20k.jpg",
+      "alt": "Solar Power Bank 20K",
+      "order": 1,
+      "isPrimary": true
+    }
+  ],
+  "reviews": [
+    {
+      "id": 1,
+      "productId": 1,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-04T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "productId": 1,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-11T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "productId": 1,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-18T00:00:00Z"
+    },
+    {
+      "id": 4,
+      "productId": 1,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-25T00:00:00Z"
+    },
+    {
+      "id": 5,
+      "productId": 1,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-02T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "productId": 1,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-05-09T00:00:00Z"
+    },
+    {
+      "id": 7,
+      "productId": 2,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-07T00:00:00Z"
+    },
+    {
+      "id": 8,
+      "productId": 2,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-14T00:00:00Z"
+    },
+    {
+      "id": 9,
+      "productId": 2,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-21T00:00:00Z"
+    },
+    {
+      "id": 10,
+      "productId": 3,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-10T00:00:00Z"
+    },
+    {
+      "id": 11,
+      "productId": 3,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-17T00:00:00Z"
+    },
+    {
+      "id": 12,
+      "productId": 3,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-24T00:00:00Z"
+    },
+    {
+      "id": 13,
+      "productId": 4,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-13T00:00:00Z"
+    },
+    {
+      "id": 14,
+      "productId": 4,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-20T00:00:00Z"
+    },
+    {
+      "id": 15,
+      "productId": 4,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-27T00:00:00Z"
+    },
+    {
+      "id": 16,
+      "productId": 5,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-16T00:00:00Z"
+    },
+    {
+      "id": 17,
+      "productId": 5,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-23T00:00:00Z"
+    },
+    {
+      "id": 18,
+      "productId": 5,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-30T00:00:00Z"
+    },
+    {
+      "id": 19,
+      "productId": 6,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-19T00:00:00Z"
+    },
+    {
+      "id": 20,
+      "productId": 6,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-26T00:00:00Z"
+    },
+    {
+      "id": 21,
+      "productId": 6,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-03T00:00:00Z"
+    },
+    {
+      "id": 22,
+      "productId": 7,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-22T00:00:00Z"
+    },
+    {
+      "id": 23,
+      "productId": 7,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-29T00:00:00Z"
+    },
+    {
+      "id": 24,
+      "productId": 7,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-06T00:00:00Z"
+    },
+    {
+      "id": 25,
+      "productId": 8,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-25T00:00:00Z"
+    },
+    {
+      "id": 26,
+      "productId": 8,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-05-02T00:00:00Z"
+    },
+    {
+      "id": 27,
+      "productId": 8,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-09T00:00:00Z"
+    },
+    {
+      "id": 28,
+      "productId": 9,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-28T00:00:00Z"
+    },
+    {
+      "id": 29,
+      "productId": 9,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-05-05T00:00:00Z"
+    },
+    {
+      "id": 30,
+      "productId": 9,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-12T00:00:00Z"
+    },
+    {
+      "id": 31,
+      "productId": 10,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-01T00:00:00Z"
+    },
+    {
+      "id": 32,
+      "productId": 10,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-05-08T00:00:00Z"
+    },
+    {
+      "id": 33,
+      "productId": 10,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-15T00:00:00Z"
+    },
+    {
+      "id": 34,
+      "productId": 11,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-04T00:00:00Z"
+    },
+    {
+      "id": 35,
+      "productId": 11,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-05-11T00:00:00Z"
+    },
+    {
+      "id": 36,
+      "productId": 11,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-18T00:00:00Z"
+    },
+    {
+      "id": 37,
+      "productId": 12,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-07T00:00:00Z"
+    },
+    {
+      "id": 38,
+      "productId": 12,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-05-14T00:00:00Z"
+    },
+    {
+      "id": 39,
+      "productId": 12,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-01T00:00:00Z"
+    },
+    {
+      "id": 40,
+      "productId": 13,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-10T00:00:00Z"
+    },
+    {
+      "id": 41,
+      "productId": 13,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-05-17T00:00:00Z"
+    },
+    {
+      "id": 42,
+      "productId": 13,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-04T00:00:00Z"
+    },
+    {
+      "id": 43,
+      "productId": 14,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-13T00:00:00Z"
+    },
+    {
+      "id": 44,
+      "productId": 14,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-05-20T00:00:00Z"
+    },
+    {
+      "id": 45,
+      "productId": 14,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-07T00:00:00Z"
+    },
+    {
+      "id": 46,
+      "productId": 15,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-16T00:00:00Z"
+    },
+    {
+      "id": 47,
+      "productId": 15,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-03T00:00:00Z"
+    },
+    {
+      "id": 48,
+      "productId": 15,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-10T00:00:00Z"
+    },
+    {
+      "id": 49,
+      "productId": 16,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-19T00:00:00Z"
+    },
+    {
+      "id": 50,
+      "productId": 16,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-06T00:00:00Z"
+    },
+    {
+      "id": 51,
+      "productId": 16,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-13T00:00:00Z"
+    },
+    {
+      "id": 52,
+      "productId": 17,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-02T00:00:00Z"
+    },
+    {
+      "id": 53,
+      "productId": 17,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-09T00:00:00Z"
+    },
+    {
+      "id": 54,
+      "productId": 17,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-16T00:00:00Z"
+    },
+    {
+      "id": 55,
+      "productId": 18,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-05T00:00:00Z"
+    },
+    {
+      "id": 56,
+      "productId": 18,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-12T00:00:00Z"
+    },
+    {
+      "id": 57,
+      "productId": 18,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-19T00:00:00Z"
+    },
+    {
+      "id": 58,
+      "productId": 19,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-08T00:00:00Z"
+    },
+    {
+      "id": 59,
+      "productId": 19,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-15T00:00:00Z"
+    },
+    {
+      "id": 60,
+      "productId": 19,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-22T00:00:00Z"
+    },
+    {
+      "id": 61,
+      "productId": 20,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-11T00:00:00Z"
+    },
+    {
+      "id": 62,
+      "productId": 20,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-18T00:00:00Z"
+    },
+    {
+      "id": 63,
+      "productId": 20,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-25T00:00:00Z"
+    },
+    {
+      "id": 64,
+      "productId": 21,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-14T00:00:00Z"
+    },
+    {
+      "id": 65,
+      "productId": 21,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-21T00:00:00Z"
+    },
+    {
+      "id": 66,
+      "productId": 21,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-28T00:00:00Z"
+    },
+    {
+      "id": 67,
+      "productId": 22,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-17T00:00:00Z"
+    },
+    {
+      "id": 68,
+      "productId": 22,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-24T00:00:00Z"
+    },
+    {
+      "id": 69,
+      "productId": 22,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-01T00:00:00Z"
+    },
+    {
+      "id": 70,
+      "productId": 23,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-20T00:00:00Z"
+    },
+    {
+      "id": 71,
+      "productId": 23,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-27T00:00:00Z"
+    },
+    {
+      "id": 72,
+      "productId": 23,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-04T00:00:00Z"
+    },
+    {
+      "id": 73,
+      "productId": 24,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-23T00:00:00Z"
+    },
+    {
+      "id": 74,
+      "productId": 24,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-30T00:00:00Z"
+    },
+    {
+      "id": 75,
+      "productId": 24,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-07T00:00:00Z"
+    },
+    {
+      "id": 76,
+      "productId": 25,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-26T00:00:00Z"
+    },
+    {
+      "id": 77,
+      "productId": 25,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-05-03T00:00:00Z"
+    },
+    {
+      "id": 78,
+      "productId": 25,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-10T00:00:00Z"
+    },
+    {
+      "id": 79,
+      "productId": 26,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-29T00:00:00Z"
+    },
+    {
+      "id": 80,
+      "productId": 26,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-05-06T00:00:00Z"
+    },
+    {
+      "id": 81,
+      "productId": 26,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-13T00:00:00Z"
+    },
+    {
+      "id": 82,
+      "productId": 27,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-02T00:00:00Z"
+    },
+    {
+      "id": 83,
+      "productId": 27,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-05-09T00:00:00Z"
+    },
+    {
+      "id": 84,
+      "productId": 27,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-16T00:00:00Z"
+    },
+    {
+      "id": 85,
+      "productId": 28,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-05T00:00:00Z"
+    },
+    {
+      "id": 86,
+      "productId": 28,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-05-12T00:00:00Z"
+    },
+    {
+      "id": 87,
+      "productId": 28,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-19T00:00:00Z"
+    },
+    {
+      "id": 88,
+      "productId": 29,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-08T00:00:00Z"
+    },
+    {
+      "id": 89,
+      "productId": 29,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-05-15T00:00:00Z"
+    },
+    {
+      "id": 90,
+      "productId": 29,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-02T00:00:00Z"
+    },
+    {
+      "id": 91,
+      "productId": 30,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-11T00:00:00Z"
+    },
+    {
+      "id": 92,
+      "productId": 30,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-05-18T00:00:00Z"
+    },
+    {
+      "id": 93,
+      "productId": 30,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-05T00:00:00Z"
+    },
+    {
+      "id": 94,
+      "productId": 31,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-14T00:00:00Z"
+    },
+    {
+      "id": 95,
+      "productId": 31,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-01T00:00:00Z"
+    },
+    {
+      "id": 96,
+      "productId": 31,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-08T00:00:00Z"
+    },
+    {
+      "id": 97,
+      "productId": 32,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-17T00:00:00Z"
+    },
+    {
+      "id": 98,
+      "productId": 32,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-04T00:00:00Z"
+    },
+    {
+      "id": 99,
+      "productId": 32,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-11T00:00:00Z"
+    },
+    {
+      "id": 100,
+      "productId": 33,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-20T00:00:00Z"
+    },
+    {
+      "id": 101,
+      "productId": 33,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-07T00:00:00Z"
+    },
+    {
+      "id": 102,
+      "productId": 33,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-14T00:00:00Z"
+    },
+    {
+      "id": 103,
+      "productId": 34,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-03T00:00:00Z"
+    },
+    {
+      "id": 104,
+      "productId": 34,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-10T00:00:00Z"
+    },
+    {
+      "id": 105,
+      "productId": 34,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-17T00:00:00Z"
+    },
+    {
+      "id": 106,
+      "productId": 35,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-06T00:00:00Z"
+    },
+    {
+      "id": 107,
+      "productId": 35,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-13T00:00:00Z"
+    },
+    {
+      "id": 108,
+      "productId": 35,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-20T00:00:00Z"
+    },
+    {
+      "id": 109,
+      "productId": 36,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-09T00:00:00Z"
+    },
+    {
+      "id": 110,
+      "productId": 36,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-16T00:00:00Z"
+    },
+    {
+      "id": 111,
+      "productId": 36,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-23T00:00:00Z"
+    },
+    {
+      "id": 112,
+      "productId": 37,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-12T00:00:00Z"
+    },
+    {
+      "id": 113,
+      "productId": 37,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-19T00:00:00Z"
+    },
+    {
+      "id": 114,
+      "productId": 37,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-26T00:00:00Z"
+    },
+    {
+      "id": 115,
+      "productId": 38,
+      "userName": "Dina P.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-15T00:00:00Z"
+    },
+    {
+      "id": 116,
+      "productId": 38,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-04-22T00:00:00Z"
+    },
+    {
+      "id": 117,
+      "productId": 38,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-29T00:00:00Z"
+    },
+    {
+      "id": 118,
+      "productId": 39,
+      "userName": "Marcus T.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-04-18T00:00:00Z"
+    },
+    {
+      "id": 119,
+      "productId": 39,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Great for long trips",
+      "body": "Comfortable, well thought-out and clearly built to last. I'd buy it again without hesitation.",
+      "createdAt": "2025-04-25T00:00:00Z"
+    },
+    {
+      "id": 120,
+      "productId": 39,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-05-02T00:00:00Z"
+    },
+    {
+      "id": 121,
+      "productId": 40,
+      "userName": "Sophie L.",
+      "rating": 4,
+      "title": "Solid, minor nitpicks",
+      "body": "Does exactly what it promises. Wish the stuff sack were a little bigger, but that's about it.",
+      "createdAt": "2025-04-21T00:00:00Z"
+    },
+    {
+      "id": 122,
+      "productId": 40,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Exceeded expectations",
+      "body": "Used it for a week in the mountains. Quality is excellent and it packs down small.",
+      "createdAt": "2025-04-28T00:00:00Z"
+    },
+    {
+      "id": 123,
+      "productId": 40,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-05-05T00:00:00Z"
+    },
+    {
+      "id": 124,
+      "productId": 41,
+      "userName": "Daniel K.",
+      "rating": 4,
+      "title": "Good value",
+      "body": "Feels premium and performs well in mixed weather. Shipping was fast too.",
+      "createdAt": "2025-04-24T00:00:00Z"
+    },
+    {
+      "id": 125,
+      "productId": 41,
+      "userName": "Jake M.",
+      "rating": 5,
+      "title": "Reliable companion",
+      "body": "Third season using it and still going strong. Nomad's support was helpful when I had questions.",
+      "createdAt": "2025-05-01T00:00:00Z"
+    },
+    {
+      "id": 126,
+      "productId": 41,
+      "userName": "Olivia R.",
+      "rating": 5,
+      "title": "Worth every gram",
+      "body": "Pitched it in under five minutes on the first try. Held up through a windy night above treeline without any drama.",
+      "createdAt": "2025-05-08T00:00:00Z"
+    }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "productId": 1,
+      "userName": "Sophie L.",
+      "question": "Does it come with a footprint?",
+      "answer": "The footprint is sold separately, but the floor is rated 1200mm so many hikers skip it.",
+      "createdAt": "2025-04-11T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "productId": 1,
+      "userName": "Marcus T.",
+      "question": "Can two people sit up inside?",
+      "answer": "Yes — the peak height is 39 in (100 cm) and the walls are steep, so two adults can sit up comfortably.",
+      "createdAt": "2025-04-20T10:00:00Z"
+    }
+  ],
+  "collections": [
+    {
+      "id": 1,
+      "slug": "weekend-getaway",
+      "name": "Weekend Getaway",
+      "description": "Lightweight essentials for short escapes.",
+      "badge": "NEW",
+      "image": "/images/collections/weekend-getaway.jpg",
+      "productIds": [
+        13,
+        14,
+        4,
+        17,
+        31,
+        12,
+        26
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "best-sellers",
+      "name": "Best Sellers",
+      "description": "Our most loved gear by the Nomad community.",
+      "badge": null,
+      "image": "/images/collections/best-sellers.jpg",
+      "productIds": [
+        1,
+        13,
+        22,
+        24,
+        14,
+        15,
+        2
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "ultralight-setup",
+      "name": "Ultralight Setup",
+      "description": "Pack less. Do more. Go lighter, go farther.",
+      "badge": null,
+      "image": "/images/collections/ultralight-setup.jpg",
+      "productIds": [
+        20,
+        3,
+        11,
+        25,
+        9,
+        16
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "cold-weather",
+      "name": "Cold Weather Ready",
+      "description": "Stay warm and protected in any conditions.",
+      "badge": null,
+      "image": "/images/collections/cold-weather.jpg",
+      "productIds": [
+        15,
+        22,
+        6,
+        7,
+        29,
+        8
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "camping-essentials",
+      "name": "Camping Essentials",
+      "description": "Everything you need for the perfect campsite.",
+      "badge": null,
+      "image": "/images/collections/camping-essentials.jpg",
+      "productIds": [
+        13,
+        4,
+        12,
+        17,
+        18,
+        5,
+        31
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "hiking-trekking",
+      "name": "Hiking & Trekking",
+      "description": "Built for the trail. Ready for anything.",
+      "badge": null,
+      "image": "/images/collections/hiking-trekking.jpg",
+      "productIds": [
+        7,
+        23,
+        9,
+        32,
+        27,
+        2,
+        29
+      ]
+    },
+    {
+      "id": 7,
+      "slug": "sustainable-picks",
+      "name": "Sustainable Picks",
+      "description": "Eco-friendly gear for a better planet.",
+      "badge": null,
+      "image": "/images/collections/sustainable-picks.jpg",
+      "productIds": [
+        21,
+        26,
+        22,
+        29,
+        31
+      ]
+    },
+    {
+      "id": 8,
+      "slug": "adventure-photography",
+      "name": "Adventure Photography",
+      "description": "Capture every moment of your adventure.",
+      "badge": null,
+      "image": "/images/collections/adventure-photography.jpg",
+      "productIds": [
+        10,
+        8,
+        27,
+        14
+      ]
+    },
+    {
+      "id": 9,
+      "slug": "gift-ideas",
+      "name": "Gift Ideas",
+      "description": "Perfect gifts for fellow explorers.",
+      "badge": null,
+      "image": "/images/collections/gift-ideas.jpg",
+      "productIds": [
+        24,
+        26,
+        29,
+        10,
+        17,
+        18
+      ]
+    }
+  ],
+  "journalCategories": [
+    {
+      "id": 1,
+      "slug": "guides",
+      "name": "Guides",
+      "label": "Guide"
+    },
+    {
+      "id": 2,
+      "slug": "stories",
+      "name": "Stories",
+      "label": "Story"
+    },
+    {
+      "id": 3,
+      "slug": "gear",
+      "name": "Gear Reviews",
+      "label": "Gear"
+    },
+    {
+      "id": 4,
+      "slug": "destinations",
+      "name": "Destinations",
+      "label": "Destination"
+    },
+    {
+      "id": 5,
+      "slug": "tips",
+      "name": "Tips & Tricks",
+      "label": "Tips"
+    }
+  ],
+  "authors": [
+    {
+      "id": 1,
+      "slug": "alex-morgan",
+      "name": "Alex Morgan",
+      "avatar": "/images/avatars/alex-morgan.jpg",
+      "bio": "Backpacking guide and long-distance hiker based in Colorado, USA."
+    },
+    {
+      "id": 2,
+      "slug": "emma-wilson",
+      "name": "Emma Wilson",
+      "avatar": "/images/avatars/emma-wilson.jpg",
+      "bio": "Camp cook, food writer and weekend explorer from Bristol, UK."
+    },
+    {
+      "id": 3,
+      "slug": "liam-anderson",
+      "name": "Liam Anderson",
+      "avatar": "/images/avatars/liam-anderson.jpg",
+      "bio": "Outdoor writer & photographer from Vancouver, Canada."
+    },
+    {
+      "id": 4,
+      "slug": "nomad-team",
+      "name": "Nomad Team",
+      "avatar": "/images/avatars/nomad-team.jpg",
+      "bio": "The people behind Nomad — testing gear and scouting trails since 2019."
+    },
+    {
+      "id": 5,
+      "slug": "ethan-brooks",
+      "name": "Ethan Brooks",
+      "avatar": "/images/avatars/ethan-brooks.jpg",
+      "bio": "Gear tester and ultralight enthusiast. Counts grams for fun."
+    }
+  ],
+  "topics": [
+    {
+      "slug": "hiking",
+      "name": "Hiking",
+      "icon": "hiking"
+    },
+    {
+      "slug": "camping",
+      "name": "Camping",
+      "icon": "camping"
+    },
+    {
+      "slug": "backpacking",
+      "name": "Backpacking",
+      "icon": "backpacks_and_bags"
+    },
+    {
+      "slug": "photography",
+      "name": "Photography",
+      "icon": "photo_and_optics"
+    },
+    {
+      "slug": "survival",
+      "name": "Survival",
+      "icon": "safety_and_first_aid"
+    },
+    {
+      "slug": "destinations",
+      "name": "Destinations",
+      "icon": "navigation"
+    },
+    {
+      "slug": "gear-reviews",
+      "name": "Gear Reviews",
+      "icon": "tools_and_repair"
+    },
+    {
+      "slug": "tips-tricks",
+      "name": "Tips & Tricks",
+      "icon": "lightweight"
+    }
+  ],
+  "posts": [
+    {
+      "slug": "10-essential-tips-first-backpacking-trip",
+      "title": "10 Essential Tips for Your First Backpacking Trip",
+      "excerpt": "Planning your first backpacking adventure? These essential tips will help you stay safe, comfortable, and make the most of your journey.",
+      "category": "guides",
+      "topic": "backpacking",
+      "authorId": 1,
+      "publishedAt": "2025-05-18T08:00:00Z",
+      "readTime": 7,
+      "cover": "/images/journal/10-essential-tips-first-backpacking-trip.jpg",
+      "featured": true,
+      "editorsPick": true,
+      "trendingRank": 1,
+      "location": "Colorado, USA",
+      "productIds": [
+        14,
+        13,
+        9,
+        26
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "Start small"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pick a route of one or two nights close to home, with water sources and a clear trail. Your first trip is about learning your systems, not covering big miles."
+        },
+        {
+          "type": "heading",
+          "text": "Pack light, pack smart"
+        },
+        {
+          "type": "paragraph",
+          "text": "Lay everything out on the floor before you pack. Anything you are not sure you'll use goes back in the cupboard. Aim for a base weight you can carry all day without counting the hours."
+        },
+        {
+          "type": "quote",
+          "text": "The best piece of gear is the one you know how to use before you need it."
+        },
+        {
+          "type": "heading",
+          "text": "Test everything at home"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pitch your tent in the garden, light your stove, and sleep a night on your pad. Discovering a missing pole at the trailhead is a rite of passage you can skip."
+        },
+        {
+          "type": "heading",
+          "text": "Tell someone your plan"
+        },
+        {
+          "type": "paragraph",
+          "text": "Share your route, campsite and expected return time with a friend. Check the forecast the morning you leave and have a turn-around time you respect."
+        }
+      ],
+      "id": 1
+    },
+    {
+      "slug": "how-to-cook-well-in-the-backcountry",
+      "title": "How to Cook Well in the Backcountry",
+      "excerpt": "Simple recipes and cooking tips for delicious meals anywhere.",
+      "category": "guides",
+      "topic": "camping",
+      "authorId": 2,
+      "publishedAt": "2025-05-15T08:00:00Z",
+      "readTime": 6,
+      "cover": "/images/journal/how-to-cook-well-in-the-backcountry.jpg",
+      "featured": false,
+      "editorsPick": true,
+      "trendingRank": null,
+      "location": "Lake District, UK",
+      "productIds": [
+        4,
+        5,
+        25
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "Plan meals, not ingredients"
+        },
+        {
+          "type": "paragraph",
+          "text": "Write down every meal before you shop. One-pot dishes save fuel, time and washing up — and they taste better after a long day than anything complicated."
+        },
+        {
+          "type": "heading",
+          "text": "Prep at home"
+        },
+        {
+          "type": "paragraph",
+          "text": "Chop, measure and bag ingredients before you leave. Label each bag with the meal and the amount of water it needs."
+        },
+        {
+          "type": "quote",
+          "text": "Hot food at the end of a cold day is the best morale boost you can carry."
+        },
+        {
+          "type": "heading",
+          "text": "Mind the wind"
+        },
+        {
+          "type": "paragraph",
+          "text": "A simple windscreen or a sheltered rock can halve your boil time. Always cook outside your tent and keep the stove on stable, level ground."
+        }
+      ],
+      "id": 2
+    },
+    {
+      "slug": "a-solo-trek-through-the-swiss-alps",
+      "title": "A Solo Trek Through the Swiss Alps",
+      "excerpt": "Reflections from 7 days of solo hiking across stunning landscapes, quiet trails, and unforgettable moments.",
+      "category": "stories",
+      "topic": "hiking",
+      "authorId": 3,
+      "publishedAt": "2025-05-12T08:00:00Z",
+      "readTime": 8,
+      "cover": "/images/journal/a-solo-trek-through-the-swiss-alps.jpg",
+      "featured": false,
+      "editorsPick": true,
+      "trendingRank": null,
+      "location": "Switzerland",
+      "productIds": [
+        2,
+        3,
+        9,
+        8
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "The Journey Begins"
+        },
+        {
+          "type": "paragraph",
+          "text": "There's something magical about the Alps. The silence. The scale. The way every turn reveals a new kind of beauty. I started my trek in Lauterbrunnen, a tiny village tucked between towering cliffs and endless waterfalls."
+        },
+        {
+          "type": "image",
+          "src": "/images/journal/alps-valley.jpg",
+          "alt": "Lauterbrunnen valley with waterfalls"
+        },
+        {
+          "type": "gallery",
+          "images": [
+            "/images/journal/solo-trek-alps-2.jpg",
+            "/images/journal/solo-trek-alps-3.jpg",
+            "/images/journal/solo-trek-alps-4.jpg",
+            "/images/journal/solo-trek-alps-5.jpg",
+            "/images/journal/solo-trek-alps.jpg"
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Life on the Trail"
+        },
+        {
+          "type": "paragraph",
+          "text": "Each day brought a new challenge—steep climbs, sudden weather changes, and long stretches of solitude. But it also brought clarity. Out here, you learn to slow down and truly be present."
+        },
+        {
+          "type": "quote",
+          "text": "The mountains don't care about your plans. They teach you to be flexible, humble, and grateful for every step forward."
+        },
+        {
+          "type": "heading",
+          "text": "What I Learned"
+        },
+        {
+          "type": "paragraph",
+          "text": "Solo hiking isn't just about the views. It's about discovering what you're capable of when it's just you and the trail. It's exhausting, humbling, and incredibly rewarding."
+        },
+        {
+          "type": "heading",
+          "text": "Final Thoughts"
+        },
+        {
+          "type": "paragraph",
+          "text": "If you're thinking about a solo trek—do it. The Alps will challenge you, surprise you, and stay with you long after you've returned home."
+        }
+      ],
+      "id": 3
+    },
+    {
+      "slug": "best-campsites-in-banff-national-park",
+      "title": "The Best Campsites in Banff National Park",
+      "excerpt": "Our favorite campsites with stunning views and easy access.",
+      "category": "destinations",
+      "topic": "camping",
+      "authorId": 4,
+      "publishedAt": "2025-05-10T08:00:00Z",
+      "readTime": 5,
+      "cover": "/images/journal/best-campsites-in-banff-national-park.jpg",
+      "featured": false,
+      "editorsPick": true,
+      "trendingRank": null,
+      "location": "Alberta, Canada",
+      "productIds": [
+        13,
+        12,
+        17
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "Why Banff"
+        },
+        {
+          "type": "paragraph",
+          "text": "Turquoise lakes, glaciers and wildlife at every turn — Banff is one of the most rewarding places to camp in North America."
+        },
+        {
+          "type": "heading",
+          "text": "Book early"
+        },
+        {
+          "type": "paragraph",
+          "text": "Front-country sites open for reservations in winter and the most popular loops fill within hours. Backcountry permits are limited too, so plan ahead."
+        },
+        {
+          "type": "heading",
+          "text": "Leave it better"
+        },
+        {
+          "type": "paragraph",
+          "text": "Store food in the provided lockers, keep to established sites and pack out everything you bring in."
+        }
+      ],
+      "id": 4
+    },
+    {
+      "slug": "ultralight-gear-checklist-2025",
+      "title": "Ultralight Gear Checklist for 2025",
+      "excerpt": "The latest ultralight gear picks to lighten your load.",
+      "category": "gear",
+      "topic": "gear-reviews",
+      "authorId": 5,
+      "publishedAt": "2025-05-08T08:00:00Z",
+      "readTime": 7,
+      "cover": "/images/journal/ultralight-gear-checklist-2025.jpg",
+      "featured": false,
+      "editorsPick": false,
+      "trendingRank": null,
+      "location": null,
+      "productIds": [
+        20,
+        3,
+        11,
+        25
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "The big three"
+        },
+        {
+          "type": "paragraph",
+          "text": "Shelter, sleep system and pack make up most of your base weight. Upgrading these three gives you the biggest savings per dollar."
+        },
+        {
+          "type": "heading",
+          "text": "Small things add up"
+        },
+        {
+          "type": "paragraph",
+          "text": "Repackage sunscreen, trim straps, and leave the full-size towel at home. Ten small savings of 30 grams make a real difference by day three."
+        }
+      ],
+      "id": 5
+    },
+    {
+      "slug": "how-to-stay-warm-camping-in-cold-weather",
+      "title": "How to Stay Warm Camping in Cold Weather",
+      "excerpt": "Layering, sleep systems and small habits that keep you cosy below freezing.",
+      "category": "tips",
+      "topic": "camping",
+      "authorId": 2,
+      "publishedAt": "2025-04-30T08:00:00Z",
+      "readTime": 6,
+      "cover": "/images/journal/how-to-stay-warm-camping-in-cold-weather.jpg",
+      "featured": false,
+      "editorsPick": false,
+      "trendingRank": 2,
+      "location": null,
+      "productIds": [
+        15,
+        22,
+        11
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "Insulate from the ground"
+        },
+        {
+          "type": "paragraph",
+          "text": "Most heat is lost into the ground, not the air. A pad with a high R-value matters more than an extra-warm bag."
+        },
+        {
+          "type": "heading",
+          "text": "Eat before bed"
+        },
+        {
+          "type": "paragraph",
+          "text": "A warm, fatty snack before sleeping gives your body fuel to burn through the night."
+        }
+      ],
+      "id": 6
+    },
+    {
+      "slug": "packing-list-for-a-3-day-hiking-adventure",
+      "title": "Packing List for a 3-Day Hiking Adventure",
+      "excerpt": "A tried-and-tested list for three days on the trail — nothing more, nothing less.",
+      "category": "guides",
+      "topic": "hiking",
+      "authorId": 1,
+      "publishedAt": "2025-04-25T08:00:00Z",
+      "readTime": 5,
+      "cover": "/images/journal/packing-list-for-a-3-day-hiking-adventure.jpg",
+      "featured": false,
+      "editorsPick": false,
+      "trendingRank": 3,
+      "location": null,
+      "productIds": [
+        14,
+        7,
+        9,
+        26
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "Carry system"
+        },
+        {
+          "type": "paragraph",
+          "text": "A 40–50L pack is plenty for three days if your sleep system is compact."
+        },
+        {
+          "type": "heading",
+          "text": "Clothing"
+        },
+        {
+          "type": "paragraph",
+          "text": "One set to hike in, one dry set for camp, a warm layer and a waterproof shell."
+        }
+      ],
+      "id": 7
+    },
+    {
+      "slug": "trekking-the-dolomites-5-day-itinerary",
+      "title": "Trekking the Dolomites: A 5-Day Itinerary",
+      "excerpt": "Hut-to-hut through jagged limestone peaks, with the best stops along the way.",
+      "category": "destinations",
+      "topic": "hiking",
+      "authorId": 3,
+      "publishedAt": "2025-04-20T08:00:00Z",
+      "readTime": 9,
+      "cover": "/images/journal/trekking-the-dolomites-5-day-itinerary.jpg",
+      "featured": false,
+      "editorsPick": false,
+      "trendingRank": null,
+      "location": "Italy",
+      "productIds": [
+        2,
+        9,
+        23
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "Day 1 — Lago di Braies"
+        },
+        {
+          "type": "paragraph",
+          "text": "Start early to enjoy the lake before the crowds, then climb to your first rifugio."
+        },
+        {
+          "type": "heading",
+          "text": "Days 2–5"
+        },
+        {
+          "type": "paragraph",
+          "text": "Follow the Alta Via 1 south, staying in mountain huts that serve some of the best food you'll ever eat after a long day."
+        }
+      ],
+      "id": 8
+    },
+    {
+      "slug": "leave-no-trace-seven-principles",
+      "title": "Leave No Trace: The Seven Principles",
+      "excerpt": "A quick refresher on keeping wild places wild for the next explorer.",
+      "category": "tips",
+      "topic": "survival",
+      "authorId": 4,
+      "publishedAt": "2025-04-12T08:00:00Z",
+      "readTime": 4,
+      "cover": "/images/journal/leave-no-trace-seven-principles.jpg",
+      "featured": false,
+      "editorsPick": false,
+      "trendingRank": null,
+      "location": null,
+      "productIds": [
+        26,
+        21
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "Plan ahead and prepare"
+        },
+        {
+          "type": "paragraph",
+          "text": "Know the regulations, weather and hazards of the area you'll visit."
+        },
+        {
+          "type": "heading",
+          "text": "Dispose of waste properly"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pack it in, pack it out — including food scraps."
+        }
+      ],
+      "id": 9
+    },
+    {
+      "slug": "outdoor-photography-basics",
+      "title": "Capturing the Wild: Outdoor Photography Basics",
+      "excerpt": "Golden hour, composition and protecting your camera from the elements.",
+      "category": "gear",
+      "topic": "photography",
+      "authorId": 5,
+      "publishedAt": "2025-04-05T08:00:00Z",
+      "readTime": 6,
+      "cover": "/images/journal/outdoor-photography-basics.jpg",
+      "featured": false,
+      "editorsPick": false,
+      "trendingRank": null,
+      "location": null,
+      "productIds": [
+        10,
+        8,
+        27
+      ],
+      "content": [
+        {
+          "type": "heading",
+          "text": "Chase the light"
+        },
+        {
+          "type": "paragraph",
+          "text": "The hour after sunrise and before sunset turns ordinary landscapes into something special."
+        },
+        {
+          "type": "heading",
+          "text": "Keep it dry"
+        },
+        {
+          "type": "paragraph",
+          "text": "A dry bag and a microfibre cloth will save more photos than any lens upgrade."
+        }
+      ],
+      "id": 10
+    }
+  ],
+  "discountCodes": [
+    {
+      "code": "NOMAD10",
+      "type": "percent",
+      "value": 10,
+      "description": "10% off for Nomad Club members"
+    },
+    {
+      "code": "WELCOME15",
+      "type": "percent",
+      "value": 15,
+      "description": "15% off your first order"
+    },
+    {
+      "code": "TRAIL5",
+      "type": "fixed",
+      "value": 5,
+      "description": "$5 off any order"
+    }
+  ],
+  "_about": "Konten kurasi Nomad (katalog, journal, kode diskon). Data transaksi & pengguna dibuat oleh seeder. Harga: docs/RENTAL_RESEARCH.md"
+}

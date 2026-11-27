@@ -1,0 +1,77 @@
+[
+  {
+    "userId": 1,
+    "productId": 1,
+    "qty": 1
+  },
+  {
+    "userId": 1,
+    "productId": 2,
+    "qty": 1
+  },
+  {
+    "userId": 1,
+    "productId": 16,
+    "qty": 1
+  },
+  {
+    "userId": 17,
+    "productId": 8,
+    "qty": 1
+  },
+  {
+    "userId": 17,
+    "productId": 36,
+    "qty": 1
+  },
+  {
+    "userId": 23,
+    "productId": 3,
+    "qty": 1
+  },
+  {
+    "userId": 23,
+    "productId": 36,
+    "qty": 1
+  },
+  {
+    "userId": 39,
+    "productId": 39,
+    "qty": 1
+  },
+  {
+    "userId": 46,
+    "productId": 8,
+    "qty": 1
+  },
+  {
+    "userId": 49,
+    "productId": 30,
+    "qty": 1
+  },
+  {
+    "userId": 49,
+    "productId": 16,
+    "qty": 1
+  },
+  {
+    "userId": 53,
+    "productId": 41,
+    "qty": 1
+  },
+  {
+    "userId": 61,
+    "productId": 21,
+    "qty": 1
+  },
+  {
+    "userId": 61,
+    "productId": 3,
+    "qty": 1
+  },
+  {
+    "userId": 64,
+    "productId": 38,
+    "qty": 1
+  }
+]

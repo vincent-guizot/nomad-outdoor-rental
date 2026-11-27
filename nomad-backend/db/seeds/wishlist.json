@@ -1,0 +1,392 @@
+[
+  {
+    "userId": 1,
+    "productId": 20,
+    "createdAt": "2026-10-25T10:30:00.000Z"
+  },
+  {
+    "userId": 1,
+    "productId": 22,
+    "createdAt": "2026-10-26T10:31:00.000Z"
+  },
+  {
+    "userId": 8,
+    "productId": 30,
+    "createdAt": "2026-08-24T10:28:00.000Z"
+  },
+  {
+    "userId": 9,
+    "productId": 16,
+    "createdAt": "2026-11-11T10:47:00.000Z"
+  },
+  {
+    "userId": 12,
+    "productId": 2,
+    "createdAt": "2026-10-17T10:22:00.000Z"
+  },
+  {
+    "userId": 12,
+    "productId": 34,
+    "createdAt": "2026-09-09T10:44:00.000Z"
+  },
+  {
+    "userId": 12,
+    "productId": 23,
+    "createdAt": "2026-09-26T10:01:00.000Z"
+  },
+  {
+    "userId": 12,
+    "productId": 33,
+    "createdAt": "2026-09-23T10:58:00.000Z"
+  },
+  {
+    "userId": 14,
+    "productId": 16,
+    "createdAt": "2026-11-03T10:39:00.000Z"
+  },
+  {
+    "userId": 15,
+    "productId": 2,
+    "createdAt": "2026-09-20T10:55:00.000Z"
+  },
+  {
+    "userId": 15,
+    "productId": 16,
+    "createdAt": "2026-08-05T10:09:00.000Z"
+  },
+  {
+    "userId": 15,
+    "productId": 38,
+    "createdAt": "2026-09-04T10:39:00.000Z"
+  },
+  {
+    "userId": 15,
+    "productId": 4,
+    "createdAt": "2026-07-30T10:03:00.000Z"
+  },
+  {
+    "userId": 15,
+    "productId": 40,
+    "createdAt": "2026-10-04T10:09:00.000Z"
+  },
+  {
+    "userId": 16,
+    "productId": 8,
+    "createdAt": "2026-08-29T10:33:00.000Z"
+  },
+  {
+    "userId": 16,
+    "productId": 27,
+    "createdAt": "2026-09-08T10:43:00.000Z"
+  },
+  {
+    "userId": 16,
+    "productId": 15,
+    "createdAt": "2026-08-11T10:15:00.000Z"
+  },
+  {
+    "userId": 16,
+    "productId": 9,
+    "createdAt": "2026-11-02T10:38:00.000Z"
+  },
+  {
+    "userId": 16,
+    "productId": 3,
+    "createdAt": "2026-10-24T10:29:00.000Z"
+  },
+  {
+    "userId": 20,
+    "productId": 29,
+    "createdAt": "2026-11-05T10:41:00.000Z"
+  },
+  {
+    "userId": 20,
+    "productId": 41,
+    "createdAt": "2026-10-16T10:21:00.000Z"
+  },
+  {
+    "userId": 20,
+    "productId": 9,
+    "createdAt": "2026-08-20T10:24:00.000Z"
+  },
+  {
+    "userId": 20,
+    "productId": 28,
+    "createdAt": "2026-09-17T10:52:00.000Z"
+  },
+  {
+    "userId": 22,
+    "productId": 7,
+    "createdAt": "2026-11-04T10:40:00.000Z"
+  },
+  {
+    "userId": 22,
+    "productId": 41,
+    "createdAt": "2026-10-24T10:29:00.000Z"
+  },
+  {
+    "userId": 22,
+    "productId": 30,
+    "createdAt": "2026-08-19T10:23:00.000Z"
+  },
+  {
+    "userId": 22,
+    "productId": 35,
+    "createdAt": "2026-08-02T10:06:00.000Z"
+  },
+  {
+    "userId": 23,
+    "productId": 30,
+    "createdAt": "2026-10-19T10:24:00.000Z"
+  },
+  {
+    "userId": 23,
+    "productId": 19,
+    "createdAt": "2026-09-09T10:44:00.000Z"
+  },
+  {
+    "userId": 23,
+    "productId": 38,
+    "createdAt": "2026-11-11T10:47:00.000Z"
+  },
+  {
+    "userId": 23,
+    "productId": 32,
+    "createdAt": "2026-11-03T10:39:00.000Z"
+  },
+  {
+    "userId": 26,
+    "productId": 32,
+    "createdAt": "2026-10-09T10:14:00.000Z"
+  },
+  {
+    "userId": 26,
+    "productId": 1,
+    "createdAt": "2026-09-30T10:05:00.000Z"
+  },
+  {
+    "userId": 26,
+    "productId": 22,
+    "createdAt": "2026-11-05T10:41:00.000Z"
+  },
+  {
+    "userId": 26,
+    "productId": 6,
+    "createdAt": "2026-08-11T10:15:00.000Z"
+  },
+  {
+    "userId": 26,
+    "productId": 24,
+    "createdAt": "2026-10-07T10:12:00.000Z"
+  },
+  {
+    "userId": 27,
+    "productId": 11,
+    "createdAt": "2026-08-11T10:15:00.000Z"
+  },
+  {
+    "userId": 27,
+    "productId": 8,
+    "createdAt": "2026-10-03T10:08:00.000Z"
+  },
+  {
+    "userId": 27,
+    "productId": 28,
+    "createdAt": "2026-11-16T10:52:00.000Z"
+  },
+  {
+    "userId": 39,
+    "productId": 35,
+    "createdAt": "2026-10-12T10:17:00.000Z"
+  },
+  {
+    "userId": 39,
+    "productId": 20,
+    "createdAt": "2026-08-31T10:35:00.000Z"
+  },
+  {
+    "userId": 40,
+    "productId": 21,
+    "createdAt": "2026-08-09T10:13:00.000Z"
+  },
+  {
+    "userId": 40,
+    "productId": 38,
+    "createdAt": "2026-09-20T10:55:00.000Z"
+  },
+  {
+    "userId": 40,
+    "productId": 7,
+    "createdAt": "2026-08-11T10:15:00.000Z"
+  },
+  {
+    "userId": 41,
+    "productId": 33,
+    "createdAt": "2026-10-26T10:31:00.000Z"
+  },
+  {
+    "userId": 41,
+    "productId": 34,
+    "createdAt": "2026-11-02T10:38:00.000Z"
+  },
+  {
+    "userId": 41,
+    "productId": 31,
+    "createdAt": "2026-10-13T10:18:00.000Z"
+  },
+  {
+    "userId": 41,
+    "productId": 9,
+    "createdAt": "2026-10-22T10:27:00.000Z"
+  },
+  {
+    "userId": 42,
+    "productId": 6,
+    "createdAt": "2026-10-09T10:14:00.000Z"
+  },
+  {
+    "userId": 42,
+    "productId": 13,
+    "createdAt": "2026-09-23T10:58:00.000Z"
+  },
+  {
+    "userId": 42,
+    "productId": 18,
+    "createdAt": "2026-09-12T10:47:00.000Z"
+  },
+  {
+    "userId": 42,
+    "productId": 10,
+    "createdAt": "2026-10-12T10:17:00.000Z"
+  },
+  {
+    "userId": 42,
+    "productId": 35,
+    "createdAt": "2026-10-17T10:22:00.000Z"
+  },
+  {
+    "userId": 47,
+    "productId": 33,
+    "createdAt": "2026-09-10T10:45:00.000Z"
+  },
+  {
+    "userId": 47,
+    "productId": 41,
+    "createdAt": "2026-08-02T10:06:00.000Z"
+  },
+  {
+    "userId": 47,
+    "productId": 3,
+    "createdAt": "2026-08-02T10:06:00.000Z"
+  },
+  {
+    "userId": 47,
+    "productId": 13,
+    "createdAt": "2026-10-29T10:34:00.000Z"
+  },
+  {
+    "userId": 47,
+    "productId": 7,
+    "createdAt": "2026-09-27T10:02:00.000Z"
+  },
+  {
+    "userId": 50,
+    "productId": 13,
+    "createdAt": "2026-08-26T10:30:00.000Z"
+  },
+  {
+    "userId": 50,
+    "productId": 33,
+    "createdAt": "2026-09-04T10:39:00.000Z"
+  },
+  {
+    "userId": 53,
+    "productId": 26,
+    "createdAt": "2026-08-24T10:28:00.000Z"
+  },
+  {
+    "userId": 53,
+    "productId": 9,
+    "createdAt": "2026-09-22T10:57:00.000Z"
+  },
+  {
+    "userId": 53,
+    "productId": 40,
+    "createdAt": "2026-10-01T10:06:00.000Z"
+  },
+  {
+    "userId": 53,
+    "productId": 37,
+    "createdAt": "2026-10-13T10:18:00.000Z"
+  },
+  {
+    "userId": 54,
+    "productId": 37,
+    "createdAt": "2026-08-27T10:31:00.000Z"
+  },
+  {
+    "userId": 54,
+    "productId": 41,
+    "createdAt": "2026-08-02T10:06:00.000Z"
+  },
+  {
+    "userId": 54,
+    "productId": 34,
+    "createdAt": "2026-08-05T10:09:00.000Z"
+  },
+  {
+    "userId": 56,
+    "productId": 14,
+    "createdAt": "2026-08-04T10:08:00.000Z"
+  },
+  {
+    "userId": 56,
+    "productId": 25,
+    "createdAt": "2026-08-22T10:26:00.000Z"
+  },
+  {
+    "userId": 56,
+    "productId": 15,
+    "createdAt": "2026-08-21T10:25:00.000Z"
+  },
+  {
+    "userId": 56,
+    "productId": 6,
+    "createdAt": "2026-07-31T10:04:00.000Z"
+  },
+  {
+    "userId": 56,
+    "productId": 39,
+    "createdAt": "2026-08-17T10:21:00.000Z"
+  },
+  {
+    "userId": 62,
+    "productId": 7,
+    "createdAt": "2026-08-27T10:31:00.000Z"
+  },
+  {
+    "userId": 62,
+    "productId": 13,
+    "createdAt": "2026-09-12T10:47:00.000Z"
+  },
+  {
+    "userId": 62,
+    "productId": 2,
+    "createdAt": "2026-11-03T10:39:00.000Z"
+  },
+  {
+    "userId": 62,
+    "productId": 3,
+    "createdAt": "2026-10-22T10:27:00.000Z"
+  },
+  {
+    "userId": 65,
+    "productId": 40,
+    "createdAt": "2026-09-11T10:46:00.000Z"
+  },
+  {
+    "userId": 65,
+    "productId": 4,
+    "createdAt": "2026-09-03T10:38:00.000Z"
+  }
+]

@@ -1,0 +1,652 @@
+[
+  {
+    "id": 1,
+    "name": "Vincent G.",
+    "email": "vincent@nomad.com",
+    "password": "password123",
+    "role": "ADMIN",
+    "title": "Explorer",
+    "avatar": "/images/avatars/vincent.jpg",
+    "createdAt": "2024-12-04T08:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "name": "Dino P.",
+    "email": "dino@nomad.com",
+    "password": "password123",
+    "role": "STAFF",
+    "title": "Trail Guide",
+    "avatar": "https://picsum.photos/seed/dino/200/200",
+    "createdAt": "2024-12-05T08:01:00.000Z"
+  },
+  {
+    "id": 3,
+    "name": "Dina P.",
+    "email": "dina@nomad.com",
+    "password": "password123",
+    "role": "STAFF",
+    "title": "Rental Desk Lead",
+    "avatar": "https://picsum.photos/seed/dina/200/200",
+    "createdAt": "2024-12-06T08:02:00.000Z"
+  },
+  {
+    "id": 4,
+    "name": "Jake M.",
+    "email": "jake@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/jake/200/200",
+    "createdAt": "2024-12-07T08:03:00.000Z"
+  },
+  {
+    "id": 5,
+    "name": "Olivia R.",
+    "email": "olivia@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/olivia/200/200",
+    "createdAt": "2024-12-08T08:04:00.000Z"
+  },
+  {
+    "id": 6,
+    "name": "Lucas C.",
+    "email": "lucas.chen@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2025-04-20T18:17:00.000Z"
+  },
+  {
+    "id": 7,
+    "name": "Kai M.",
+    "email": "kai.moreau@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-04-19T15:21:00.000Z"
+  },
+  {
+    "id": 8,
+    "name": "Jade L.",
+    "email": "jade.lopez@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/jadelopez/200/200",
+    "createdAt": "2026-05-21T07:53:00.000Z"
+  },
+  {
+    "id": 9,
+    "name": "Chloe C.",
+    "email": "chloe.clarke@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-09-13T09:48:00.000Z"
+  },
+  {
+    "id": 10,
+    "name": "Grace O.",
+    "email": "grace.oneill@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-06-20T22:18:00.000Z"
+  },
+  {
+    "id": 11,
+    "name": "Valentina N.",
+    "email": "valentina.novak@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/valentinanovak/200/200",
+    "createdAt": "2025-01-22T08:49:00.000Z"
+  },
+  {
+    "id": 12,
+    "name": "Liam B.",
+    "email": "liam.bennett@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-09-29T20:04:00.000Z"
+  },
+  {
+    "id": 13,
+    "name": "Ingrid D.",
+    "email": "ingrid.dubois@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ingriddubois/200/200",
+    "createdAt": "2026-04-22T10:24:00.000Z"
+  },
+  {
+    "id": 14,
+    "name": "Sofia R.",
+    "email": "sofia.rossi@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/sofiarossi/200/200",
+    "createdAt": "2025-06-22T21:20:00.000Z"
+  },
+  {
+    "id": 15,
+    "name": "Ingrid B.",
+    "email": "ingrid.bennett@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ingridbennett/200/200",
+    "createdAt": "2025-09-25T11:55:00.000Z"
+  },
+  {
+    "id": 16,
+    "name": "Maya F.",
+    "email": "maya.fischer@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-03-09T15:35:00.000Z"
+  },
+  {
+    "id": 17,
+    "name": "Ava K.",
+    "email": "ava.kim@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-01-28T10:00:00.000Z"
+  },
+  {
+    "id": 18,
+    "name": "Andre H.",
+    "email": "andre.hansen@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-12-22T16:23:00.000Z"
+  },
+  {
+    "id": 19,
+    "name": "Sofia G.",
+    "email": "sofia.garcia@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-12-21T19:22:00.000Z"
+  },
+  {
+    "id": 20,
+    "name": "Tom O.",
+    "email": "tom.oneill@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2025-03-18T21:44:00.000Z"
+  },
+  {
+    "id": 21,
+    "name": "Sofia A.",
+    "email": "sofia.andersen@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/sofiaandersen/200/200",
+    "createdAt": "2026-07-08T10:41:00.000Z"
+  },
+  {
+    "id": 22,
+    "name": "Lucas B.",
+    "email": "lucas.bennett@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-02-12T07:15:00.000Z"
+  },
+  {
+    "id": 23,
+    "name": "Hiro C.",
+    "email": "hiro.clarke@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/hiroclarke/200/200",
+    "createdAt": "2025-11-26T07:57:00.000Z"
+  },
+  {
+    "id": 24,
+    "name": "Yuki M.",
+    "email": "yuki.moreau@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/yukimoreau/200/200",
+    "createdAt": "2026-09-27T08:02:00.000Z"
+  },
+  {
+    "id": 25,
+    "name": "Valentina O.",
+    "email": "valentina.oneill@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/valentinaoneill/200/200",
+    "createdAt": "2026-10-28T13:33:00.000Z"
+  },
+  {
+    "id": 26,
+    "name": "Yuki A.",
+    "email": "yuki.ali@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/yukiali/200/200",
+    "createdAt": "2026-06-01T15:04:00.000Z"
+  },
+  {
+    "id": 27,
+    "name": "Lucas H.",
+    "email": "lucas.hansen@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/lucashansen/200/200",
+    "createdAt": "2025-10-30T16:30:00.000Z"
+  },
+  {
+    "id": 28,
+    "name": "Liam P.",
+    "email": "liam.patel@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-09-14T17:44:00.000Z"
+  },
+  {
+    "id": 29,
+    "name": "Kai M.",
+    "email": "kai.martin@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Thru-Hiker",
+    "avatar": null,
+    "createdAt": "2025-10-19T16:19:00.000Z"
+  },
+  {
+    "id": 30,
+    "name": "Diego K.",
+    "email": "diego.kim@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-05-07T12:39:00.000Z"
+  },
+  {
+    "id": 31,
+    "name": "Omar J.",
+    "email": "omar.johansson@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-11-18T13:54:00.000Z"
+  },
+  {
+    "id": 32,
+    "name": "Theo D.",
+    "email": "theo.dubois@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Peak Bagger",
+    "avatar": "https://picsum.photos/seed/theodubois/200/200",
+    "createdAt": "2026-11-10T19:46:00.000Z"
+  },
+  {
+    "id": 33,
+    "name": "Jade R.",
+    "email": "jade.reyes@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/jadereyes/200/200",
+    "createdAt": "2026-03-06T22:37:00.000Z"
+  },
+  {
+    "id": 34,
+    "name": "Ingrid B.",
+    "email": "ingrid.brown@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ingridbrown/200/200",
+    "createdAt": "2025-05-25T18:52:00.000Z"
+  },
+  {
+    "id": 35,
+    "name": "Hannah R.",
+    "email": "hannah.rossi@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/hannahrossi/200/200",
+    "createdAt": "2026-02-20T08:23:00.000Z"
+  },
+  {
+    "id": 36,
+    "name": "Ryan D.",
+    "email": "ryan.dubois@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/ryandubois/200/200",
+    "createdAt": "2026-03-05T16:36:00.000Z"
+  },
+  {
+    "id": 37,
+    "name": "Elijah R.",
+    "email": "elijah.rossi@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-03-18T17:44:00.000Z"
+  },
+  {
+    "id": 38,
+    "name": "Samuel A.",
+    "email": "samuel.andersen@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Peak Bagger",
+    "avatar": "https://picsum.photos/seed/samuelandersen/200/200",
+    "createdAt": "2025-04-03T19:00:00.000Z"
+  },
+  {
+    "id": 39,
+    "name": "Mia N.",
+    "email": "mia.nguyen@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2025-04-11T14:08:00.000Z"
+  },
+  {
+    "id": 40,
+    "name": "Yuki M.",
+    "email": "yuki.moreau2@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/yukimoreau/200/200",
+    "createdAt": "2025-09-17T15:47:00.000Z"
+  },
+  {
+    "id": 41,
+    "name": "Maya K.",
+    "email": "maya.kowalski@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-05-31T16:58:00.000Z"
+  },
+  {
+    "id": 42,
+    "name": "Camila J.",
+    "email": "camila.johansson@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-11-16T20:47:00.000Z"
+  },
+  {
+    "id": 43,
+    "name": "Hannah C.",
+    "email": "hannah.costa@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-08-08T19:12:00.000Z"
+  },
+  {
+    "id": 44,
+    "name": "Sofia W.",
+    "email": "sofia.walker@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-02-15T13:13:00.000Z"
+  },
+  {
+    "id": 45,
+    "name": "Noah S.",
+    "email": "noah.silva@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-08-07T19:06:00.000Z"
+  },
+  {
+    "id": 46,
+    "name": "Hiro B.",
+    "email": "hiro.brown@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/hirobrown/200/200",
+    "createdAt": "2026-02-27T13:30:00.000Z"
+  },
+  {
+    "id": 47,
+    "name": "Ingrid H.",
+    "email": "ingrid.hughes@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ingridhughes/200/200",
+    "createdAt": "2026-02-13T13:16:00.000Z"
+  },
+  {
+    "id": 48,
+    "name": "Mei W.",
+    "email": "mei.wright@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-08-12T14:11:00.000Z"
+  },
+  {
+    "id": 49,
+    "name": "Tom B.",
+    "email": "tom.brown@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/tombrown/200/200",
+    "createdAt": "2025-07-17T08:45:00.000Z"
+  },
+  {
+    "id": 50,
+    "name": "Nora W.",
+    "email": "nora.wright@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-07-07T11:40:00.000Z"
+  },
+  {
+    "id": 51,
+    "name": "Ana N.",
+    "email": "ana.nguyen@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-08-03T14:02:00.000Z"
+  },
+  {
+    "id": 52,
+    "name": "Layla B.",
+    "email": "layla.bennett@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-07-07T17:35:00.000Z"
+  },
+  {
+    "id": 53,
+    "name": "Ruby M.",
+    "email": "ruby.moreau@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/rubymoreau/200/200",
+    "createdAt": "2025-03-31T22:57:00.000Z"
+  },
+  {
+    "id": 54,
+    "name": "Felix C.",
+    "email": "felix.chen@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/felixchen/200/200",
+    "createdAt": "2026-01-02T14:34:00.000Z"
+  },
+  {
+    "id": 55,
+    "name": "Maya B.",
+    "email": "maya.brown@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/mayabrown/200/200",
+    "createdAt": "2026-11-01T12:37:00.000Z"
+  },
+  {
+    "id": 56,
+    "name": "Chen S.",
+    "email": "chen.sato@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/chensato/200/200",
+    "createdAt": "2026-05-29T20:01:00.000Z"
+  },
+  {
+    "id": 57,
+    "name": "Chen S.",
+    "email": "chen.silva@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-03-03T21:34:00.000Z"
+  },
+  {
+    "id": 58,
+    "name": "Mei D.",
+    "email": "mei.dubois@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/meidubois/200/200",
+    "createdAt": "2025-09-16T07:46:00.000Z"
+  },
+  {
+    "id": 59,
+    "name": "Mateo P.",
+    "email": "mateo.patel@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-02-09T09:12:00.000Z"
+  },
+  {
+    "id": 60,
+    "name": "Lucas C.",
+    "email": "lucas.chen2@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Peak Bagger",
+    "avatar": "https://picsum.photos/seed/lucaschen/200/200",
+    "createdAt": "2025-04-15T07:12:00.000Z"
+  },
+  {
+    "id": 61,
+    "name": "Camila C.",
+    "email": "camila.clarke@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-01-10T19:37:00.000Z"
+  },
+  {
+    "id": 62,
+    "name": "Sofia F.",
+    "email": "sofia.fischer@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-10-02T09:02:00.000Z"
+  },
+  {
+    "id": 63,
+    "name": "Noah C.",
+    "email": "noah.clarke@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/noahclarke/200/200",
+    "createdAt": "2025-12-01T11:02:00.000Z"
+  },
+  {
+    "id": 64,
+    "name": "Ethan B.",
+    "email": "ethan.bennett@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ethanbennett/200/200",
+    "createdAt": "2026-05-30T07:02:00.000Z"
+  },
+  {
+    "id": 65,
+    "name": "Kai W.",
+    "email": "kai.walker@example.com",
+    "password": "password123",
+    "role": "USER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-09-30T22:00:00.000Z"
+  }
+]

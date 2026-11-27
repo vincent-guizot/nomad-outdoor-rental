@@ -1,0 +1,672 @@
+[
+  {
+    "userId": 1,
+    "orderId": 147,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/147",
+    "read": true,
+    "createdAt": "2026-10-11T07:16:00.000Z"
+  },
+  {
+    "userId": 26,
+    "orderId": 149,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/149",
+    "read": true,
+    "createdAt": "2026-10-16T15:56:00.000Z"
+  },
+  {
+    "userId": 24,
+    "orderId": 148,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/148",
+    "read": true,
+    "createdAt": "2026-10-16T15:56:00.000Z"
+  },
+  {
+    "userId": 30,
+    "orderId": 151,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/151",
+    "read": true,
+    "createdAt": "2026-10-17T15:56:00.000Z"
+  },
+  {
+    "userId": 19,
+    "orderId": 150,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/150",
+    "read": true,
+    "createdAt": "2026-10-17T15:56:00.000Z"
+  },
+  {
+    "userId": 1,
+    "orderId": 152,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/152",
+    "read": true,
+    "createdAt": "2026-10-19T15:56:00.000Z"
+  },
+  {
+    "userId": 57,
+    "orderId": 153,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/153",
+    "read": true,
+    "createdAt": "2026-10-21T15:56:00.000Z"
+  },
+  {
+    "userId": 43,
+    "orderId": 154,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/154",
+    "read": true,
+    "createdAt": "2026-10-18T14:23:00.000Z"
+  },
+  {
+    "userId": 64,
+    "orderId": 157,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/157",
+    "read": true,
+    "createdAt": "2026-10-19T10:24:00.000Z"
+  },
+  {
+    "userId": 33,
+    "orderId": 155,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/155",
+    "read": true,
+    "createdAt": "2026-10-23T15:56:00.000Z"
+  },
+  {
+    "userId": 63,
+    "orderId": 156,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/156",
+    "read": true,
+    "createdAt": "2026-10-23T15:56:00.000Z"
+  },
+  {
+    "userId": 43,
+    "orderId": 159,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/159",
+    "read": true,
+    "createdAt": "2026-10-24T15:56:00.000Z"
+  },
+  {
+    "userId": 33,
+    "orderId": 158,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/158",
+    "read": true,
+    "createdAt": "2026-10-20T09:25:00.000Z"
+  },
+  {
+    "userId": 62,
+    "orderId": 160,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/160",
+    "read": true,
+    "createdAt": "2026-10-20T15:25:00.000Z"
+  },
+  {
+    "userId": 56,
+    "orderId": 161,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/161",
+    "read": true,
+    "createdAt": "2026-10-26T15:56:00.000Z"
+  },
+  {
+    "userId": 62,
+    "orderId": 163,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/163",
+    "read": true,
+    "createdAt": "2026-10-27T15:56:00.000Z"
+  },
+  {
+    "userId": 9,
+    "orderId": 162,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/162",
+    "read": true,
+    "createdAt": "2026-10-27T15:56:00.000Z"
+  },
+  {
+    "userId": 59,
+    "orderId": 164,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/164",
+    "read": true,
+    "createdAt": "2026-10-28T15:56:00.000Z"
+  },
+  {
+    "userId": 49,
+    "orderId": 165,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/165",
+    "read": true,
+    "createdAt": "2026-10-26T20:31:00.000Z"
+  },
+  {
+    "userId": 22,
+    "orderId": 166,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/166",
+    "read": true,
+    "createdAt": "2026-11-02T15:56:00.000Z"
+  },
+  {
+    "userId": 25,
+    "orderId": 168,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/168",
+    "read": true,
+    "createdAt": "2026-11-03T15:56:00.000Z"
+  },
+  {
+    "userId": 43,
+    "orderId": 170,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/170",
+    "read": true,
+    "createdAt": "2026-11-03T15:56:00.000Z"
+  },
+  {
+    "userId": 25,
+    "orderId": 167,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/167",
+    "read": true,
+    "createdAt": "2026-11-03T15:56:00.000Z"
+  },
+  {
+    "userId": 28,
+    "orderId": 169,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/169",
+    "read": true,
+    "createdAt": "2026-11-03T15:56:00.000Z"
+  },
+  {
+    "userId": 49,
+    "orderId": 171,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/171",
+    "read": true,
+    "createdAt": "2026-10-31T12:36:00.000Z"
+  },
+  {
+    "userId": 12,
+    "orderId": 172,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/172",
+    "read": true,
+    "createdAt": "2026-11-05T15:56:00.000Z"
+  },
+  {
+    "userId": 43,
+    "orderId": 173,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/173",
+    "read": true,
+    "createdAt": "2026-11-06T15:56:00.000Z"
+  },
+  {
+    "userId": 62,
+    "orderId": 219,
+    "type": "return",
+    "title": "Refund issued",
+    "body": "We've updated return {number}.",
+    "link": "/transactions/219",
+    "read": true,
+    "createdAt": "2026-11-05T12:57:00.000Z"
+  },
+  {
+    "userId": 43,
+    "orderId": 174,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/174",
+    "read": true,
+    "createdAt": "2026-11-02T21:38:00.000Z"
+  },
+  {
+    "userId": 43,
+    "orderId": 175,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/175",
+    "read": true,
+    "createdAt": "2026-11-07T15:56:00.000Z"
+  },
+  {
+    "userId": 24,
+    "orderId": 177,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/177",
+    "read": true,
+    "createdAt": "2026-11-09T15:56:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 178,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/178",
+    "read": true,
+    "createdAt": "2026-11-05T08:41:00.000Z"
+  },
+  {
+    "userId": 7,
+    "orderId": 176,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/176",
+    "read": true,
+    "createdAt": "2026-11-09T15:56:00.000Z"
+  },
+  {
+    "userId": 1,
+    "orderId": 179,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/179",
+    "read": true,
+    "createdAt": "2026-11-06T07:42:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 180,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/180",
+    "read": true,
+    "createdAt": "2026-11-06T16:42:00.000Z"
+  },
+  {
+    "userId": 50,
+    "orderId": 181,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/181",
+    "read": true,
+    "createdAt": "2026-11-12T15:56:00.000Z"
+  },
+  {
+    "userId": 49,
+    "orderId": 184,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/184",
+    "read": true,
+    "createdAt": "2026-11-13T15:56:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 185,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/185",
+    "read": true,
+    "createdAt": "2026-11-13T15:56:00.000Z"
+  },
+  {
+    "userId": 15,
+    "orderId": 182,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/182",
+    "read": true,
+    "createdAt": "2026-11-13T15:56:00.000Z"
+  },
+  {
+    "userId": 46,
+    "orderId": 183,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/183",
+    "read": true,
+    "createdAt": "2026-11-13T15:56:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 187,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/187",
+    "read": true,
+    "createdAt": "2026-11-15T15:56:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 186,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/186",
+    "read": true,
+    "createdAt": "2026-11-15T15:56:00.000Z"
+  },
+  {
+    "userId": 4,
+    "orderId": 211,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/211",
+    "read": true,
+    "createdAt": "2026-11-16T15:56:00.000Z"
+  },
+  {
+    "userId": 32,
+    "orderId": 188,
+    "type": "order",
+    "title": "Order confirmed",
+    "body": "We've received your order {number}.",
+    "link": "/transactions/188",
+    "read": true,
+    "createdAt": "2026-11-13T10:49:00.000Z"
+  },
+  {
+    "userId": 60,
+    "orderId": 190,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/190",
+    "read": true,
+    "createdAt": "2026-11-17T15:56:00.000Z"
+  },
+  {
+    "userId": 32,
+    "orderId": 189,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/189",
+    "read": true,
+    "createdAt": "2026-11-13T20:49:00.000Z"
+  },
+  {
+    "userId": 1,
+    "orderId": 209,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/209",
+    "read": true,
+    "createdAt": "2026-11-19T15:56:00.000Z"
+  },
+  {
+    "userId": 24,
+    "orderId": 191,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/191",
+    "read": true,
+    "createdAt": "2026-11-19T15:56:00.000Z"
+  },
+  {
+    "userId": 50,
+    "orderId": 192,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/192",
+    "read": true,
+    "createdAt": "2026-11-19T15:56:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 193,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/193",
+    "read": true,
+    "createdAt": "2026-11-19T15:56:00.000Z"
+  },
+  {
+    "userId": 1,
+    "orderId": 194,
+    "type": "rental",
+    "title": "Rental due soon",
+    "body": "Your rental {number} is due back soon. Late returns cost $25 plus the nightly rate.",
+    "link": "/transactions/194",
+    "read": false,
+    "createdAt": "2026-11-24T08:00:00.000Z"
+  },
+  {
+    "userId": 9,
+    "orderId": 195,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/195",
+    "read": true,
+    "createdAt": "2026-11-16T22:52:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 220,
+    "type": "return",
+    "title": "Refund issued",
+    "body": "We've updated return {number}.",
+    "link": "/transactions/220",
+    "read": false,
+    "createdAt": "2026-11-20T12:57:00.000Z"
+  },
+  {
+    "userId": 63,
+    "orderId": 197,
+    "type": "rental",
+    "title": "Rental due soon",
+    "body": "Your rental {number} is due back soon. Late returns cost $25 plus the nightly rate.",
+    "link": "/transactions/197",
+    "read": false,
+    "createdAt": "2026-11-24T08:00:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 196,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/196",
+    "read": false,
+    "createdAt": "2026-11-18T22:54:00.000Z"
+  },
+  {
+    "userId": 1,
+    "orderId": 207,
+    "type": "rental",
+    "title": "Rental due soon",
+    "body": "Your rental {number} is due back soon. Late returns cost $25 plus the nightly rate.",
+    "link": "/transactions/207",
+    "read": false,
+    "createdAt": "2026-11-24T08:00:00.000Z"
+  },
+  {
+    "userId": 31,
+    "orderId": 198,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/198",
+    "read": false,
+    "createdAt": "2026-11-23T15:56:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 199,
+    "type": "order",
+    "title": "Order delivered",
+    "body": "Your order {number} has been delivered. Enjoy your new gear!",
+    "link": "/transactions/199",
+    "read": false,
+    "createdAt": "2026-11-23T15:56:00.000Z"
+  },
+  {
+    "userId": 7,
+    "orderId": 200,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/200",
+    "read": false,
+    "createdAt": "2026-11-20T13:56:00.000Z"
+  },
+  {
+    "userId": 31,
+    "orderId": 203,
+    "type": "order",
+    "title": "Order shipped",
+    "body": "Your order {number} is on its way.",
+    "link": "/transactions/203",
+    "read": false,
+    "createdAt": "2026-11-21T15:59:00.000Z"
+  },
+  {
+    "userId": 55,
+    "orderId": 221,
+    "type": "return",
+    "title": "Return received",
+    "body": "We've updated return {number}.",
+    "link": "/transactions/221",
+    "read": false,
+    "createdAt": "2026-11-24T12:57:00.000Z"
+  },
+  {
+    "userId": 31,
+    "orderId": 204,
+    "type": "order",
+    "title": "Order shipped",
+    "body": "Your order {number} is on its way.",
+    "link": "/transactions/204",
+    "read": false,
+    "createdAt": "2026-11-22T15:59:00.000Z"
+  },
+  {
+    "userId": 32,
+    "orderId": 206,
+    "type": "order",
+    "title": "Order shipped",
+    "body": "Your order {number} is on its way.",
+    "link": "/transactions/206",
+    "read": false,
+    "createdAt": "2026-11-23T15:59:00.000Z"
+  },
+  {
+    "userId": 1,
+    "orderId": 210,
+    "type": "order",
+    "title": "Order shipped",
+    "body": "Your order {number} is on its way.",
+    "link": "/transactions/210",
+    "read": false,
+    "createdAt": "2026-11-23T15:59:00.000Z"
+  },
+  {
+    "userId": 31,
+    "orderId": 205,
+    "type": "order",
+    "title": "Order confirmed",
+    "body": "We've received your order {number}.",
+    "link": "/transactions/205",
+    "read": false,
+    "createdAt": "2026-11-22T22:58:00.000Z"
+  },
+  {
+    "userId": 1,
+    "orderId": 208,
+    "type": "rental",
+    "title": "Rental booked",
+    "body": "Your rental {number} is booked.",
+    "link": "/transactions/208",
+    "read": false,
+    "createdAt": "2026-11-23T20:59:00.000Z"
+  },
+  {
+    "userId": 1,
+    "orderId": null,
+    "type": "promo",
+    "title": "Member perk unlocked",
+    "body": "Use code NOMAD10 for 10% off your next order.",
+    "link": "/shop",
+    "read": false,
+    "createdAt": "2026-11-20T08:56:00.000Z"
+  }
+]

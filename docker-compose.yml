@@ -1,0 +1,30 @@
+# PostgreSQL lokal untuk development Nomad.
+#   docker compose up -d db      → jalan di localhost:2100 (hanya bisa diakses dari mesin ini)
+#   docker compose down          → berhenti (data tetap di volume nomad-pgdata)
+#   docker compose down -v       → berhenti + hapus data
+# Skema port: DB 2CNN · API 3CNN · UI 5CNN (C=1, NN=00) → 2100 · 3100 · 5100.
+name: nomad
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nomad
+      POSTGRES_PASSWORD: nomad # hanya untuk development lokal
+      POSTGRES_DB: nomad
+      TZ: UTC
+    ports:
+      # Diikat ke 127.0.0.1 → port database TIDAK terbuka ke jaringan.
+      - "127.0.0.1:2100:5432"
+    volumes:
+      - nomad-pgdata:/var/lib/postgresql/data
+      - ./nomad-backend/db/docker-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nomad -d nomad"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  nomad-pgdata:

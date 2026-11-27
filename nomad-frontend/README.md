@@ -1,127 +1,135 @@
 # Nomad Frontend
 
-Frontend Nomad — Outdoor Gear Rental & Shop. Dibangun dengan Next.js App
-Router, dikonsumsi bersama `json-server` sebagai API sementara di fase
-development.
+Web app Nomad — Outdoor Gear Shop & Rental. Dibangun dengan Next.js App Router dan
+mengonsumsi API dari [`nomad-backend`](../nomad-backend/README.md). Tampilan mengikuti
+mockup di [`assets/images/screenshot`](../assets/README.md).
 
 ## Tech Stack
 
-- **Next.js 16 (App Router)** — framework, SSR disiapkan untuk fase SEO nanti.
-  Butuh **React 19** (bukan React 18) dan **Node.js 20+** (tested jalan di Node 24).
-- **Tailwind CSS** — styling, palette brand di `tailwind.config.ts`
-- **shadcn/ui pattern** — komponen UI custom di `src/components/ui`
-- **TanStack Query** — data fetching client-side (cart, interaksi)
-- **Zustand** — state global client (cart counter, dll)
-- **React Hook Form + Zod** — form & validasi (login, register, checkout)
-- **Lucide React** — icon set UI umum
+- **Next.js 16 (App Router)** + **React 19** — butuh **Node.js 20+**
+- **Tailwind CSS 3** — semua warna/font/radius dari `src/styles/tokens.css` (palet bawaan Tailwind dimatikan)
+- **Axios** — HTTP, **hanya** di `src/lib/api-client.ts`
+- **TanStack Query 5** — cache & state server di `src/features/<fitur>/hooks.ts`
+- **Zustand** — state client: sesi login, tanggal sewa, data checkout, toast, menu mobile
+- **React Hook Form + Zod** — form login & register
+- **next-themes** — dark mode lewat atribut `data-theme`
+- **Lucide React** — ikon UI; ikon ilustrasi kategori di `public/icons`
+- **Fontsource** — font lokal: Inter (body), Manrope (heading), Oswald (judul hero condensed)
 
 ## Setup
 
-> **Penting**: kalau sebelumnya sempat `npm install` pakai `next@14` + React 18,
-> hapus dulu `node_modules`, `package-lock.json`, dan `.next` sebelum install
-> ulang — supaya tidak ada sisa React 18 yang konflik dengan React 19.
-> ```bash
-> rm -rf node_modules package-lock.json .next
-> ```
-
-### 1. Install dependencies
-
 ```bash
 npm install
+cp .env.example .env.local
+npm run dev            # http://localhost:5100
 ```
 
-### 2. Jalankan json-server (API sementara)
+Backend harus jalan dulu (`cd ../nomad-backend && npm run dev`, port 3100; database di port 2100).
 
-Di folder terpisah tempat `data.json` berada:
+> Kalau sebelumnya pernah install versi lama (Next 14 / React 18), hapus dulu sisa build:
+> `rm -rf node_modules .next && npm install`.
 
-```bash
-npx json-server --watch data.json --port 3001
-```
+### Environment
 
-Port bisa berapa saja — sesuaikan saja dengan langkah berikutnya.
+| Variable | Default | Keterangan |
+| -------- | ------- | ---------- |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3100/api` | URL backend **termasuk `/api`** |
+| `API_URL` | — | Opsional: URL backend khusus Server Component (mis. di Docker), juga dengan `/api` |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:5100` | Dipakai untuk URL absolut metadata (Open Graph) |
 
-### 3. Konfigurasi `.env.local`
+### Scripts
 
-File `.env.local` sudah ada dengan default:
-
-```
-NEXT_PUBLIC_API_URL=http://localhost:3001
-```
-
-**Ganti port sesuai port json-server kamu di step 2.**
-
-### 4. Jalankan dev server
-
-```bash
-npm run dev
-```
-
-Buka [http://localhost:3000](http://localhost:3000).
+| Script | Fungsi |
+| ------ | ------ |
+| `npm run dev` | Development server (Turbopack) |
+| `npm run build` | Build production (tidak butuh backend menyala) |
+| `npm start` | Jalankan hasil build |
+| `npm run lint` | ESLint (flat config `eslint-config-next`) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run check:rules` | Gagal jika ada warna mentah di luar `styles/`, Axios di luar `lib/api-client.ts`, atau `apiClient` di luar `features/*/api.ts` |
+| `npm run check:icons` | Gagal jika ada ikon di `public/icons` yang tidak dipakai |
 
 ## Struktur Folder
 
 ```
 src/
-  app/                  → routes (App Router), tiap folder = 1 halaman
-    layout.tsx           → root layout (sidebar + header shell)
-    page.tsx              → homepage (Server Component, fetch products)
-    providers.tsx          → React Query + theme provider (Client Component)
-    globals.css             → Tailwind + CSS variables
+  app/                         → routing (App Router): layout, page, error, not-found
+    (auth)/  (main)/(store)/  (main)/checkout/  welcome/
+  features/<fitur>/            → pemilik data: auth, catalog, journal, cart, checkout, transactions, account
+    api.ts                     → SATU-SATUNYA tempat memanggil apiClient (unwrapItem / unwrapList / unwrapPage)
+    hooks.ts                   → TanStack Query (query & mutation)
   components/
-    layout/               → Sidebar, Header (persisten di semua halaman)
-    ui/                    → primitives custom (Button, dst — pola shadcn/ui)
-  hooks/                  → React Query hooks (use-products, use-cart)
-  lib/
-    api.ts                 → fetch wrapper client-side ke json-server
-    utils.ts                → helper cn() untuk Tailwind
-  store/
-    cart-store.ts           → Zustand store cart
-  types/
-    index.ts                 → TypeScript types (Product, User, Order, dst)
-                                 mengikuti schema data.json
+    QueryState.tsx             → loading, kosong, error — dipakai semua layar data
+    layout/ ui/ product/ shop/ rent/ cart/ checkout/ transactions/ journal/ auth/ home/ shared/ brand/
+  lib/                         → plumbing
+    api-client.ts              → Axios + token + ApiError + unwrap envelope
+    error-messages.ts          → error.code → pesan untuk pengguna (messageFor / toastMessageFor)
+    server-data.ts             → orNotFound(): 404 API → halaman not-found (Server Component)
+  helpers/                     → fungsi murni: format tanggal/uang, cn(), pageRange()
+  hooks/                       → hook umum non-data (use-hydrated, use-url-filters)
+  store/                       → Zustand: sesi, tanggal sewa, checkout, toast, UI
+  styles/tokens.css            → satu-satunya file berisi nilai warna
+  types/                       → tipe data sesuai API
 ```
 
-## Catatan Penting
+## Pola Data
 
-- **Server Component vs Client Component**: halaman yang butuh SEO nanti
-  (product detail, homepage, journal) fetch data langsung di Server
-  Component pakai `fetch()` biasa (lihat `src/app/page.tsx`). Halaman/
-  interaksi yang sifatnya dinamis (cart, checkout, filter) pakai React
-  Query hooks di Client Component.
-- **SEO ditunda**: metadata per halaman, sitemap, robots.txt, OG image,
-  dll sengaja belum digarap. Struktur Server Component sudah siap
-  menampungnya nanti tanpa perlu restrukturisasi besar.
-- **Auth belum ada**: `userId` untuk cart/order masih hardcode manual
-  sampai flow login/register dibangun.
-- **Migrasi dari json-server**: karena semua fetch lewat `lib/api.ts`
-  (client) atau `fetch()` langsung dengan `NEXT_PUBLIC_API_URL` (server),
-  ganti backend nanti cukup ganti base URL — tidak perlu ubah struktur
-  komponen.
+1. Halaman di `app/` hanya menyusun komponen.
+2. Komponen memanggil hook dari `features/<fitur>/hooks.ts`; Server Component memanggil `features/<fitur>/api.ts`
+   langsung (dibungkus `orNotFound`).
+3. `api.ts` memanggil `apiClient` (Axios) dan membuka envelope dengan `unwrapItem` / `unwrapList` / `unwrapPage`.
+4. Gagal → `ApiError { status, code, message, requestId, details }`; `lib/error-messages` mengubah `code` menjadi pesan,
+   dan `details` dipetakan ke field form (`card.number`, `shippingAddress.phone`, …).
+5. Loading, kosong, dan error ditampilkan oleh `<QueryState>`.
 
-## Icon Custom
+Semua harga, diskon, ongkir, dan pajak **dihitung backend**; frontend hanya menampilkan.
+Halaman yang butuh login dibungkus `<RequireAuth>` → `/login?next=…`.
 
-Icon dari `nomad-icons.zip` sudah dipasang di:
+## Desain (tokens)
 
-- `public/icons/categories/` — 8 icon kategori (Tents, Backpacks, Sleeping,
-  Cooking, Clothing, Footwear, Accessories, Tools), dipakai di komponen
-  `CategoryGrid` (`src/components/layout/category-grid.tsx`)
-- `public/icons/trust/` — 4 icon trust bar (Free Shipping, Easy Returns,
-  Support 24/7, Secure Payment), dipakai di komponen `TrustBar`
-  (`src/components/layout/trust-bar.tsx`)
+`src/styles/tokens.css` punya 4 lapis:
 
-Field `icon` di `categories` (data.json) berisi nama file tanpa ekstensi,
-misal `"tents_and_shelters"` → di-resolve ke
-`/icons/categories/tents_and_shelters.png`.
+1. **Brand scale** — `--color-brand-50 … 950` (Forest Green `#355E3B` = 600, Deep Forest `#1F3A2E` = 800, sidebar = 950)
+2. **Semantik** — background, foreground, card, surface, border, muted, primary, secondary, accent, success, warning,
+   destructive, info, scrim (latar hero), warna mitra pembayaran, swatch varian produk
+3. **Tipografi** — `--font-body` (Inter), `--font-heading` (Manrope, Volume 2), `--font-display` (Oswald, judul hero)
+4. **Bentuk** — radius & bayangan
 
-Sisa icon di `nomad-icons.zip` (Outdoor Feature: Waterproof, Windproof,
-dll — dan Activities: Hiking, Kayaking, dst) belum dipasang, tinggal
-ditaruh manual di `public/icons/` kalau dibutuhkan di halaman product
-detail (specs) atau journal (topic tags).
+Dark mode meng-override token semantik di `:root[data-theme="dark"]`. Komponen memakai kelas token
+(`bg-card`, `text-ink`, `bg-brand-800`, `text-success`, `bg-partner-visa`, …) — hex mentah dan palet bawaan
+Tailwind tidak tersedia, dan `npm run check:rules` menjaganya.
 
-## Belum Termasuk (Next Steps)
+## Ikon
 
-- Halaman Shop, Categories, Product Detail, Cart, Checkout, Rent, Journal,
-  Login/Register, Transactions
-- shadcn/ui components lain (Dialog, Dropdown, dst) — tinggal tambah sesuai
-  kebutuhan halaman
-- Auth flow & session
+53 ikon ilustrasi di `public/icons`, dipakai lewat komponen `<NomadIcon name="..." />`
+(`src/components/ui/icon.tsx`). Pengelompokan & tempat pemakaiannya ada di `src/lib/icons.ts`:
+
+| Grup | Ikon | Dipakai di |
+| ---- | ---- | ---------- |
+| Jenis gear (20) | `tents_and_shelters`, `fishing_gear`, `navigation`, … | Kategori, chip sub-kategori di Product Detail, placeholder foto produk |
+| Aktivitas (15) | `hiking`, `kayaking`, `skiing_and_snowboarding`, … | "Perfect For" (Product Detail), "Explore by Activity" (Categories), filter Shop/Rent, topik Journal |
+| Fitur outdoor (10) | `waterproof`, `windproof`, `uv_protection`, … | "Outdoor Features" (Product Detail), filter Shop/Rent |
+| Layanan (8) | `free_shipping`, `delivery`, `pickup`, `warranty`, `verified`, … | Trust bar, metode kirim di Checkout, kartu pembelian, Rent, Categories |
+
+`npm run check:icons` memastikan tidak ada ikon yang tidak terpakai.
+
+## Gambar
+
+Semua slot foto sudah memakai **nama file final** — tinggal timpa file dengan nama yang sama.
+Daftar lengkap (file, dipakai di mana, ukuran disarankan, status) ada di
+[`public/images/README.md`](./public/images/README.md).
+
+- Produk: `public/images/products/<slug>.jpg` (galeri: `<slug>-2.jpg`, …)
+- Journal: `public/images/journal/<slug-artikel>.jpg`
+- Kategori / koleksi: `categories/<slug>.jpg`, `collections/<slug>.jpg`
+- Hero & banner: `public/images/hero/*.jpg`
+
+Saat ini foto berupa potongan mockup, dan 12 produk tanpa foto memakai placeholder ilustrasi ikon.
+Kalau file gagal dimuat, `ProductImage` otomatis menampilkan ikon jenis gear.
+Untuk sumber gambar remote, tambahkan domain-nya di `next.config.mjs` → `images.remotePatterns`.
+
+## Belum Termasuk
+
+- Login sosial (tombol menampilkan "coming soon") dan reset password via email.
+- Payment gateway sungguhan (pembayaran disimulasikan backend).
+- Sitemap / robots.txt / OG image khusus.

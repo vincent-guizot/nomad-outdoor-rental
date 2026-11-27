@@ -1,14 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Indikator dev Next.js dimatikan supaya tidak menutupi menu user di sidebar.
+  devIndicators: false,
   images: {
-    // Domain gambar dummy (picsum.photos) untuk dev.
-    // Tambahkan domain lain di sini kalau sumber gambar produk berubah.
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
-      },
-    ],
+    // Foto produk/journal disajikan lokal dari public/images.
+    // picsum.photos dipakai untuk avatar user dummy.
+    remotePatterns: [{ protocol: "https", hostname: "picsum.photos" }],
   },
 };
 

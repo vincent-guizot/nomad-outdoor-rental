@@ -1,106 +1,182 @@
-# Nomad Outdoor Rental
+# Nomad — Outdoor Gear Shop & Rental
 
-Nomad adalah proyek prototype aplikasi rental & e-commerce peralatan outdoor yang dibangun dengan Next.js. Aplikasi ini menampilkan pengalaman belanja produk outdoor seperti tenda, backpack, sleeping bag, perlengkapan masak, dan aksesoris outdoor dengan konsep modern yang siap dikembangkan lebih lanjut.
+Aplikasi web untuk **membeli dan menyewa perlengkapan outdoor**, lengkap dengan journal
+(artikel/cerita), koleksi kurasi, dan riwayat transaksi. UI dibangun mengikuti mockup dan
+*design bible* di folder [`assets/`](./assets/README.md).
 
-Proyek ini dibuat sebagai studi kasus frontend modern yang menggabungkan App Router Next.js, Tailwind CSS, state management, dan integrasi API sementara berbasis json-server.
+| Bagian | Teknologi | Folder |
+| ------ | --------- | ------ |
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS, TanStack Query, Zustand | [`nomad-frontend/`](./nomad-frontend/README.md) |
+| Backend | Node.js + Express 5, PostgreSQL 16 (migrasi SQL + seeder) | [`nomad-backend/`](./nomad-backend/README.md) |
+| Desain | Design bible Volume 1–8, mockup, ikon | [`assets/`](./assets/README.md) |
+| Aturan & kontrak | Definition of Done, aturan teknis, kontrak API | [`docs/`](./docs/) |
 
-## Fitur utama
+---
 
-- Pencarian dan browsing produk outdoor
-- Layout modern dan responsive
-- Cart / keranjang belanja dengan state management
-- Flow checkout dan rental-oriented UI
-- Struktur frontend siap dikembangkan ke backend real atau fitur autentikasi
-- Arsitektur component-based dengan pola reusable UI
+## Quick Start
 
-## Tech stack
-
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS
-- shadcn/ui pattern
-- TanStack Query
-- Zustand
-- React Hook Form + Zod
-- json-server (API sementara)
-
-## Struktur repository
+Butuh **Node.js 22.9+** dan **Docker** (atau PostgreSQL 16 lokal di port 2100).
+Skema port: **DB 2100 · API 3100 · Web 5100**.
 
 ```bash
-nomad-outdoor-rental/
-├─ README.md
-├─ nomad-frontend/                  # aplikasi frontend utama
-│  ├─ app/
-│  ├─ components/
-│  ├─ hooks/
-│  ├─ lib/
-│  ├─ public/
-│  ├─ store/
-│  ├─ types/
-│  ├─ data.json
-│  ├─ package.json
-│  └─ README.md
-└─ ...
-```
+# Database — PostgreSQL 16 di 127.0.0.1:2100 (tidak terbuka ke jaringan)
+docker compose up -d db
 
-## Quick start
-
-### 1. Masuk ke folder frontend
-
-```bash
-cd nomad-frontend
-```
-
-### 2. Install dependencies
-
-```bash
+# Terminal 1 — API (http://localhost:3100/api)
+cd nomad-backend
 npm install
-```
+cp .env.example .env
+npm run db:setup             # migrasi + data dummy realistis
+npm run dev
 
-### 3. Jalankan API sementara dengan json-server
-
-```bash
-npx json-server --watch data.json --port 3001
-```
-
-### 4. Siapkan environment variable
-
-Buat file `.env.local` dengan isi berikut:
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3001
-```
-
-### 5. Jalankan aplikasi
-
-```bash
+# Terminal 2 — Web (http://localhost:5100)
+cd nomad-frontend
+npm install
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:3100/api
 npm run dev
 ```
 
-Buka: http://localhost:3000
+Buka http://localhost:5100 dan login dengan akun demo:
 
-## Catatan penting
+```
+Email    : vincent@nomad.com   (role ADMIN — bisa membuka /api/monitoring & /api/activities)
+Password : password123
+```
 
-- Proyek ini masih dalam tahap prototype / development.
-- Auth dan flow user belum sepenuhnya dibuat.
-- API saat ini masih menggunakan `json-server` sebagai simulasi backend.
-- Jika ingin migrasi ke backend nyata, cukup ganti base URL API dan tetap gunakan struktur frontend yang sudah dibuat.
+Akun lain: `dino@nomad.com` (STAFF), `jake@example.com` (USER) — password sama.
 
-## Roadmap
+Kode diskon untuk dicoba di Cart: `NOMAD10` (10%), `WELCOME15` (15%), `TRAIL5` ($5).
+Kartu uji di Checkout: `4242 4242 4242 4242`, tanggal kedaluwarsa kapan pun di masa depan, CVV 3 digit.
+Pembayaran **disimulasikan** — tidak ada transaksi uang sungguhan.
 
-- Produk detail page
-- Shop / category page
-- Cart dan checkout flow
-- Login / register
-- Transaksi dan order history
-- Integrasi backend produksi
-- SEO dan metadata halaman
+---
 
-## Lisensi
+## Fitur
 
-Belum ditentukan. Tambahkan file `LICENSE` jika proyek akan dipublikasikan secara formal.
+**Belanja**
+- Home dashboard: hero, kategori, rekomendasi, best seller.
+- Shop: pencarian, filter kategori/aktivitas/fitur outdoor/harga/brand/rating, urutan, paginasi — semua tersimpan di URL.
+- Categories: kartu kategori + **Explore by Activity** (15 aktivitas) + kuis rekomendasi gear.
+- Pencarian cepat di header (produk, artikel, kategori).
+- Product detail: galeri + zoom, pilihan warna/ukuran/qty, mode **Beli** atau **Sewa**, cek ketersediaan sewa, tab (overview, fitur, spesifikasi, isi paket, ulasan, tanya-jawab), rekomendasi.
+- Cart: ubah qty, hapus, kode diskon, ringkasan harga dari server.
+- Checkout 3 langkah: Shipping → Payment (kartu, PayPal, e-wallet, virtual account, paylater) → Review → selesai.
 
-## Referensi tambahan
+**Sewa**
+- Halaman Rent: pilih tanggal ambil & kembali, filter, panel "Your Rental" dengan harga live.
+- Diskon durasi otomatis: 3+ hari 5%, 5+ hari 10%, 7+ hari 15%.
+- Cek stok sewa per tanggal (tidak bisa overbook), checkout sewa dengan antar atau ambil di toko.
 
-- Frontend documentation: `nomad-frontend/README.md`
+**Akun**
+- Register (validasi + indikator kekuatan password), login, logout.
+- Transactions: tab Orders/Rentals/Returns/Canceled, filter periode, ringkasan, aktivitas terbaru, detail dengan timeline, cetak struk, batalkan pesanan/sewa, ajukan retur (≤ 30 hari).
+- Wishlist, notifikasi (dropdown + halaman), newsletter.
+
+**Konten**
+- Journal: carousel cerita unggulan, filter kategori, topik populer, editor's picks, trending, penulis.
+- Journal detail: artikel lengkap, share, cerita terkait, produk yang dipakai di cerita.
+- Collections, About, Help Center (FAQ, kontak, kebijakan), splash screen `/welcome`.
+
+**Umum**
+- Responsif (sidebar jadi drawer di mobile), **dark mode**, toast notifikasi, halaman 404, state kosong & loading.
+
+---
+
+## Peta Halaman
+
+| Route | Halaman | Login? |
+| ----- | ------- | ------ |
+| `/welcome` | Splash screen | – |
+| `/` | Home | – |
+| `/shop` | Shop + filter | – |
+| `/categories` | Kategori (`/categories/[slug]` → Shop terfilter) | – |
+| `/products/[slug]` | Product detail | – |
+| `/rent` | Sewa gear | Panel sewa butuh login |
+| `/collections`, `/collections/[slug]` | Koleksi | – |
+| `/journal`, `/journal/[slug]` | Journal & artikel | – |
+| `/about`, `/help` | Tentang & bantuan | – |
+| `/login`, `/register` | Autentikasi | – |
+| `/cart` | Keranjang | ✓ |
+| `/checkout` · `/checkout?mode=rental` | Checkout beli · sewa | ✓ |
+| `/transactions`, `/transactions/[id]` | Riwayat & detail transaksi | ✓ |
+| `/wishlist`, `/notifications` | Wishlist & notifikasi | ✓ |
+
+---
+
+## Aturan Teknis
+
+Repo ini mengikuti aturan teknis dari Contract Kit — lihat [`docs/DEVELOPMENT_RULES.md`](./docs/DEVELOPMENT_RULES.md):
+
+- Semua respons API memakai envelope `{ success, message, data, meta, error, requestId }` + header `X-Request-Id`,
+  semua route di bawah `/api`.
+- Backend: controller → service (nilai mentah) → envelope otomatis; satu filter error; 404 untuk data tidak ada;
+  `common/` vs `helpers/`; env divalidasi Zod.
+- Observability: `/api/health` (selalu 200), `/version`, `/public`, `/monitoring` & `/activities` (ADMIN/STAFF).
+- Privasi: endpoint publik tanpa email/telepon, nama disamarkan; token hanya `{ sub, role, iat, exp }`.
+- Frontend: Axios hanya di `lib/api-client.ts`, data lewat `features/*/api.ts`, pesan dari `error-messages.ts`,
+  state lewat `QueryState`, warna hanya dari `styles/tokens.css` (dark mode `data-theme`).
+- Proses: [`DEFINITION_OF_DONE.md`](./docs/DEFINITION_OF_DONE.md) (v1 dibekukan) dan
+  [`API_CONTRACT.md`](./docs/API_CONTRACT.md) (field per resource).
+
+## Struktur Repo
+
+```
+nomad/
+  README.md            ← file ini
+  docs/                ← Definition of Done, aturan teknis, kontrak API
+  assets/              ← design bible, mockup, ikon
+  docker-compose.yml   ← PostgreSQL lokal (127.0.0.1:2100)
+  nomad-backend/       ← REST API (Express + PostgreSQL)
+    db/migrations/     ← skema PostgreSQL (up/down)
+    db/seeds/          ← semua data seed dalam JSON (catalog + users, orders, reviews, …)
+    src/seed/          ← seeder (baca JSON via fs) + generator data dummy
+    src/common/        ← plumbing kontrak (envelope, filter error, auth, validasi Zod)
+    src/modules/       ← fitur: controller → service
+    src/observability/ ← health, version, public, monitoring, activities
+    test/              ← 27 test API (node:test, database nomad_test)
+  nomad-frontend/      ← aplikasi Next.js
+    public/icons       ← ikon ilustrasi
+    public/images      ← foto placeholder (dipotong dari mockup)
+    src/app            ← halaman (App Router)
+    src/features       ← data per fitur (api.ts + hooks.ts)
+    src/lib            ← api-client (Axios), error-messages
+    src/styles         ← tokens.css (satu-satunya sumber warna)
+    src/components     ← komponen UI + QueryState
+```
+
+## Perintah Penting
+
+| Folder | Perintah | Fungsi |
+| ------ | -------- | ------ |
+| backend | `npm run dev` | Jalankan API dengan auto-reload |
+| backend | `npm test` | Jalankan test API |
+| backend | `npm run lint` | ESLint |
+| backend | `npm run db:setup` | Migrasi + seeder (pertama kali) |
+| backend | `npm run db:reset` | Rollback semua migrasi → migrate → seed ulang |
+| backend | `npm run db:seed` | Isi ulang database dari `db/seeds/*.json` tanpa mengubah skema |
+| backend | `npm run db:seed:generate` | Buat ulang file JSON data dummy |
+| frontend | `npm run dev` | Jalankan web (development) |
+| frontend | `npm run build && npm start` | Build & jalankan versi production |
+| frontend | `npm run lint` | ESLint |
+| frontend | `npm run typecheck` | TypeScript |
+| frontend | `npm run check:rules` | Cek aturan token warna, Axios, dan `features/*/api.ts` |
+| frontend | `npm run check:icons` | Pastikan semua ikon di `public/icons` terpakai |
+
+## Catatan
+
+- Semua perhitungan harga (ongkir, pajak, diskon, diskon durasi sewa) dilakukan **backend**
+  (`nomad-backend/src/modules/pricing/`). Frontend hanya menampilkan.
+  Aturan sewa mengikuti rental outdoor sungguhan (REI, Arrive Outdoors, toko lokal, program kampus):
+  harga **per malam** ≈ 4% retail, diskon 3+/5+/7+ malam 15/25/35%, deposit dibebaskan untuk member,
+  denda telat $25 + tarif per malam, batal gratis sampai 12:00 sehari sebelum ambil.
+  Detail & sumber: [`docs/RENTAL_RESEARCH.md`](./docs/RENTAL_RESEARCH.md).
+- Gratis ongkir mulai **$50** untuk semua halaman (atur di `nomad-backend/src/modules/pricing/pricing.config.js` → `freeShippingThreshold`,
+  dan teks di `nomad-frontend/src/components/layout/trust-bar.tsx` → `FREE_SHIPPING_THRESHOLD`).
+- Login sosial (Google/Apple/Facebook) belum tersedia; tombolnya menampilkan info "coming soon".
+- Reset password lewat email belum ada; pengguna diarahkan ke Help Center.
+- **Foto masih placeholder** (potongan mockup / ilustrasi ikon). Semua slot sudah memakai nama file final —
+  cukup timpa file dengan nama yang sama. Daftar lengkapnya di
+  [`nomad-frontend/public/images/README.md`](./nomad-frontend/public/images/README.md).
+- **Ke-53 ikon terpakai semua**: jenis gear (kategori & placeholder produk), 15 aktivitas ("Perfect For",
+  "Explore by Activity", filter), 10 fitur outdoor ("Outdoor Features", filter), dan 8 ikon layanan
+  (trust bar, checkout, kartu pembelian). Cek dengan `npm run check:icons` di folder frontend.

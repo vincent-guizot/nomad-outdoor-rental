@@ -2,8 +2,7 @@ const { NotFoundError, UnprocessableError, ConflictError, ValidationError } = re
 const { toProduct } = require("../../common/db/mappers");
 const { orderSummary, rentalDays, rentalSummary } = require("../pricing/pricing.service");
 
-const discountCodes = async (db) =>
-  (await db.many("SELECT code, type, value, description FROM discount_codes")).map((c) => ({ ...c, value: Number(c.value) }));
+const { purchaseItems, rentalItems, discountCodes } = require("./cart.repository");
 
 /** Keranjang beli & keranjang sewa. Selalu mengembalikan item + ringkasan harga dari server. */
 function createCartService(db) {
@@ -13,27 +12,10 @@ function createCartService(db) {
     return toProduct(row);
   }
 
-  const itemsWithProduct = async (table, userId) => {
-    const rows = await db.many(
-      `SELECT c.id AS item_id, c.user_id, c.qty, ${table === "cart_items" ? "c.color AS item_color, c.size AS item_size," : ""} p.*
-         FROM ${table} c JOIN product_view p ON p.id = c.product_id
-        WHERE c.user_id = $1 ORDER BY c.id`,
-      [userId],
-    );
-    return rows.map((r) => ({
-      id: r.item_id,
-      userId: r.user_id,
-      productId: r.id,
-      qty: r.qty,
-      ...(table === "cart_items" ? { color: r.item_color, size: r.item_size } : {}),
-      product: toProduct(r),
-    }));
-  };
-
   // ---------------------------------------------------------------- purchase cart
   async function getCart(userId, shippingMethod) {
     const [items, codes, settings] = await Promise.all([
-      itemsWithProduct("cart_items", userId),
+      purchaseItems(db, userId),
       discountCodes(db),
       db.one("SELECT discount_code FROM cart_settings WHERE user_id = $1", [userId]),
     ]);
@@ -105,7 +87,7 @@ function createCartService(db) {
 
   // ---------------------------------------------------------------- rental cart
   async function getRentalCart(userId, { pickupDate, returnDate } = {}) {
-    const items = await itemsWithProduct("rental_cart_items", userId);
+    const items = await rentalItems(db, userId);
     const hasDates = pickupDate && returnDate;
     const nights = hasDates ? rentalDays(pickupDate, returnDate) : 1;
     return {

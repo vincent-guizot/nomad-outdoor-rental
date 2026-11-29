@@ -4,7 +4,7 @@ const { orderSummary, rentalDays, rentalPolicy, rentalSummary } = require("../pr
 const { ConflictError, NotFoundError, UnprocessableError, ValidationError } = require("../../common/errors");
 const { toProduct } = require("../../common/db/mappers");
 const { todayIso, fromCents, toCents } = require("../../helpers");
-const { discountCodes } = require("../cart/cart.service");
+const { purchaseItems, rentalItems, discountCodes } = require("../cart/cart.repository");
 const { insertOrder, nextOrderNumber, notify, rentedUnits } = require("../transactions/orders.repository");
 
 function cardBrand(number) {
@@ -41,13 +41,6 @@ const lineFrom = (product, qty, price, extra = {}) => ({
 });
 
 function createCheckoutService(db) {
-  const cartRows = (t, table, userId) =>
-    t.many(
-      `SELECT c.id AS item_id, c.qty, ${table === "cart_items" ? "c.color AS item_color, c.size AS item_size," : ""} p.*
-         FROM ${table} c JOIN product_view p ON p.id = c.product_id WHERE c.user_id = $1 ORDER BY c.id`,
-      [userId],
-    );
-
   return {
     options: () => ({
       paymentMethods: pricing.paymentMethods,
@@ -79,18 +72,18 @@ function createCheckoutService(db) {
 
     placeOrder(userId, body) {
       return db.tx(async (t) => {
-        const rows = (await cartRows(t, "cart_items", userId)).map((r) => ({ ...r, product: toProduct(r) }));
+        const rows = await purchaseItems(t, userId);
         if (!rows.length) throw new UnprocessableError("Your cart is empty", "CART_EMPTY");
 
         // Kurangi stok secara atomik — kalau ada yang tidak cukup, seluruh transaksi di-rollback.
         for (const r of rows) {
-          const ok = await t.one("UPDATE products SET stock = stock - $2 WHERE id = $1 AND stock >= $2 RETURNING id", [r.id, r.qty]);
-          if (!ok) throw new ConflictError(`${r.name} no longer has enough stock`, "OUT_OF_STOCK");
+          const ok = await t.one("UPDATE products SET stock = stock - $2 WHERE id = $1 AND stock >= $2 RETURNING id", [r.productId, r.qty]);
+          if (!ok) throw new ConflictError(`${r.product.name} no longer has enough stock`, "OUT_OF_STOCK");
         }
 
         const payment = processPayment(body);
         const settings = await t.one("SELECT discount_code FROM cart_settings WHERE user_id = $1", [userId]);
-        const items = rows.map((r) => lineFrom(r.product, r.qty, r.product.price, { color: r.item_color, size: r.item_size }));
+        const items = rows.map((r) => lineFrom(r.product, r.qty, r.product.price, { color: r.color, size: r.size }));
         const summary = orderSummary(items, {
           discountCodes: await discountCodes(t),
           discountCode: settings?.discount_code,
@@ -138,14 +131,14 @@ function createCheckoutService(db) {
       if (pickupDate < todayIso()) throw new ValidationError("Pick-up date cannot be in the past", { pickupDate: "In the past" });
 
       return db.tx(async (t) => {
-        const rows = (await cartRows(t, "rental_cart_items", userId)).map((r) => ({ ...r, product: toProduct(r) }));
+        const rows = await rentalItems(t, userId);
         if (!rows.length) throw new UnprocessableError("Your rental list is empty", "CART_EMPTY");
         for (const r of rows) {
           // Kunci baris produk supaya dua booking bersamaan tidak melebihi stok sewa.
-          await t.query("SELECT id FROM products WHERE id = $1 FOR UPDATE", [r.id]);
-          const remaining = r.rental_stock - (await rentedUnits(t, r.id, pickupDate, returnDate));
+          await t.query("SELECT id FROM products WHERE id = $1 FOR UPDATE", [r.productId]);
+          const remaining = r.product.rentalStock - (await rentedUnits(t, r.productId, pickupDate, returnDate));
           if (r.qty > remaining) {
-            throw new ConflictError(`${r.name} is not available for those dates (${Math.max(remaining, 0)} left)`, "RENTAL_UNAVAILABLE");
+            throw new ConflictError(`${r.product.name} is not available for those dates (${Math.max(remaining, 0)} left)`, "RENTAL_UNAVAILABLE");
           }
         }
 

@@ -93,14 +93,16 @@ function createTransactionsService(db) {
       : null;
 
   return {
-    async list(userId, { type, period, page, limit }) {
+    async list(userId, { type, period, page, limit, q, sort }) {
       const rows = (await mine(userId, period))
         .filter((o) => {
+          if (q && !o.number.toLowerCase().includes(q.toLowerCase())) return false;
           if (type === "all") return true;
           if (type === "cancelled") return o.status === "cancelled";
           return o.type === type && o.status !== "cancelled";
         })
         .map(decorate);
+      if (sort === "createdAt") rows.reverse();
       return paginate(rows, { page, limit }, 6);
     },
 

@@ -1,3 +1,5 @@
+const { listQuery, parse } = require("../validation/validate");
+const { paginate } = require("../pagination/pagination");
 const { Paginated, success } = require("./envelope");
 
 /**
@@ -18,9 +20,31 @@ function handle(controller, { status = 200, message = "OK" } = {}) {
             message,
             requestId: req.requestId,
           })
-        : success({ data: result === undefined ? null : result, message, requestId: req.requestId });
+        : success({
+            data: result === undefined ? null : result,
+            meta: Array.isArray(result) ? { pagination: { page: 1, limit: result.length, total: result.length, totalPages: 1 } } : null,
+            message, requestId: req.requestId,
+          });
     res.status(status).json(body);
   };
 }
 
-module.exports = { handle };
+const collectionQuery = listQuery(["name", "-name", "createdAt", "-createdAt"]);
+
+// Small lookup lists are already materialized by their service. Larger collections
+// (products, posts and reviews) use COUNT and LIMIT/OFFSET in PostgreSQL.
+function handleCollection(controller) {
+  return handle(async (req) => {
+    const filters = parse(collectionQuery, req.query);
+    let rows = await controller(req);
+    const label = (row) => row.name ?? row.label ?? row.title ?? row.question ?? row.product?.name ?? "";
+    if (filters.q) rows = rows.filter((row) => label(row).toLowerCase().includes(filters.q.toLowerCase()));
+    const sort = filters.sort ?? "-createdAt";
+    const field = sort.endsWith("name") ? label : (row) => row.createdAt ?? row.publishedAt ?? "";
+    const direction = sort.startsWith("-") ? -1 : 1;
+    rows.sort((a, b) => direction * String(field(a)).localeCompare(String(field(b))));
+    return paginate(rows, filters);
+  });
+}
+
+module.exports = { handle, handleCollection, collectionQuery };

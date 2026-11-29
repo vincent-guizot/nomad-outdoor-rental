@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "outputCatalogVersion": 2,
+  "preset": "custom",
+  "project": {
+    "name": "Nomad",
+    "slug": "nomad",
+    "type": "web-app",
+    "domain": "ecommerce",
+    "purpose": "commercial",
+    "version": "1.0.0",
+    "description": "Ecommercer Nomad Outdoor Rental Gear",
+    "folders": {
+      "api": "nomad-backend",
+      "ui": "nomad-frontend"
+    }
+  },
+  "stack": {
+    "language": "typescript",
+    "frontend": "nextjs",
+    "css": "tailwindcss",
+    "backend": "express",
+    "orm": "sequelize",
+    "database": "postgresql",
+    "tools": [
+      "axios",
+      "tanstack-query"
+    ]
+  },
+  "customRules": [
+    {
+      "text": "API: 3210\nUI: 5210\nDB: 2210",
+      "overrides": [
+        "FR-015"
+      ],
+      "reason": "New Port"
+    }
+  ],
+  "outputs": [
+    "PROJECT_CONTRACT.md",
+    "ARCHITECTURE.md",
+    "SYSTEM_DESIGN.md",
+    "DEVELOPMENT_STANDARDS.md",
+    "MASTER_PROMPT.md",
+    "PROMPTS/"
+  ],
+  "generatedOn": "2026-11-29"
+}

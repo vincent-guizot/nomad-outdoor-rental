@@ -5,7 +5,8 @@ import type { User } from "@/types";
 interface AuthState {
   token: string | null;
   user: User | null;
-  setSession: (token: string, user: User) => void;
+  refreshToken: string | null;
+  setSession: (token: string, refreshToken: string, user: User) => void;
   setUser: (user: User) => void;
   logout: () => void;
 }
@@ -19,9 +20,10 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       token: null,
       user: null,
-      setSession: (token, user) => set({ token, user }),
+      refreshToken: null,
+      setSession: (token, refreshToken, user) => set({ token, refreshToken, user }),
       setUser: (user) => set({ user }),
-      logout: () => set({ token: null, user: null }),
+      logout: () => set({ token: null, refreshToken: null, user: null }),
     }),
     { name: "nomad-auth" },
   ),

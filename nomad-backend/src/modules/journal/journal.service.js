@@ -1,3 +1,4 @@
+const { whereBuilder } = require("../../common/db/where");
 const { NotFoundError } = require("../../common/errors");
 const { paginateQuery } = require("../../common/pagination/pagination");
 const { iso, toProduct } = require("../../common/db/mappers");
@@ -39,20 +40,15 @@ const SORTS = { latest: "p.published_at DESC, p.id DESC", oldest: "p.published_a
 function createJournalService(db) {
   return {
     listPosts(f) {
-      const where = [];
-      const params = [];
-      const add = (sql, v) => {
-        params.push(v);
-        where.push(sql.replace("?", `$${params.length}`));
-      };
-      if (f.category && f.category !== "all") add("p.category = ?", f.category);
-      if (f.topic) add("p.topic = ?", f.topic);
-      if (f.author) add("a.slug = ?", f.author);
-      if (f.featured) where.push("p.featured");
-      if (f.editorsPick) where.push("p.editors_pick");
-      if (f.q) add("lower(p.title || ' ' || p.excerpt) LIKE ?", `%${f.q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-      const sql = `${SUMMARY} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY ${SORTS[f.sort] || SORTS.latest}`;
-      return paginateQuery(db, sql, params, f, 8, (r) => toPost(r));
+      const where = whereBuilder();
+      if (f.category && f.category !== "all") where.add("p.category = ?", f.category);
+      if (f.topic) where.add("p.topic = ?", f.topic);
+      if (f.author) where.add("a.slug = ?", f.author);
+      if (f.featured) where.add("p.featured");
+      if (f.editorsPick) where.add("p.editors_pick");
+      if (f.q) where.add("lower(p.title || ' ' || p.excerpt) LIKE ?", `%${f.q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      const sql = `${SUMMARY} ${where.sql()} ORDER BY ${SORTS[f.sort] || SORTS.latest}`;
+      return paginateQuery(db, sql, where.params, f, 8, (r) => toPost(r));
     },
 
     async getPost(slug) {

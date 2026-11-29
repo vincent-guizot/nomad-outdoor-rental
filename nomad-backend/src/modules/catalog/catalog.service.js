@@ -1,3 +1,4 @@
+const { whereBuilder } = require("../../common/db/where");
 const { NotFoundError } = require("../../common/errors");
 const { paginateQuery } = require("../../common/pagination/pagination");
 const { iso, toProduct } = require("../../common/db/mappers");
@@ -18,21 +19,6 @@ const ORDER_BY = {
 };
 
 const HAYSTACK = "concat_ws(' ', name, brand, category, subcategory, subtitle, description)";
-
-/** Pembangun WHERE kecil: setiap kondisi menambah parameter $n sendiri. */
-function whereBuilder() {
-  const clauses = [];
-  const params = [];
-  const add = (sql, ...values) => {
-    let out = sql;
-    for (const v of values) {
-      params.push(v);
-      out = out.replace("?", `$${params.length}`);
-    }
-    clauses.push(out);
-  };
-  return { add, params, sql: () => (clauses.length ? `WHERE ${clauses.join(" AND ")}` : "") };
-}
 
 const terms = (q) => q.toLowerCase().split(/\s+/).filter(Boolean).map((t) => `%${t.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
 

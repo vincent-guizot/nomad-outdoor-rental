@@ -1,3 +1,4 @@
+const { entityId } = require("../../helpers/entity-id");
 const { whereBuilder } = require("../../common/db/where");
 const { NotFoundError } = require("../../common/errors");
 const { paginateQuery } = require("../../common/pagination/pagination");
@@ -34,7 +35,7 @@ const toPost = (r, { withContent = false } = {}) => ({
   categoryInfo: r.category_json,
 });
 
-const SORTS = { latest: "p.published_at DESC, p.id DESC", oldest: "p.published_at ASC, p.id", popular: "p.read_time DESC, p.published_at DESC" };
+const SORTS = { createdAt: "p.published_at ASC, p.id", "-createdAt": "p.published_at DESC, p.id DESC", latest: "p.published_at DESC, p.id DESC", oldest: "p.published_at ASC, p.id", popular: "p.read_time DESC, p.published_at DESC" };
 
 /** Journal: artikel, kategori, penulis (byline editorial), topik, trending. */
 function createJournalService(db) {
@@ -52,13 +53,13 @@ function createJournalService(db) {
     },
 
     async getPost(slug) {
-      const asId = /^\d+$/.test(slug) ? Number(slug) : null;
-      const row = await db.one(`${SUMMARY} WHERE p.slug = $1 OR p.id = $2`, [slug, asId]);
+      const asId = entityId("posts", slug);
+      const row = await db.one(`${SUMMARY} WHERE p.slug = $1 OR p.id::text = $2`, [slug, asId]);
       if (!row) throw new NotFoundError("Story");
       const [related, gear] = await Promise.all([
         db.many(`${SUMMARY} WHERE p.id <> $1 ORDER BY (p.topic IS NOT DISTINCT FROM $2) DESC, p.published_at DESC LIMIT 3`, [row.id, row.topic]),
         row.product_ids.length
-          ? db.many("SELECT * FROM product_view WHERE id = ANY($1::int[]) ORDER BY array_position($1::int[], id)", [row.product_ids])
+          ? db.many("SELECT * FROM product_view WHERE id = ANY($1::uuid[]) ORDER BY array_position($1::uuid[], id)", [row.product_ids])
           : [],
       ]);
       return { ...toPost(row, { withContent: true }), related: related.map((r) => toPost(r)), gear: gear.map(toProduct) };

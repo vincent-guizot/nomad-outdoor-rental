@@ -1,3 +1,4 @@
+const { entityId } = require("../../helpers/entity-id");
 const { whereBuilder } = require("../../common/db/where");
 const { NotFoundError } = require("../../common/errors");
 const { paginateQuery } = require("../../common/pagination/pagination");
@@ -10,6 +11,8 @@ const ORDER_BY = {
   popular: "review_count DESC, rating DESC, id",
   rentPopular: "rent_rank ASC NULLS LAST, review_count DESC, id",
   rating: "rating DESC, review_count DESC, id",
+  createdAt: "created_at ASC, id",
+  "-createdAt": "created_at DESC, id DESC",
   newest: "created_at DESC, id DESC",
   "price-asc": "price_cents ASC, id",
   "price-desc": "price_cents DESC, id",
@@ -25,15 +28,15 @@ const terms = (q) => q.toLowerCase().split(/\s+/).filter(Boolean).map((t) => `%$
 /** Katalog publik: kategori, brand, aktivitas & fitur outdoor, produk, koleksi, pencarian. */
 function createCatalogService(db) {
   async function findProduct(idOrSlug) {
-    const asId = /^\d+$/.test(String(idOrSlug)) ? Number(idOrSlug) : null;
-    const row = await db.one("SELECT * FROM product_view WHERE id = $1 OR slug = $2", [asId, String(idOrSlug)]);
+    const asId = entityId("products", idOrSlug);
+    const row = await db.one("SELECT * FROM product_view WHERE id::text = $1 OR slug = $2", [asId, String(idOrSlug)]);
     if (!row) throw new NotFoundError("Product");
     return toProduct(row);
   }
 
   const productsByIds = async (ids) => {
     if (!ids.length) return [];
-    const rows = await db.many("SELECT * FROM product_view WHERE id = ANY($1::int[])", [ids]);
+    const rows = await db.many("SELECT * FROM product_view WHERE id = ANY($1::uuid[])", [ids]);
     const byId = new Map(rows.map((r) => [r.id, toProduct(r)]));
     return ids.map((id) => byId.get(id)).filter(Boolean);
   };
@@ -92,7 +95,7 @@ function createCatalogService(db) {
       for (const t of f.q ? terms(f.q) : []) w.add(`lower(${HAYSTACK}) LIKE ?`, t);
       if (f.category.length) w.add("category = ANY(?::text[])", f.category);
       if (f.brand.length) w.add("lower(brand) = ANY(?::text[])", f.brand.map((b) => b.toLowerCase()));
-      if (f.ids.length) w.add("id = ANY(?::int[])", f.ids);
+      if (f.ids.length) w.add("id = ANY(?::uuid[])", f.ids);
       if (f.activity.length) w.add("activities && ?::text[]", f.activity);
       if (f.feature.length) w.add("feature_tags @> ?::text[]", f.feature);
       if (f.minPrice !== undefined) w.add(`${price} >= ?`, Math.round(f.minPrice * 100));
@@ -104,10 +107,10 @@ function createCatalogService(db) {
       if (f.badge) w.add("badge = ?", f.badge);
 
       // ?ids= tanpa sort → urutan sesuai ids (dipakai "recently viewed" & perbandingan).
-      let order = ORDER_BY[f.sort ?? (f.rentable ? "rentPopular" : "featured")];
+      let order = ORDER_BY[f.sort ?? "-createdAt"];
       if (f.ids.length && !f.sort) {
         w.params.push(f.ids);
-        order = `array_position($${w.params.length}::int[], id)`;
+        order = `array_position($${w.params.length}::uuid[], id)`;
       }
       return paginateQuery(db, `SELECT * FROM product_view ${w.sql()} ORDER BY ${order}`, w.params, f, 12, toProduct);
     },
@@ -163,8 +166,9 @@ function createCatalogService(db) {
       return paginateQuery(
         db,
         `SELECT id, product_id, user_name, rating, title, body, created_at FROM reviews
-          WHERE product_id = $1 ORDER BY created_at DESC, id DESC`,
-        [product.id],
+          WHERE product_id = $1 AND (title ILIKE $2 OR body ILIKE $2)
+          ORDER BY created_at ${query.sort === "createdAt" ? "ASC" : "DESC"}, id`,
+        [product.id, `%${(query.q ?? "").replace(/[\\%_]/g, (char) => `\\${char}`)}%`],
         query,
         10,
         (r) => ({ id: r.id, productId: r.product_id, userName: maskName(r.user_name), rating: r.rating, title: r.title, body: r.body, createdAt: iso(r.created_at) }),

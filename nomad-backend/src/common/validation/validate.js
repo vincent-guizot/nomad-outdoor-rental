@@ -1,3 +1,4 @@
+const { entityId } = require("../../helpers/entity-id");
 const { z } = require("zod");
 const { ValidationError } = require("../errors");
 
@@ -26,18 +27,19 @@ const csv = z
 
 const bool = z.enum(["true", "false"]).optional().transform((v) => v === "true");
 const optionalNumber = z.coerce.number().finite().optional();
-const id = z.coerce.number().int().positive();
+const id = (table) => z.union([z.uuid(), z.coerce.number().int().positive().max(2147483647)])
+  .transform((value) => entityId(table, value));
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Use the YYYY-MM-DD format" });
 
 /** ?page=&limit=&q= — limit 1–100 (101 → 400 VALIDATION_ERROR), q maks. 100 karakter. */
 const listQuery = (sortKeys) =>
   z.object({
     page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
     q: z.string().trim().max(100).optional(),
     sort: sortKeys ? z.enum(sortKeys).optional() : z.string().optional(),
   });
 
-const idParams = z.object({ id });
+const idParams = (table) => z.object({ id: id(table) });
 
 module.exports = { parse, z, csv, bool, optionalNumber, id, isoDate, listQuery, idParams };

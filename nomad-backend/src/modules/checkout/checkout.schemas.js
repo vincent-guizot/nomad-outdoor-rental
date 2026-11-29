@@ -75,7 +75,7 @@ const rentalCheckoutBody = withCard(
   }),
 ).refine((v) => v.deliveryMethod === "pickup" || v.shippingAddress, { path: ["shippingAddress"], error: "Enter a delivery address" });
 
-const availabilityParams = z.object({ productId: id });
+const availabilityParams = z.object({ productId: id("products") });
 const availabilityQuery = z.object({ from: isoDate, to: isoDate });
 
 module.exports = { checkoutBody, rentalCheckoutBody, availabilityParams, availabilityQuery, card };

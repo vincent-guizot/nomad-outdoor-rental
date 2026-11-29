@@ -1,3 +1,4 @@
+const { entityId } = require("../helpers/entity-id");
 const fs = require("node:fs");
 const path = require("node:path");
 const { hashPassword } = require("../common/auth/password");
@@ -37,21 +38,41 @@ const TABLES = [
 ];
 
 
+const referenceTables = {
+  product_id: "products",
+  activity_id: "outdoor_activities",
+  feature_id: "outdoor_features",
+  user_id: "users",
+  collection_id: "collections",
+  author_id: "authors",
+  post_id: "posts",
+  related_order_id: "orders",
+  order_id: "orders",
+};
+
 /** Insert banyak baris sekaligus: rows = array of arrays (urutan sama dengan columns). */
 async function insertMany(t, table, columns, rows, { overriding = false } = {}) {
+  const insertColumns = columns.map((column) => column === "id" ? "legacy_id" : column);
   const chunk = 500;
   for (let i = 0; i < rows.length; i += chunk) {
     const part = rows.slice(i, i + chunk);
     const params = [];
-    const values = part.map((row) => `(${row.map((v) => (params.push(v), `$${params.length}`)).join(", ")})`);
+    const values = part.map((row) => {
+      const slots = row.map((value, index) => {
+        const target = referenceTables[columns[index]];
+        params.push(target ? entityId(target, value) : value);
+        return `$${params.length}`;
+      });
+      return `(${slots.join(", ")})`;
+    });
     // OVERRIDING SYSTEM VALUE: id dari JSON dipakai apa adanya (kolom GENERATED ALWAYS).
-    await t.query(`INSERT INTO ${table} (${columns.join(", ")}) ${overriding ? "OVERRIDING SYSTEM VALUE " : ""}VALUES ${values.join(", ")}`, params);
+    await t.query(`INSERT INTO ${table} (${insertColumns.join(", ")}) ${overriding ? "OVERRIDING SYSTEM VALUE " : ""}VALUES ${values.join(", ")}`, params);
   }
 }
 
 async function resetSequences(t) {
   for (const table of ["users", "orders", "categories", "outdoor_activities", "outdoor_features", "products", "product_images", "reviews", "questions", "collections", "journal_categories", "authors", "topics", "posts"]) {
-    await t.query(`SELECT setval(pg_get_serial_sequence('${table}', 'id'), GREATEST((SELECT max(id) FROM ${table}), 1))`);
+    await t.query(`SELECT setval(pg_get_serial_sequence('${table}', 'legacy_id'), GREATEST((SELECT max(legacy_id) FROM ${table}), 1))`);
   }
 }
 
@@ -180,14 +201,14 @@ async function seed(db, { dir = SEEDS_DIR, today = new Date(), shift = true, log
     await seedCatalog(t, catalog);
     await resetSequences(t); // ulasan dummy (tanpa id) lanjut setelah id ulasan kurasi
 
-    // Password di JSON hanya untuk akun demo; yang masuk database tetap hash scrypt (satu hash per password).
+    // Password di JSON hanya untuk akun demo; yang masuk database tetap hash bcrypt (satu hash per password).
     const hashes = new Map();
-    const hashOf = (pw) => hashes.get(pw) ?? hashes.set(pw, hashPassword(pw)).get(pw);
+    for (const password of new Set(data.users.map((user) => user.password))) hashes.set(password, await hashPassword(password));
     await insertMany(
       t,
       "users",
       ["id", "name", "email", "password_hash", "avatar", "role", "title", "created_at"],
-      data.users.map((u) => [u.id, u.name, u.email, hashOf(u.password), u.avatar, u.role, u.title, u.createdAt]),
+      data.users.map((u) => [u.id, u.name, u.email, hashes.get(u.password), u.avatar, u.role, u.title, u.createdAt]),
       { overriding: true },
     );
     await insertMany(t, "orders", ["id", ...COLUMNS], data.orders.map((o) => [o.id, ...columnValues(o)]), { overriding: true });

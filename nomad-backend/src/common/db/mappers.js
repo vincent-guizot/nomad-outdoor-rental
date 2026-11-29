@@ -8,7 +8,7 @@ const iso = (v) => (v instanceof Date ? v.toISOString() : v ?? null);
 const money = (cents) => (cents === null || cents === undefined ? null : fromCents(cents));
 
 const toUser = (r) =>
-  r && { id: r.id, name: r.name, email: r.email, avatar: r.avatar, role: r.role, title: r.title, createdAt: iso(r.created_at) };
+  r && { id: r.id, name: r.name, email: r.email, avatar: r.avatar, role: r.role, title: r.title, createdAt: iso(r.created_at), updatedAt: iso(r.updated_at) };
 
 const toProduct = (r) =>
   r && {
@@ -28,7 +28,7 @@ const toProduct = (r) =>
     rentalStock: r.rental_stock,
     colors: r.colors,
     sizes: r.sizes,
-    rating: r.rating,
+    rating: Number(r.rating),
     reviewCount: r.review_count,
     badge: r.badge,
     featured: r.featured,
@@ -43,7 +43,7 @@ const toProduct = (r) =>
     overview: r.overview,
     activities: r.activities ?? [],
     featureTags: r.feature_tags ?? [],
-    createdAt: iso(r.created_at),
+    createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
   };
 
 const toOrderItem = (r) => ({
@@ -94,7 +94,7 @@ const toOrder = (r, items = []) =>
     notes: r.notes,
     reason: r.reason,
     relatedOrderId: r.related_order_id,
-    createdAt: iso(r.created_at),
+    createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
     shippedAt: iso(r.shipped_at),
     deliveredAt: iso(r.delivered_at),
     completedAt: iso(r.completed_at),
@@ -111,7 +111,7 @@ const toNotification = (r) => ({
   body: r.body,
   link: r.link,
   read: r.read,
-  createdAt: iso(r.created_at),
+  createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
 });
 
 module.exports = { iso, money, toUser, toProduct, toOrder, toOrderItem, toNotification };

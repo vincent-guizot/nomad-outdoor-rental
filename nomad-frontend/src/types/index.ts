@@ -5,7 +5,7 @@ export type { Page, Pagination } from "@/lib/api-client";
 export type UserRole = "ADMIN" | "STAFF" | "USER";
 
 export interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
   avatar: string | null;
@@ -15,13 +15,14 @@ export interface User {
 }
 
 export interface AuthResponse {
-  token: string;
+  accessToken: string;
+  refreshToken: string;
   expiresIn: number;
   user: User;
 }
 
 export interface Category {
-  id: number;
+  id: string;
   name: string;
   slug: string;
   icon: string;
@@ -38,8 +39,8 @@ export interface ProductSpecs {
 }
 
 export interface ProductImage {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   url: string;
   alt: string;
   order: number;
@@ -47,7 +48,7 @@ export interface ProductImage {
 }
 
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   slug: string;
   brand: string;
@@ -91,7 +92,7 @@ export interface ProductDetail extends Product {
 }
 
 export interface Activity {
-  id: number;
+  id: string;
   slug: string;
   name: string;
   icon: string;
@@ -100,7 +101,7 @@ export interface Activity {
 }
 
 export interface OutdoorFeature {
-  id: number;
+  id: string;
   slug: string;
   name: string;
   icon: string;
@@ -108,8 +109,8 @@ export interface OutdoorFeature {
 }
 
 export interface Review {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   userName: string;
   rating: number;
   title: string;
@@ -118,8 +119,8 @@ export interface Review {
 }
 
 export interface Question {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   userName: string;
   question: string;
   answer: string | null;
@@ -127,7 +128,7 @@ export interface Question {
 }
 
 export interface Availability {
-  productId: number;
+  productId: string;
   available: boolean;
   remaining: number;
   /** Sama dengan `nights` (nama lama, dipertahankan untuk kompatibilitas). */
@@ -142,7 +143,7 @@ export interface Brand {
 }
 
 export interface Collection {
-  id: number;
+  id: string;
   slug: string;
   name: string;
   description: string;
@@ -154,7 +155,7 @@ export interface Collection {
 
 // ---------------------------------------------------------------- journal
 export interface Author {
-  id: number;
+  id: string;
   slug: string;
   name: string;
   avatar: string;
@@ -163,7 +164,7 @@ export interface Author {
 }
 
 export interface JournalCategory {
-  id: number;
+  id: string;
   slug: string;
   name: string;
   label: string;
@@ -185,13 +186,13 @@ export type PostBlock =
   | { type: "gallery"; images: string[] };
 
 export interface PostSummary {
-  id: number;
+  id: string;
   slug: string;
   title: string;
   excerpt: string;
   category: string;
   topic: string;
-  authorId: number;
+  authorId: string;
   publishedAt: string;
   readTime: number;
   cover: string;
@@ -199,7 +200,7 @@ export interface PostSummary {
   editorsPick: boolean;
   trendingRank: number | null;
   location: string | null;
-  productIds: number[];
+  productIds: string[];
   author: Author | null;
   categoryInfo: JournalCategory | null;
 }
@@ -212,9 +213,9 @@ export interface Post extends PostSummary {
 
 // ---------------------------------------------------------------- cart & checkout
 export interface CartItem {
-  id: number;
-  userId: number;
-  productId: number;
+  id: string;
+  userId: string;
+  productId: string;
   qty: number;
   color: string | null;
   size: string | null;
@@ -244,9 +245,9 @@ export interface Cart {
 }
 
 export interface RentalCartItem {
-  id: number;
-  userId: number;
-  productId: number;
+  id: string;
+  userId: string;
+  productId: string;
   qty: number;
   product: Product;
 }
@@ -315,7 +316,7 @@ export interface CheckoutOptions {
 export type TransactionType = "order" | "rental" | "return";
 
 export interface OrderLine {
-  productId: number;
+  productId: string;
   name: string;
   subtitle: string;
   image: string | null;
@@ -326,8 +327,8 @@ export interface OrderLine {
 }
 
 export interface Transaction {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   type: TransactionType;
   number: string;
   status: string;
@@ -382,7 +383,7 @@ export interface TransactionSummary {
 }
 
 export interface ActivityEvent {
-  orderId: number;
+  orderId: string;
   title: string;
   date: string;
   item: string;
@@ -391,16 +392,16 @@ export interface ActivityEvent {
 
 // ---------------------------------------------------------------- account
 export interface WishlistItem {
-  id: number;
-  userId: number;
-  productId: number;
+  id: string;
+  userId: string;
+  productId: string;
   createdAt: string;
   product: Product;
 }
 
 export interface Notification {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   type: string;
   title: string;
   body: string;

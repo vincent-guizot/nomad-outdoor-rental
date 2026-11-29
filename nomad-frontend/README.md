@@ -2,7 +2,7 @@
 
 Web app Nomad — Outdoor Gear Shop & Rental. Dibangun dengan Next.js App Router dan
 mengonsumsi API dari [`nomad-backend`](../nomad-backend/README.md). Tampilan mengikuti
-mockup di [`assets/images/screenshot`](../assets/README.md).
+mockup di [assets/mockups](../assets/mockups/) dan [Design Bible](../docs/volumes/README.md).
 
 ## Tech Stack
 
@@ -21,10 +21,10 @@ mockup di [`assets/images/screenshot`](../assets/README.md).
 ```bash
 npm install
 cp .env.example .env.local
-npm run dev            # http://localhost:5100
+npm run dev            # http://localhost:5210
 ```
 
-Backend harus jalan dulu (`cd ../nomad-backend && npm run dev`, port 3100; database di port 2100).
+Backend harus jalan dulu (`cd ../nomad-backend && npm run dev`, port 3210; database di port 2210).
 
 > Kalau sebelumnya pernah install versi lama (Next 14 / React 18), hapus dulu sisa build:
 > `rm -rf node_modules .next && npm install`.
@@ -33,9 +33,9 @@ Backend harus jalan dulu (`cd ../nomad-backend && npm run dev`, port 3100; datab
 
 | Variable | Default | Keterangan |
 | -------- | ------- | ---------- |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:3100/api` | URL backend **termasuk `/api`** |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3210/api` | URL backend **termasuk `/api`** |
 | `API_URL` | — | Opsional: URL backend khusus Server Component (mis. di Docker), juga dengan `/api` |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:5100` | Dipakai untuk URL absolut metadata (Open Graph) |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:5210` | Dipakai untuk URL absolut metadata (Open Graph) |
 
 ### Scripts
 
@@ -92,7 +92,7 @@ Halaman yang butuh login dibungkus `<RequireAuth>` → `/login?next=…`.
 1. **Brand scale** — `--color-brand-50 … 950` (Forest Green `#355E3B` = 600, Deep Forest `#1F3A2E` = 800, sidebar = 950)
 2. **Semantik** — background, foreground, card, surface, border, muted, primary, secondary, accent, success, warning,
    destructive, info, scrim (latar hero), warna mitra pembayaran, swatch varian produk
-3. **Tipografi** — `--font-body` (Inter), `--font-heading` (Manrope, Volume 2), `--font-display` (Oswald, judul hero)
+3. **Tipografi** — `--font-body` (Inter), `--font-heading` (Manrope, [Volume 2](../docs/volumes/Volume%202%20-%20Design%20System.md)), `--font-display` (Oswald, judul hero)
 4. **Bentuk** — radius & bayangan
 
 Dark mode meng-override token semantik di `:root[data-theme="dark"]`. Komponen memakai kelas token

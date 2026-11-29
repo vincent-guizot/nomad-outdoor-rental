@@ -2,41 +2,41 @@
 
 Aplikasi web untuk **membeli dan menyewa perlengkapan outdoor**, lengkap dengan journal
 (artikel/cerita), koleksi kurasi, dan riwayat transaksi. UI dibangun mengikuti mockup dan
-*design bible* di folder [`assets/`](./assets/README.md).
+*design bible* di [docs/volumes](./docs/volumes/README.md) dan bahan visual di [assets](./assets/README.md).
 
 | Bagian | Teknologi | Folder |
 | ------ | --------- | ------ |
 | Frontend | Next.js 16 (App Router), React 19, Tailwind CSS, TanStack Query, Zustand | [`nomad-frontend/`](./nomad-frontend/README.md) |
-| Backend | Node.js + Express 5, PostgreSQL 16 (migrasi SQL + seeder) | [`nomad-backend/`](./nomad-backend/README.md) |
-| Desain | Design bible Volume 1–8, mockup, ikon | [`assets/`](./assets/README.md) |
-| Aturan & kontrak | Definition of Done, aturan teknis, kontrak API | [`docs/`](./docs/) |
+| Backend | JavaScript + Express 5, Sequelize 6, PostgreSQL 16 (migrasi SQL + seeder) | [`nomad-backend/`](./nomad-backend/README.md) |
+| Desain | Design bible Volume 1–8, mockup, ikon | [Volume desain](./docs/volumes/README.md) · [Aset visual](./assets/README.md) |
+| Aturan & kontrak | Definition of Done, aturan teknis, kontrak API | [`docs/`](./docs/README.md) |
 
 ---
 
 ## Quick Start
 
-Butuh **Node.js 22.9+** dan **Docker** (atau PostgreSQL 16 lokal di port 2100).
-Skema port: **DB 2100 · API 3100 · Web 5100**.
+Butuh **Node.js 22.9+** dan **Docker** (atau PostgreSQL 16 lokal di port 2210).
+Skema port: **DB 2210 · API 3210 · Web 5210**.
 
 ```bash
-# Database — PostgreSQL 16 di 127.0.0.1:2100 (tidak terbuka ke jaringan)
+# Database — PostgreSQL 16 di 127.0.0.1:2210 (tidak terbuka ke jaringan)
 docker compose up -d db
 
-# Terminal 1 — API (http://localhost:3100/api)
+# Terminal 1 — API (http://localhost:3210/api)
 cd nomad-backend
 npm install
 cp .env.example .env
 npm run db:setup             # migrasi + data dummy realistis
 npm run dev
 
-# Terminal 2 — Web (http://localhost:5100)
+# Terminal 2 — Web (http://localhost:5210)
 cd nomad-frontend
 npm install
-cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:3100/api
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:3210/api
 npm run dev
 ```
 
-Buka http://localhost:5100 dan login dengan akun demo:
+Buka http://localhost:5210 dan login dengan akun demo:
 
 ```
 Email    : vincent@nomad.com   (role ADMIN — bisa membuka /api/monitoring & /api/activities)
@@ -64,7 +64,7 @@ Pembayaran **disimulasikan** — tidak ada transaksi uang sungguhan.
 
 **Sewa**
 - Halaman Rent: pilih tanggal ambil & kembali, filter, panel "Your Rental" dengan harga live.
-- Diskon durasi otomatis: 3+ hari 5%, 5+ hari 10%, 7+ hari 15%.
+- Diskon durasi otomatis: 3+ malam 15%, 5+ malam 25%, 7+ malam 35%.
 - Cek stok sewa per tanggal (tidak bisa overbook), checkout sewa dengan antar atau ambil di toko.
 
 **Akun**
@@ -105,7 +105,8 @@ Pembayaran **disimulasikan** — tidak ada transaksi uang sungguhan.
 
 ## Aturan Teknis
 
-Repo ini mengikuti aturan teknis dari Contract Kit — lihat [`docs/DEVELOPMENT_RULES.md`](./docs/DEVELOPMENT_RULES.md):
+Pemetaan Contract Kit dan perbedaan implementasi dicatat di [Project Contract](./docs/PROJECT_CONTRACT.md).
+Aturan pengembangan dijelaskan di [`docs/DEVELOPMENT_RULES.md`](./docs/DEVELOPMENT_RULES.md):
 
 - Semua respons API memakai envelope `{ success, message, data, meta, error, requestId }` + header `X-Request-Id`,
   semua route di bawah `/api`.
@@ -115,7 +116,7 @@ Repo ini mengikuti aturan teknis dari Contract Kit — lihat [`docs/DEVELOPMENT_
 - Privasi: endpoint publik tanpa email/telepon, nama disamarkan; token hanya `{ sub, role, iat, exp }`.
 - Frontend: Axios hanya di `lib/api-client.ts`, data lewat `features/*/api.ts`, pesan dari `error-messages.ts`,
   state lewat `QueryState`, warna hanya dari `styles/tokens.css` (dark mode `data-theme`).
-- Proses: [`DEFINITION_OF_DONE.md`](./docs/DEFINITION_OF_DONE.md) (v1 dibekukan) dan
+- Proses: [`DEFINITION_OF_DONE.md`](./docs/DEFINITION_OF_DONE.md) (kriteria lingkup dan bukti verifikasi) dan
   [`API_CONTRACT.md`](./docs/API_CONTRACT.md) (field per resource).
 
 ## Struktur Repo
@@ -123,9 +124,11 @@ Repo ini mengikuti aturan teknis dari Contract Kit — lihat [`docs/DEVELOPMENT_
 ```
 nomad/
   README.md            ← file ini
-  docs/                ← Definition of Done, aturan teknis, kontrak API
-  assets/              ← design bible, mockup, ikon
-  docker-compose.yml   ← PostgreSQL lokal (127.0.0.1:2100)
+  docs/                ← kontrak proyek, API, aturan teknis, dan bukti verifikasi
+    volumes/           ← Design Bible Volume 1–8
+  contract-kit/        ← paket acuan Lighthouse dan panduan penggunaannya
+  assets/              ← icons/source, icons/previews, mockups, brand, archives
+  docker-compose.yml   ← PostgreSQL lokal (127.0.0.1:2210)
   nomad-backend/       ← REST API (Express + PostgreSQL)
     db/migrations/     ← skema PostgreSQL (up/down)
     db/seeds/          ← semua data seed dalam JSON (catalog + users, orders, reviews, …)
@@ -133,7 +136,7 @@ nomad/
     src/common/        ← plumbing kontrak (envelope, filter error, auth, validasi Zod)
     src/modules/       ← fitur: controller → service
     src/observability/ ← health, version, public, monitoring, activities
-    test/              ← 27 test API (node:test, database nomad_test)
+    test/              ← 33 test API (node:test, database nomad_test)
   nomad-frontend/      ← aplikasi Next.js
     public/icons       ← ikon ilustrasi
     public/images      ← foto placeholder (dipotong dari mockup)
@@ -157,6 +160,7 @@ nomad/
 | backend | `npm run db:seed:generate` | Buat ulang file JSON data dummy |
 | frontend | `npm run dev` | Jalankan web (development) |
 | frontend | `npm run build && npm start` | Build & jalankan versi production |
+| frontend | `npm test` | Tes refresh sesi dan pemuatan daftar |
 | frontend | `npm run lint` | ESLint |
 | frontend | `npm run typecheck` | TypeScript |
 | frontend | `npm run check:rules` | Cek aturan token warna, Axios, dan `features/*/api.ts` |

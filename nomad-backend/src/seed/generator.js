@@ -1,4 +1,4 @@
-const { toCents, fromCents } = require("../helpers");
+const { dateOnly, toCents, fromCents } = require("../helpers");
 const pricing = require("../modules/pricing/pricing.config");
 const { orderSummary, rentalSummary, rentalCancellation } = require("../modules/pricing/pricing.service");
 const { createRandom } = require("./random");
@@ -11,7 +11,6 @@ const F = require("./fixtures");
 const DAY = 24 * 60 * 60 * 1000;
 const DEMO_PASSWORD = "password123";
 
-const dateOnly = (d) => d.toISOString().slice(0, 10);
 const at = (base, days, hour = 10) => {
   const d = new Date(base.getTime() + days * DAY);
   d.setUTCHours(hour, Math.abs(Math.round(days * 7919)) % 60, 0, 0);

@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { hashPassword } = require("../common/auth/password");
-const { toCents } = require("../helpers");
+const { dateOnly, toCents } = require("../helpers");
 const { COLUMNS, columnValues } = require("../modules/transactions/orders.repository");
 const { generateDummy } = require("./generator");
 
@@ -36,7 +36,6 @@ const TABLES = [
   "categories", "users",
 ];
 
-const dateOnly = (d) => d.toISOString().slice(0, 10);
 
 /** Insert banyak baris sekaligus: rows = array of arrays (urutan sama dengan columns). */
 async function insertMany(t, table, columns, rows, { overriding = false } = {}) {

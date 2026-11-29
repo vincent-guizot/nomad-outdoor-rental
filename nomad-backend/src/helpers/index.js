@@ -34,7 +34,9 @@ const fromCents = (c) => Math.round(c) / 100;
 
 const toIsoUtc = (d = new Date()) => new Date(d).toISOString();
 
-/** Tanggal "YYYY-MM-DD" hari ini (UTC). */
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const dateOnly = (d) => d.toISOString().slice(0, 10);
 
-module.exports = { maskName, maskEmail, slugify, toCents, fromCents, toIsoUtc, todayIso };
+/** Tanggal "YYYY-MM-DD" hari ini (UTC). */
+const todayIso = () => dateOnly(new Date());
+
+module.exports = { maskName, maskEmail, slugify, toCents, fromCents, toIsoUtc, dateOnly, todayIso };

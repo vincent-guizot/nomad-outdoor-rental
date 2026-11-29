@@ -105,9 +105,9 @@ describe("helpers & pricing", () => {
     assert.throws(() => loadEnv({ NODE_ENV: "production" }), /JWT_SECRET/);
     assert.throws(() => loadEnv({ DATABASE_URL: "mysql://x" }), /DATABASE_URL/);
     const defaults = loadEnv({});
-    assert.equal(defaults.PORT, 3100);
-    assert.equal(defaults.DATABASE_URL, "postgresql://nomad:nomad@localhost:2100/nomad");
-    assert.equal(defaults.CORS_ORIGIN, "http://localhost:5100");
+    assert.equal(defaults.PORT, 3210);
+    assert.equal(defaults.DATABASE_URL, "postgresql://nomad:nomad@localhost:2210/nomad");
+    assert.equal(defaults.CORS_ORIGIN, "http://localhost:5210");
   });
 
   test("migrations are applied and reversible; the seeder is deterministic", async () => {
@@ -123,7 +123,7 @@ describe("helpers & pricing", () => {
     const files = readSeedFiles();
     assert.equal(seeded.users, files.users.length);
     assert.equal((await db.one("SELECT count(*)::int AS n FROM orders")).n, files.orders.length);
-    const vincent = await db.one("SELECT id, email FROM users WHERE id = 1");
+    const vincent = await db.one("SELECT id, email FROM users WHERE legacy_id = 1");
     assert.equal(vincent.email, files.users[0].email);
     // Generator dengan anchor & seed yang sama menghasilkan isi yang sama dengan file JSON.
     const again = generateDummy(files.catalog, { anchor: new Date(`${files.meta.anchor}T12:00:00Z`), seed: files.meta.seed });
@@ -159,7 +159,7 @@ describe("response contract", () => {
   });
 
   test("lists put pagination in meta.pagination", async () => {
-    const res = await api("/products?limit=9");
+    const res = await api("/products?limit=9&sort=featured");
     assert.ok(Array.isArray(res.body.data));
     assert.deepEqual(res.body.meta.pagination, { page: 1, limit: 9, total: 41, totalPages: 5 });
     assert.equal(res.body.data[0].name, "Nomad 2P Tent");
@@ -429,4 +429,103 @@ describe("features", () => {
     assert.equal(bad.status, 400);
     assert.equal(bad.body.error.details[0].path, "email");
   });
+});
+
+
+describe("Contract Kit integration", () => {
+  test("login uses bcrypt, 15-minute access and seven-day persisted refresh credentials", async () => {
+    const login = await api("/auth/login", { method: "POST", body: { email: "vincent@nomad.com", password: "password123" } });
+    const session = login.body.data;
+    assert.equal(session.expiresIn, 900);
+    assert.equal(session.accessToken, session.token);
+    assert.match(session.user.id, /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    const user = await db.one("SELECT password_hash FROM users WHERE id = $1", [session.user.id]);
+    assert.match(user.password_hash, /^\$2[aby]\$/);
+    const crypto = require("node:crypto");
+    const hash = crypto.createHash("sha256").update(session.refreshToken).digest("hex");
+    const saved = await db.one("SELECT * FROM refresh_tokens WHERE token_hash = $1", [hash]);
+    assert.equal(saved.user_id, session.user.id);
+    assert.ok(Math.abs(Date.parse(saved.expires_at) - Date.now() - 7 * 864e5) < 10000);
+    const renewed = await api("/auth/refresh", { method: "POST", body: { refreshToken: session.refreshToken } });
+    assert.equal(renewed.status, 200);
+    assert.equal(renewed.body.data.expiresIn, 900);
+    assert.equal((await api("/auth/me", { headers: { Authorization: `Bearer ${renewed.body.data.accessToken}` } })).status, 200);
+    await db.query("UPDATE refresh_tokens SET expires_at = now() - interval '1 second' WHERE token_hash = $1", [hash]);
+    assert.equal((await api("/auth/refresh", { method: "POST", body: { refreshToken: session.refreshToken } })).status, 401);
+    assert.equal((await api("/auth/refresh", { method: "POST", body: { refreshToken: "invalid" } })).status, 401);
+  });
+
+  test("UUID routes and legacy numeric routes address the same products", async () => {
+    const legacy = await api("/products/1");
+    const uuid = await api(`/products/${legacy.body.data.id}`);
+    assert.equal(uuid.status, 200);
+    assert.equal(typeof uuid.body.data.rating, "number");
+    assert.deepEqual(uuid.body.data, legacy.body.data);
+    assert.equal((await api("/products?sort=-createdAt")).status, 200);
+    assert.equal((await api("/products?sort=sql-injection")).status, 400);
+    assert.equal((await api("/categories?limit=101")).status, 400);
+    const categories = await api("/categories?limit=2&page=2");
+    assert.equal(categories.body.meta.pagination.page, 2);
+    assert.equal(categories.body.data.length, 2);
+    assert.ok(uuid.body.data.createdAt && uuid.body.data.updatedAt);
+  });
+
+  test("Swagger documents every mounted API operation and its access requirements", async () => {
+    const spec = await (await fetch(base + "/openapi.json")).json();
+    assert.equal(spec.openapi, "3.1.0");
+    assert.ok(spec.paths["/auth/refresh"].post.requestBody);
+    assert.ok(spec.paths["/monitoring"].get.security);
+    assert.equal(spec.paths["/health"].get.security, undefined);
+    const app = createApp({ env, logger, db });
+    const router = app.router.stack.find((layer) => layer.name === "router").handle;
+    const operations = [];
+    function inspect(stack) {
+      for (const layer of stack) {
+        if (layer.route) {
+          const path = layer.route.path.replace(/:(\w+)/g, "{$1}");
+          if (!["/openapi.json"].includes(path)) for (const method of Object.keys(layer.route.methods)) operations.push([path, method]);
+        } else if (layer.handle.stack) inspect(layer.handle.stack);
+      }
+    }
+    inspect(router.stack);
+    for (const [path, method] of operations) assert.ok(spec.paths[path]?.[method], `Missing ${method} ${path}`);
+    assert.equal((await fetch(base + "/docs/")).status, 200);
+  });
+
+  test("public health remains available when a supplied access token cannot query the database", async () => {
+    const unavailable = { ping: async () => ({ ok: false, latencyMs: null }), one: async () => { throw new Error("offline"); } };
+    const app = createApp({ env, logger, db: unavailable });
+    const srv = await new Promise((resolve) => { const server = app.listen(0, () => resolve(server)); });
+    try {
+      const result = await fetch(`http://127.0.0.1:${srv.address().port}/api/health`, { headers: { Authorization: `Bearer ${tokens.admin}` } });
+      assert.equal(result.status, 200);
+      assert.equal((await result.json()).data.status, "DOWN");
+    } finally { await new Promise((resolve) => srv.close(resolve)); }
+  });
+
+  test("UUID migrations can roll back and reapply with populated relations", async () => {
+    const before = await db.one("SELECT id, legacy_id FROM products ORDER BY legacy_id LIMIT 1");
+    await migrateDown(db, { steps: 2 });
+    const numeric = await db.one("SELECT id FROM products ORDER BY id LIMIT 1");
+    assert.equal(numeric.id, before.legacy_id);
+    await migrateUp(db);
+    assert.equal((await db.one("SELECT id FROM products WHERE legacy_id = $1", [numeric.id])).id, before.id);
+    const broken = await db.one("SELECT count(*)::int AS n FROM order_items i LEFT JOIN products p ON p.id = i.product_id WHERE i.product_id IS NOT NULL AND p.id IS NULL");
+    assert.equal(broken.n, 0);
+  });
+});
+
+
+test("legacy scrypt passwords upgrade on login and long bcrypt passwords retain every byte", async () => {
+  const crypto = require("node:crypto");
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync("password123", salt, 64, { N: 16384, r: 8, p: 1 });
+  await db.query("UPDATE users SET password_hash = $1 WHERE email = $2", [`scrypt$${salt.toString("hex")}$${hash.toString("hex")}`, "jake@example.com"]);
+  assert.equal((await api("/auth/login", { method: "POST", body: { email: "jake@example.com", password: "password123" } })).status, 200);
+  assert.match((await db.one("SELECT password_hash FROM users WHERE email = $1", ["jake@example.com"])).password_hash, /^\$2/);
+  const { hashPassword, verifyPassword } = require("../src/common/auth/password");
+  const password = "?".repeat(50);
+  const stored = await hashPassword(password);
+  assert.equal(await verifyPassword(password, stored), true);
+  assert.equal(await verifyPassword(password.slice(0, -1) + "x", stored), false);
 });

@@ -1,24 +1,42 @@
 # Nomad Backend
 
 REST API untuk Nomad — toko & penyewaan perlengkapan outdoor.
-**Express 5 + PostgreSQL 16 (driver `pg`, migrasi SQL)**, mengikuti aturan teknis Contract Kit
+**JavaScript + Express 5 + PostgreSQL 16 (Sequelize 6, driver `pg`, migrasi SQL)**, mengikuti aturan teknis Contract Kit
 ([`docs/DEVELOPMENT_RULES.md`](../docs/DEVELOPMENT_RULES.md)) dan kontrak di
 [`docs/API_CONTRACT.md`](../docs/API_CONTRACT.md).
 
+## Contract Kit
+
+Backend menggunakan JavaScript CommonJS sesuai arahan proyek, Sequelize 6, dan USD.
+Swagger UI berada di http://localhost:3210/api/docs.
+Spesifikasi JSON berada di http://localhost:3210/api/openapi.json.
+
+Jalankan npm run db:migrate pada database yang sudah ada sebelum menjalankan versi ini.
+Migrasi 0002 menambahkan penyimpanan hash refresh token. Migrasi 0003 memetakan ID integer
+menjadi UUIDv8 sambil mempertahankan legacy_id dan relasi. Migrasi 0004 menambahkan timestamp.
+Tautan numerik lama tetap diterima. Rollback UUID mengembalikan ID integer yang sama.
+
+Access token berlaku 15 menit, refresh token 7 hari. Login mengirim accessToken,
+refreshToken, expiresIn, dan user, dengan alias token untuk klien lama.
+Hash scrypt lama diperbarui ke bcryptjs setelah login berhasil.
+
+Script build dan typecheck memeriksa sintaks JavaScript melalui node --check.
+Backend dijalankan langsung oleh Node.js.
+
 ## Port
 
-Skema port Contract Kit: **DB 2CNN · API 3CNN · UI 5CNN**, dengan C = 1 dan NN = 00.
+Skema port Contract Kit: **DB 2CNN · API 3CNN · UI 5CNN**, dengan C = 2 dan NN = 10.
 
 | Layanan | Port |
 |---------|------|
-| PostgreSQL | `localhost:2100` (Docker: diikat ke `127.0.0.1` saja) |
-| API | `http://localhost:3100/api` |
-| Web | `http://localhost:5100` |
+| PostgreSQL | `localhost:2210` (Docker: diikat ke `127.0.0.1` saja) |
+| API | `http://localhost:3210/api` |
+| Web | `http://localhost:5210` |
 
 ## Menjalankan
 
 ```bash
-# 1. Database (dari root repo) — PostgreSQL 16 di 127.0.0.1:2100, plus database nomad_test untuk test
+# 1. Database (dari root repo) — PostgreSQL 16 di 127.0.0.1:2210, plus database nomad_test untuk test
 docker compose up -d db
 
 # 2. API
@@ -26,10 +44,10 @@ cd nomad-backend
 npm install
 cp .env.example .env
 npm run db:setup         # migrasi + seeder (katalog + data dummy)
-npm run dev              # http://localhost:3100/api
+npm run dev              # http://localhost:3210/api
 ```
 
-Tanpa Docker: pakai PostgreSQL 16 lokal di port 2100. Buat user `nomad` (password `nomad`) dan database `nomad` serta `nomad_test`, keduanya dengan owner `nomad`.
+Tanpa Docker: pakai PostgreSQL 16 lokal di port 2210. Buat user `nomad` (password `nomad`) dan database `nomad` serta `nomad_test`, keduanya dengan owner `nomad`.
 
 | Script | Fungsi |
 |--------|--------|
@@ -41,7 +59,7 @@ Tanpa Docker: pakai PostgreSQL 16 lokal di port 2100. Buat user `nomad` (passwor
 | `npm run db:seed:generate` | Buat ulang file JSON data dummy (tidak menyentuh database) |
 | `npm run db:setup` | `db:migrate` lalu `db:seed` |
 | `npm run db:reset` | Rollback semua → migrate → seed |
-| `npm test` | 27 test di database `nomad_test` (di-reset setiap run; lihat `.env.test`) |
+| `npm test` | 33 test di database `nomad_test` (di-reset setiap run; lihat `.env.test`) |
 | `npm run lint` | ESLint |
 
 Butuh **Node.js 22.9+**. Di `NODE_ENV=production`, perintah `seed`, `reset`, dan `rollback` ditolak kecuali `ALLOW_DESTRUCTIVE=yes`.
@@ -51,11 +69,11 @@ Butuh **Node.js 22.9+**. Di `NODE_ENV=production`, perintah `seed`, `reset`, dan
 | Variable | Default | Aturan |
 |----------|---------|--------|
 | `NODE_ENV` | `development` | `development` \| `test` \| `production` |
-| `PORT` | `3100` | 1–65535 |
-| `DATABASE_URL` | `postgresql://nomad:nomad@localhost:2100/nomad` | harus `postgres://` / `postgresql://` |
+| `PORT` | `3210` | 1–65535 |
+| `DATABASE_URL` | `postgresql://nomad:nomad@localhost:2210/nomad` | harus `postgres://` / `postgresql://` |
 | `DB_POOL_MAX` | `10` | 1–100 koneksi |
 | `JWT_SECRET` | secret development | ≥ 32 karakter; **wajib diganti** di production (kalau tidak, server menolak start) |
-| `CORS_ORIGIN` | `http://localhost:5100` | dipisah koma |
+| `CORS_ORIGIN` | `http://localhost:5210` | dipisah koma |
 | `APP_NAME`, `APP_VERSION`, `APP_TYPE`, `GIT_COMMIT` | `Nomad`, `2.0.0`, `web-app`, `unknown` | dipakai observability |
 
 Env tidak valid → proses berhenti dengan daftar kesalahannya. Connection string tidak pernah dicetak ke log, hanya `host:port/database`.
@@ -96,7 +114,7 @@ npm run db:seed            db/seeds/*.json  ──fs──►  src/seed/seeder.j
 
 - `db:seed` hanya membaca file JSON. Kalau kamu mengedit `users.json`, `orders.json`, atau file lain, perubahan itu yang masuk ke database.
 - Id pengguna dan order ditulis eksplisit di JSON, jadi relasi antar file tetap benar: `userId`, `relatedOrderId`, dan `link` notifikasi.
-- Password di `users.json` hanya untuk akun demo. Yang masuk ke database tetap hash scrypt.
+- Password di `users.json` hanya untuk akun demo. Yang masuk ke database tetap hash bcryptjs.
 - **Tanggal digeser otomatis.** Semua tanggal digeser dari `_meta.json → anchor` ke hari ini, dalam kelipatan hari. Nomor order (`NM-/NR-/RT-YYYY-MMDD`) dibuat ulang mengikuti tanggal barunya. Hasilnya, sewa aktif/upcoming dan riwayat "30 hari terakhir" tetap masuk akal kapan pun seed dijalankan.
 - `SEED_SHIFT=false npm run db:seed` memakai tanggal persis seperti di file.
 - `db:seed:generate` deterministik: PRNG dengan seed tetap. `SEED_ANCHOR=2026-11-24` mengunci tanggal acuan, dan `SEED_USERS=60` mengatur jumlah pelanggan.
@@ -161,10 +179,10 @@ src/
     contract/                    → envelope + handle() (setara ResponseInterceptor)
     filters/error-filter.js      → satu-satunya tempat error → envelope error
     middlewares/request-id.js    → X-Request-Id
-    auth/                        → token { sub, role, iat, exp }, scrypt, guard requireAuth/requireRoles
+    auth/                        → token { sub, role, iat, exp }, bcryptjs, guard requireAuth/requireRoles
     validation/validate.js       → parse() Zod + skema bersama (listQuery: limit 1–100)
     pagination/pagination.js     → paginate() (array) & paginateQuery() (LIMIT/OFFSET di SQL)
-    db/postgres.js               → pool pg, helper one/many/tx, ping() = SELECT 1
+    db/postgres.js               → koneksi dan transaksi Sequelize, helper one/many/tx, ping() = SELECT 1
     db/mappers.js                → baris DB (snake_case, sen) → objek API (camelCase, dolar)
     db/migrator.js               → runner migrasi up/down + tabel schema_migrations
   helpers/index.js               → fungsi murni: maskName, maskEmail, toCents, …
@@ -205,7 +223,7 @@ Daftar endpoint lengkap ada di [`docs/API_CONTRACT.md`](../docs/API_CONTRACT.md)
 
 ## Keamanan & privasi
 
-- Password di-hash scrypt; hash tidak pernah dikirim.
+- Password di-hash bcryptjs; hash tidak pernah dikirim.
 - Token hanya berisi `{ sub, role, iat, exp }`.
 - Endpoint publik tidak mengirim email/telepon; nama pengulas disamarkan (`J*** M.`); `user_id` ulasan tidak dikirim.
 - Log hanya berisi stack trace error 500 — tanpa body, header, password, token, atau connection string.
@@ -215,12 +233,12 @@ Daftar endpoint lengkap ada di [`docs/API_CONTRACT.md`](../docs/API_CONTRACT.md)
 ## Contoh
 
 ```bash
-TOKEN=$(curl -s localhost:3100/api/auth/login -H 'Content-Type: application/json' \
+TOKEN=$(curl -s localhost:3210/api/auth/login -H 'Content-Type: application/json' \
   -d '{"email":"vincent@nomad.com","password":"password123"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).data.token')
 
-curl -s "localhost:3100/api/products?category=tents&sort=price-asc&limit=3"
-curl -s "localhost:3100/api/availability/1?from=2026-12-05&to=2026-12-08"
-curl -s localhost:3100/api/monitoring -H "Authorization: Bearer $TOKEN"
+curl -s "localhost:3210/api/products?category=tents&sort=price-asc&limit=3"
+curl -s "localhost:3210/api/availability/1?from=2026-12-05&to=2026-12-08"
+curl -s localhost:3210/api/monitoring -H "Authorization: Bearer $TOKEN"
 ```
 
 ## Batasan

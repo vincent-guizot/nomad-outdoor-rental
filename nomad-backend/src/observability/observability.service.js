@@ -28,7 +28,7 @@ function createObservabilityService({ env, db, startedAt = Date.now() }) {
     version: () => ({ name: env.APP_NAME, type: env.APP_TYPE, version: env.APP_VERSION, commit: env.GIT_COMMIT }),
 
     /** Info publik — tanpa data pribadi. */
-    publicInfo: () => ({ name: env.APP_NAME, environment: env.NODE_ENV, docsUrl: "/api", serverTime: new Date().toISOString() }),
+    publicInfo: () => ({ name: env.APP_NAME, environment: env.NODE_ENV, docsUrl: "/api/docs", serverTime: new Date().toISOString() }),
 
     async monitoring() {
       const db = await probe();

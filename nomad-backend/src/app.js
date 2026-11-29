@@ -1,4 +1,6 @@
 const express = require("express");
+const swaggerUi = require("swagger-ui-express");
+const { openApiDocument } = require("./common/contract/openapi");
 const cors = require("cors");
 const { loadEnv } = require("./common/config/env");
 const { createDb } = require("./common/db/postgres");
@@ -16,6 +18,7 @@ const { createCartService } = require("./modules/cart/cart.service");
 const { createCheckoutService } = require("./modules/checkout/checkout.service");
 const { createTransactionsService } = require("./modules/transactions/transactions.service");
 const { createAccountService } = require("./modules/account/account.service");
+const { publicObservability, staffObservability } = require("./observability/observability.controller");
 const { createObservabilityService } = require("./observability/observability.service");
 
 /**
@@ -36,19 +39,25 @@ function createApp({ env = loadEnv(), logger = console, db = createDb(env.DATABA
     }),
   );
   app.use(express.json({ limit: "100kb" }));
-  app.use(authenticate(db, tokens));
+
 
   const api = express.Router();
+  const specification = openApiDocument(env);
+  api.get("/openapi.json", (_req, res) => res.json(specification));
+  api.use("/docs", swaggerUi.serve, swaggerUi.setup(specification));
   api.get(
     "/",
     handle(() => ({
       name: env.APP_NAME,
       version: env.APP_VERSION,
-      docs: "See nomad-backend/README.md and docs/API_CONTRACT.md",
+      docs: "/api/docs",
       endpoints: ["/health", "/version", "/public", "/auth/*", "/products", "/categories", "/collections", "/journal/*", "/cart", "/rental-cart", "/checkout", "/transactions", "/wishlist", "/notifications"],
     })),
   );
-  api.use(require("./observability/observability.controller")(createObservabilityService({ env, db })));
+  const observability = createObservabilityService({ env, db });
+  api.use(publicObservability(observability));
+  api.use(authenticate(db, tokens));
+  api.use(staffObservability(observability));
   api.use(require("./modules/auth/auth.controller")(createAuthService(db, tokens)));
   api.use(require("./modules/catalog/catalog.controller")(createCatalogService(db)));
   api.use(require("./modules/journal/journal.controller")(createJournalService(db)));

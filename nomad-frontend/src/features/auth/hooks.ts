@@ -20,8 +20,8 @@ export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: authApi.login,
-    onSuccess: ({ token, user }) => {
-      setSession(token, user);
+    onSuccess: ({ accessToken, refreshToken, user }) => {
+      setSession(accessToken, refreshToken, user);
       queryClient.invalidateQueries();
     },
   });
@@ -32,8 +32,8 @@ export function useRegister() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: authApi.register,
-    onSuccess: ({ token, user }) => {
-      setSession(token, user);
+    onSuccess: ({ accessToken, refreshToken, user }) => {
+      setSession(accessToken, refreshToken, user);
       queryClient.invalidateQueries();
     },
   });

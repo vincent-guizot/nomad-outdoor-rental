@@ -14,7 +14,7 @@
 - Page 13 — Register
 - Page 14 — Splash / Welcome
 
-**Reference mockups:** `images/screenshot/journal.png`, `journal detail.png`, `login register.png`, `splash screen.png`
+**Reference mockups:** [Journal](../../assets/mockups/journal.png), [Journal detail](../../assets/mockups/journal%20detail.png), [Login and register](../../assets/mockups/login%20register.png), [Splash screen](../../assets/mockups/splash%20screen.png)
 
 ---
 

@@ -1,6 +1,7 @@
 # Aturan Teknis Nomad
 
-Aturan ini diambil dari Contract Kit (Lighthouse v1.3.0) dan **wajib diikuti** di repo ini.
+Aturan ini mengacu pada Contract Kit (Lighthouse v1.3.0).
+Keputusan proyek dan status kesesuaiannya dijelaskan di [Project Contract Nomad](./PROJECT_CONTRACT.md).
 Kolom "Di mana" menunjukkan file yang menerapkan aturan tersebut.
 
 ## Backend
@@ -29,7 +30,7 @@ Kolom "Di mana" menunjukkan file yang menerapkan aturan tersebut.
 | Endpoint publik tanpa email/telepon; nama pengguna disamarkan `maskName` | ulasan & tanya-jawab produk (`src/helpers/index.js`) |
 | Token hanya berisi `{ sub, role, iat, exp }` | `src/common/auth/token.js` |
 | Password & token tidak pernah di-log | filter error hanya mencatat stack error 500, tanpa body/header |
-| Port database tidak dibuka di luar lokal | `docker-compose.yml`: `127.0.0.1:2100:5432` |
+| Port database tidak dibuka di luar lokal | `docker-compose.yml`: `127.0.0.1:2210:5432` |
 | SQL selalu memakai parameter `$1…`; uang disimpan sebagai integer sen | `src/modules/*/*.service.js`, `db/migrations/` |
 | Connection string tidak pernah di-log (hanya host:port/db) | `src/server.js`, `src/scripts/db.js` |
 | Skema berubah hanya lewat migrasi `up` + `down` | `db/migrations/`, `src/common/db/migrator.js` |
@@ -47,20 +48,24 @@ Kolom "Di mana" menunjukkan file yang menerapkan aturan tersebut.
 
 ## Disiplin proses
 
-- Definisi selesai ditulis sebelum mulai, lalu v1 dibekukan → [`DEFINITION_OF_DONE.md`](./DEFINITION_OF_DONE.md)
+- Definisikan lingkup, kriteria penerimaan, dan bukti verifikasi sebelum menyatakan pekerjaan selesai → [`DEFINITION_OF_DONE.md`](./DEFINITION_OF_DONE.md)
 - Field setiap fitur didaftar sebelum coding → [`API_CONTRACT.md`](./API_CONTRACT.md)
 - Test minimum: `limit=101` → 400 `VALIDATION_ERROR`, ID tak dikenal → 404 `NOT_FOUND`, role salah → 403 `FORBIDDEN`
 
 ## Port
 
-Skema kit: DB `2CNN`, API `3CNN`, UI `5CNN` — Nomad memakai C = 1, NN = 00 → **2100 · 3100 · 5100**.
+Skema kit: DB `2CNN`, API `3CNN`, UI `5CNN` — Nomad memakai C = 2, NN = 10 → **2210 · 3210 · 5210**.
 
-## Jebakan (berlaku saat migrasi ke NestJS + Prisma)
+## Penyesuaian Nomad
 
-Stack sekarang Express + PostgreSQL (driver `pg`, migrasi SQL) — catatan ini untuk kalau pindah ke NestJS + Prisma:
+Acuan kit tersedia di [Project Contract sumber](../contract-kit/PROJECT_CONTRACT.md)
+dan [Conventions](../contract-kit/docs/CONVENTIONS.md).
+Arahan pengguna menetapkan backend JavaScript CommonJS dan mata uang USD.
+PostgreSQL diakses melalui Sequelize 6 dengan kueri berparameter dan migrasi SQL up/down.
 
-- `prisma@latest` menunjuk ke versi 8 RC → kunci `prisma@7` dan `@prisma/client@7`.
-- Prisma 7 berbasis ESM, scaffold Nest berbasis CommonJS → perlu penyesuaian.
-- Swagger gagal di build esbuild jika `@ApiProperty` tanpa `type` → selalu tulis `type`.
-- Scaffold Nest default memakai oxlint → ganti ke ESLint.
-- Node ≥ 22.12 (≥ 22.22.3 untuk generator Nest CLI).
+- ID publik memakai UUIDv8 per entitas. legacy_id integer disimpan untuk rollback dan tautan numerik lama.
+- Password baru memakai bcryptjs. Hash scrypt lama diverifikasi dan diganti saat login berhasil.
+- Access token berlaku 15 menit. Refresh token acak berlaku 7 hari dan disimpan sebagai hash SHA-256.
+- Swagger UI tersedia di /api/docs, spesifikasi OpenAPI di /api/openapi.json.
+- Uang disimpan sebagai integer sen, dikirim sebagai angka USD dengan dua desimal.
+- Kriteria penerimaan dan hasil pemeriksaan dicatat di DEFINITION_OF_DONE.md.

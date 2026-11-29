@@ -1,7 +1,7 @@
 # API Contract — Nomad v1
 
-Base URL: `http://localhost:3100/api` · semua route di bawah `/api`.
-Field di bawah ini didaftar **sebelum** coding (aturan disiplin proses).
+Base URL: `http://localhost:3210/api` · semua route di bawah `/api`.
+Spesifikasi interaktif tersedia di /api/docs dan dokumen OpenAPI di /api/openapi.json.
 
 ## 1. Envelope
 
@@ -35,15 +35,20 @@ Setiap respons — sukses maupun error — memakai bentuk yang sama:
 ## 2. Query list
 
 `?page=1&limit=12&sort=<key>&q=<teks>` — `page` ≥ 1, `limit` **1–100** (lebih → 400), `q` maks. 100 karakter,
-`sort` hanya dari whitelist per endpoint.
+`sort` hanya dari whitelist per endpoint, dengan default -createdAt. Default limit adalah 20. Alias sort lama seperti featured, latest, dan price-asc tetap tersedia.
 
 ## 3. Auth & role
 
-- `POST /api/auth/register` `{ name, email, password, confirmPassword?, acceptTerms? }` → `{ token, user }`
-- `POST /api/auth/login` `{ email, password }` → `{ token, user }`
+- `POST /api/auth/register` `{ name, email, password, confirmPassword?, acceptTerms? }` → `{ accessToken, refreshToken, expiresIn, user, token }`
+- `POST /api/auth/login` `{ email, password }` → `{ accessToken, refreshToken, expiresIn, user, token }`
 - `GET /api/auth/me` → `{ id, email, name, role, title, avatar, createdAt }`
 - Header `Authorization: Bearer <token>`; payload token **hanya** `{ sub, role, iat, exp }`.
 - Role: `ADMIN`, `STAFF`, `USER`. Pengguna baru = `USER`.
+
+Access token berlaku 15 menit. Refresh token berlaku 7 hari.
+Field token merupakan alias kompatibilitas untuk accessToken.
+POST /api/auth/refresh menerima { refreshToken } dan mengembalikan { accessToken, expiresIn }.
+Hash password scrypt lama ditingkatkan ke bcryptjs saat login berhasil.
 
 ## 4. Endpoint
 
@@ -70,15 +75,18 @@ Setiap respons — sukses maupun error — memakai bentuk yang sama:
 
 ## 5. Field per resource
 
+ID publik berupa UUIDv8. Input numerik lama dipetakan ke UUID entitas yang sama.
+Timestamp createdAt dan updatedAt menggunakan UTC.
+
 Uang: USD dengan 2 desimal; perhitungan internal dalam sen (integer). Waktu: ISO 8601 UTC.
 
 ### users
 | Field | Tipe | Wajib | Contoh |
 |-------|------|-------|--------|
-| id | number | ✓ | `1` |
+| id | UUID string | ✓ | UUIDv8 |
 | name | string (2–80) | ✓ | `"Vincent G."` |
 | email | string email, unik | ✓ | `"vincent@nomad.com"` |
-| passwordHash | string (scrypt) — **tidak pernah dikirim** | ✓ | — |
+| passwordHash | string (bcryptjs) — **tidak pernah dikirim** | ✓ | — |
 | role | `ADMIN` \| `STAFF` \| `USER` | ✓ | `"ADMIN"` |
 | title | string | ✓ | `"Explorer"` |
 | avatar | string \| null | | `"/images/avatars/vincent.jpg"` |
@@ -87,7 +95,7 @@ Uang: USD dengan 2 desimal; perhitungan internal dalam sen (integer). Waktu: ISO
 ### products
 | Field | Tipe | Wajib | Contoh |
 |-------|------|-------|--------|
-| id, slug, name, brand | number, string | ✓ | `1`, `"msr-hubba-hubba-nx-2p"` |
+| id, slug, name, brand | UUID string, string | ✓ | UUIDv8, `"msr-hubba-hubba-nx-2p"` |
 | category, subcategory, subtitle | string | ✓ | `"tents"`, `"Backpacking Tents"` |
 | price | number (USD) | ✓ | `429` |
 | rentPricePerDay | number \| null | | `29` |
@@ -108,7 +116,7 @@ Uang: USD dengan 2 desimal; perhitungan internal dalam sen (integer). Waktu: ISO
 ### reviews / questions (publik → nama disamarkan)
 | Field | Tipe | Catatan |
 |-------|------|---------|
-| id, productId | number | |
+| id, productId | UUID string | |
 | userName | string | dikirim sebagai `maskName(userName)`, mis. `"J*** M."` |
 | rating, title, body | number, string | reviews |
 | question, answer | string | questions |
@@ -144,7 +152,7 @@ Uang: USD dengan 2 desimal; perhitungan internal dalam sen (integer). Waktu: ISO
 ### orders / transactions
 | Field | Tipe | Catatan |
 |-------|------|---------|
-| id, userId, number | number, string | `NM-…` order, `NR-…` sewa, `RT-…` retur |
+| id, userId, number | UUID string, string | `NM-…` order, `NR-…` sewa, `RT-…` retur |
 | type | `order` \| `rental` \| `return` | |
 | status | order: `processing/shipped/delivered`; sewa: `upcoming/active/completed`; retur: `requested/refunded`; semua: `cancelled` | |
 | paymentStatus | `paid` \| `pending` \| `refunded` \| `void` | |

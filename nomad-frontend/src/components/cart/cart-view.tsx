@@ -1,10 +1,10 @@
 "use client";
 
+import { ProductGrid } from "@/components/product/product-grid";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, CheckCircle2, Headphones, LockKeyhole, RefreshCw, ShieldCheck, ShoppingCart, Tag, Trash2, X } from "lucide-react";
-import { ProductCard } from "@/components/product/product-card";
 import { ProductImage } from "@/components/product/product-image";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Badge, QtyStepper, Skeleton } from "@/components/ui/misc";
@@ -166,11 +166,7 @@ function CartContent({ data }: { data: Cart }) {
         {!!related?.length && (
           <section className="mt-8">
             <h2 className="mb-3 text-lg font-semibold">You May Also Like</h2>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} imageClass="aspect-[16/9]" />
-              ))}
-            </div>
+            <ProductGrid products={related} imageClass="aspect-[16/9]" />
           </section>
         )}
       </div>

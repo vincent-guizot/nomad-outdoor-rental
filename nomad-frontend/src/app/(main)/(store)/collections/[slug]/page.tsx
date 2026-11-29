@@ -1,7 +1,7 @@
+import { ProductGrid } from "@/components/product/product-grid";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ProductCard } from "@/components/product/product-card";
 import { Breadcrumb } from "@/components/ui/misc";
 import { catalogApi } from "@/features/catalog/api";
 import { orNotFound } from "@/lib/server-data";
@@ -30,9 +30,7 @@ export default async function CollectionPage({ params }: Props) {
         <p className="mt-1 text-sm text-white/70">{collection.productCount} items</p>
       </section>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-        {collection.products?.map((p) => <ProductCard key={p.id} product={p} />)}
-      </div>
+      <ProductGrid products={collection.products ?? []} className="mt-6 md:grid-cols-3 xl:grid-cols-4" />
 
       <section className="mt-10">
         <h2 className="section-title mb-4">More collections</h2>

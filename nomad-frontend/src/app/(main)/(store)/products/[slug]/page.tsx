@@ -1,8 +1,8 @@
+import { ProductGrid } from "@/components/product/product-grid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { MountainMark } from "@/components/brand/logo";
-import { ProductCard } from "@/components/product/product-card";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductInfo, PurchaseOptions, PurchaseProvider } from "@/components/product/product-purchase";
 import { ProductTabs } from "@/components/product/product-tabs";
@@ -56,11 +56,7 @@ export default async function ProductPage({ params }: Props) {
             <h2 id="also-like" className="mb-4 text-xl font-semibold">
               You May Also Like
             </h2>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} showCart={false} imageClass="aspect-[16/8]" />
-              ))}
-            </div>
+            <ProductGrid products={related} showCart={false} imageClass="aspect-[16/8]" />
           </section>
         </div>
 

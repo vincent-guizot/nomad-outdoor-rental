@@ -1,9 +1,10 @@
+import { ProductGrid } from "@/components/product/product-grid";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Award, Gift, Leaf, ShieldCheck, Sparkles, Tent } from "lucide-react";
 import { MountainMark } from "@/components/brand/logo";
 import { CategoryScroller } from "@/components/home/category-scroller";
-import { ProductCard, ProductRow } from "@/components/product/product-card";
+import { ProductRow } from "@/components/product/product-card";
 import { ButtonLink } from "@/components/ui/button";
 import { catalogApi } from "@/features/catalog/api";
 import { orNotFound } from "@/lib/server-data";
@@ -102,11 +103,7 @@ export default async function HomePage() {
               View all
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {recommended.items.map((p) => (
-              <ProductCard key={p.id} product={p} showWishlist={false} />
-            ))}
-          </div>
+          <ProductGrid products={recommended.items} showWishlist={false} />
         </section>
       </div>
 

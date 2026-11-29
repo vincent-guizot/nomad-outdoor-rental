@@ -2,24 +2,17 @@
 //  1. Warna mentah (#hex, rgb(), palet bawaan Tailwind) hanya boleh di src/styles/.
 //  2. Axios hanya diimpor di src/lib/api-client.ts.
 //  3. apiClient hanya dipakai di src/features/*/api.ts (dan lib/).
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync } from "node:fs";
+import { relative, sep } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
-const src = join(root, "src");
-const files = [];
-(function walk(dir) {
-  for (const f of readdirSync(dir)) {
-    const p = join(dir, f);
-    if (statSync(p).isDirectory()) walk(p);
-    else if (/\.(tsx?|css)$/.test(f)) files.push(p);
-  }
-})(src);
+import { root, sourceFiles } from "./source-files.mjs";
+
+const files = [...sourceFiles()];
 
 const PALETTE = /\b(?:bg|text|border|ring|from|via|to|fill|stroke|accent|outline|divide|placeholder|decoration)-(?:red|green|blue|amber|orange|yellow|gray|slate|zinc|neutral|stone|emerald|lime|teal|sky|indigo|violet|purple|pink|rose)-\d{2,3}\b/;
 const problems = [];
 for (const file of files) {
-  const rel = relative(root, file);
+  const rel = relative(root, file).split(sep).join("/");
   const text = readFileSync(file, "utf8");
   const lines = text.split("\n");
   lines.forEach((line, i) => {

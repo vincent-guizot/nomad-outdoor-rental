@@ -1,20 +1,15 @@
 // Memastikan setiap file di public/icons dipakai di kode frontend atau data backend.
 // Jalankan: npm run check:icons
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
+import { root, sourceFiles } from "./source-files.mjs";
 const icons = readdirSync(join(root, "public/icons")).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4));
 
-function walk(dir, out = []) {
-  for (const f of readdirSync(dir)) {
-    const p = join(dir, f);
-    if (statSync(p).isDirectory()) walk(p, out);
-    else if (/\.(tsx?|css)$/.test(f) && !p.endsWith("lib/icons.ts")) out.push(readFileSync(p, "utf8"));
-  }
-  return out;
-}
-const haystack = walk(join(root, "src")).join("\n") + readFileSync(join(root, "../nomad-backend/db/seeds/catalog.json"), "utf8");
+const source = [...sourceFiles()]
+  .filter((file) => file !== join(root, "src", "lib", "icons.ts"))
+  .map((file) => readFileSync(file, "utf8"));
+const haystack = source.join("\n") + readFileSync(join(root, "../nomad-backend/db/seeds/catalog.json"), "utf8");
 const unused = icons.filter((name) => !haystack.includes(`"${name}"`) && !haystack.includes(`/${name}.png`));
 
 if (unused.length) {

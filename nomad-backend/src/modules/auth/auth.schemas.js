@@ -24,4 +24,6 @@ const updateMeBody = z.object({
   avatar: z.string().max(300).nullable().optional(),
 });
 
-module.exports = { registerBody, loginBody, updateMeBody };
+const refreshBody = z.object({ refreshToken: z.string().min(1).max(1024) });
+
+module.exports = { refreshBody, registerBody, loginBody, updateMeBody };

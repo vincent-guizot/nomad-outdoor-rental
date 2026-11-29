@@ -1,3 +1,4 @@
+const { entityId } = require("../../helpers/entity-id");
 const { ForbiddenError, UnauthorizedError } = require("../errors");
 const { toUser } = require("../db/mappers");
 
@@ -10,7 +11,7 @@ function authenticate(db, tokens) {
       const header = req.get("authorization") || "";
       if (header.startsWith("Bearer ")) {
         const payload = tokens.verify(header.slice(7));
-        const row = payload && (await db.one("SELECT * FROM users WHERE id = $1", [payload.sub]));
+        const row = payload && (await db.one("SELECT * FROM users WHERE id = $1", [entityId("users", payload.sub)]));
         if (row) req.user = toUser(row);
         else req.authError = true;
       }

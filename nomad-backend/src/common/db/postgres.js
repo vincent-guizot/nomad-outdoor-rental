@@ -1,61 +1,48 @@
-const { Pool, types } = require("pg");
+const { Sequelize } = require("sequelize");
+const { types } = require("pg");
 
 // Tipe bawaan pg → nilai JS yang dipakai API.
 types.setTypeParser(types.builtins.INT8, Number); // COUNT(*) → number
 types.setTypeParser(types.builtins.NUMERIC, Number); // rating, nilai diskon
 types.setTypeParser(types.builtins.DATE, (v) => v); // tanggal sewa tetap "YYYY-MM-DD"
 
-/** Helper kueri yang sama untuk pool maupun client transaksi. */
-function helpers(runner) {
-  const query = (text, params) => runner.query(text, params);
-  return {
-    query,
-    many: async (text, params) => (await query(text, params)).rows,
-    one: async (text, params) => (await query(text, params)).rows[0] ?? null,
-  };
-}
+function createDb(databaseUrl, { max = 10 } = {}) {
+  const sequelize = new Sequelize(databaseUrl, {
+    dialect: "postgres",
+    logging: false,
+    dialectOptions: { connectionTimeoutMillis: 3000 },
+    pool: { max, min: 0, acquire: 3000, idle: 30000 },
+  });
 
-/**
- * Koneksi PostgreSQL (pool). Semua SQL memakai parameter $1, $2, … — tidak pernah
- * menyambung string input user ke dalam SQL.
- */
-function createDb(databaseUrl, { max = 10, logger = console } = {}) {
-  const pool = new Pool({ connectionString: databaseUrl, max, connectionTimeoutMillis: 3000, idleTimeoutMillis: 30000 });
-  // Koneksi idle yang putus tidak boleh mematikan proses; cukup dicatat (tanpa kredensial).
-  pool.on("error", (err) => logger.error(`[db] idle client error: ${err.message}`));
-
-  return {
-    ...helpers(pool),
-    pool,
-
-    /** Jalankan fn di dalam satu transaksi: COMMIT kalau sukses, ROLLBACK kalau error. */
-    async tx(fn) {
-      const client = await pool.connect();
+  function queries(transaction) {
+    const query = async (sql, bind) => {
       try {
-        await client.query("BEGIN");
-        const result = await fn(helpers(client));
-        await client.query("COMMIT");
-        return result;
-      } catch (err) {
-        await client.query("ROLLBACK").catch(() => {});
-        throw err;
-      } finally {
-        client.release();
+        const [rows, metadata] = await sequelize.query(sql, { bind, transaction });
+        return { rows, rowCount: metadata.rowCount };
+      } catch (error) {
+        throw error.original ?? error;
       }
-    },
+    };
+    const many = async (sql, bind) => (await query(sql, bind)).rows;
+    return { query, many, one: async (sql, bind) => (await many(sql, bind))[0] ?? null };
+  }
+
+  return {
+    ...queries(),
+    tx: (work) => sequelize.transaction((transaction) => work(queries(transaction))),
 
     /** Probe untuk /api/health & /api/monitoring: `SELECT 1`. */
     async ping() {
       const started = process.hrtime.bigint();
       try {
-        await pool.query("SELECT 1");
+        await sequelize.query("SELECT 1");
         return { ok: true, latencyMs: Number(process.hrtime.bigint() - started) / 1e6 };
       } catch {
         return { ok: false, latencyMs: null };
       }
     },
 
-    close: () => pool.end(),
+    close: () => sequelize.close(),
   };
 }
 

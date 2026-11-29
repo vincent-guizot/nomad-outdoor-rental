@@ -3,7 +3,7 @@
 Ditulis **sebelum** refactor ke aturan teknis Contract Kit (lihat [`DEVELOPMENT_RULES.md`](./DEVELOPMENT_RULES.md)).
 Semua kotak sudah tercentang (diverifikasi 24 Nov 2026) — **v1 dibekukan**: ide baru masuk ke *Parking lot*, bukan ke v1.
 
-## Fitur wajib v1 (dibekukan)
+## Fitur v1
 
 | # | Fitur | Selesai jika |
 |---|-------|--------------|
@@ -38,8 +38,64 @@ Semua kotak sudah tercentang (diverifikasi 24 Nov 2026) — **v1 dibekukan**: id
 - Reset password lewat email
 - Payment gateway sungguhan (sekarang simulasi)
 - Foto produk asli (slot nama file sudah siap)
-- ~~Pindah ke PostgreSQL~~ — selesai (port 2100, migrasi SQL, seeder)
-- Migrasi ke NestJS + Prisma sesuai Contract Kit penuh (UUID, refresh token, Swagger)
+- ~~Pindah ke PostgreSQL~~ — selesai (port 2210, migrasi SQL, seeder)
 - Alur staf untuk check-in sewa: denda telat & biaya pembersihan (rumus sudah ada di `pricing.service`)
 - Panel admin untuk mengelola produk, order, dan journal
 - Perubahan status pengiriman otomatis
+
+
+## Penyelarasan Contract Kit diverifikasi 30 November 2026
+
+Lingkup mencakup port khusus kit, Sequelize, UUID dan timestamp, autentikasi access/refresh,
+bcryptjs, Swagger, paginasi, serta integrasi frontend. Backend JavaScript dan USD mengikuti
+arahan pengguna. Data pada database pengguna diproses lewat migrasi up/down. Verifikasi
+menggunakan database nomad_test sementara.
+
+| Kriteria penerimaan | Pemeriksaan | Hasil |
+|---|---|---|
+| API 3210, UI 5210, DB 2210 pada konfigurasi dan panduan | Pencarian port lama dan pemeriksaan default environment | Lulus |
+| Endpoint API terdokumentasi di Swagger dan memakai envelope | Pengujian cakupan rute serta kontrak API | Lulus |
+| UUID menjaga relasi serta tautan numerik lama | Uji rute UUID, rollback dan reapply pada data terisi | Lulus |
+| Access 15 menit, refresh 7 hari, penolakan token tidak valid | Pengujian autentikasi dan token kedaluwarsa | Lulus |
+| Password bcryptjs dan peningkatan hash lama | Uji login scrypt dan password lebih dari 72 byte | Lulus |
+| Health terbuka saat database gagal meski ada header Authorization | Uji HTTP health dan pembatasan ADMIN/STAFF | Lulus |
+| Frontend memperbarui token dengan aman dan memuat seluruh lookup | Uji konkurensi refresh, logout, kegagalan jaringan, paginasi | Lulus |
+| Lint, build, pemeriksaan JS/TS dan aturan UI lulus | Script npm kedua proyek | Lulus |
+
+Hasil pemeriksaan pada database sementara dan source akhir
+
+- Backend, npm test, 33/33 tes lulus. Pemeriksaan ulang akhir menggunakan node --env-file-if-exists=.env.test --test --test-isolation=none test/api.test.js juga 33/33 lulus.
+- Backend, npm run lint dan npm run build lulus. Build memeriksa sintaks JS dengan node --check.
+- Frontend, npm test, 4/4 tes lulus. Pemeriksaan ulang dengan node --test --test-isolation=none test/api-client.test.mjs juga 4/4 lulus.
+- Frontend, npm run lint, npm run typecheck, npm run build lulus.
+- Frontend, npm run check:rules lulus untuk 106 file dan npm run check:icons lulus untuk 53 ikon.
+- HTTP pada /, /shop, /rent, /login, /collections, /products/nomad-2p-tent di server frontend lokal menghasilkan 200.
+- git diff --check lulus.
+- Database PostgreSQL verifikasi menggunakan port sementara 56219. Port development tetap DB 2210, API 3210, UI 5210.
+- Environment frontend lokal diarahkan dari konfigurasi json-server lama ke http://localhost:3210/api.
+
+Verifikasi visual keyboard dan layar sempit belum dapat dijalankan. Host akses browser mengembalikan
+"The browser access host is unavailable". HTTP 200 dan build belum membuktikan aksesibilitas atau tata letak.
+Migrasi pada database pengguna dan deployment belum dijalankan.
+
+## Tinjauan dokumentasi dan referensi 30 November 2026
+
+Status kesesuaian aturan kit, keputusan JS/USD, dan perbedaan yang masih terbuka
+dipetakan pada [Project Contract](./PROJECT_CONTRACT.md). Bukti eksekusi di atas berasal
+dari fase penyelarasan sebelumnya.
+
+Seri Volume 1–8 dikelompokkan di [docs/volumes](./volumes/README.md). Ikon, preview,
+mockup, logo, dan arsip dikelompokkan di [assets](../assets/README.md).
+Tinjauan ini memeriksa kelengkapan pemindahan, hash aset, tautan lokal, dan referensi
+path lama. Pemeriksaan aplikasi mengikuti perubahan kode pada fase berikutnya.
+
+
+Hasil pemeriksaan pengelompokan dokumen dan aset
+
+- Sepuluh dokumen seri Volume 1–8 tersedia di docs/volumes.
+- 53 ikon sumber, 3 preview, 15 mockup, 5 konsep logo, dan 1 arsip ZIP tersedia pada kelompok asetnya.
+- 86 berkas pindahan memiliki SHA-256 identik dengan sumber. README aset dan tautan mockup Volume 6 diperbarui.
+- Isi Volume 6 selain baris referensi mockup cocok dengan versi asal.
+- 86 tautan lokal pada README dan dokumentasi proyek mengarah ke berkas atau folder yang tersedia.
+- Seluruh 21 berkas keluaran yang tercantum pada manifest kit tersedia.
+- Inventaris 53 nama ikon sumber cocok dengan public/icons.

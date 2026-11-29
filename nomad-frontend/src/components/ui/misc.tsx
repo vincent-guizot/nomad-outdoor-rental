@@ -171,6 +171,10 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cn("animate-pulse rounded-lg bg-surface", className)} />;
 }
 
+export function SkeletonList({ count, className }: { count: number; className: string }) {
+  return Array.from({ length: count }, (_, index) => <Skeleton key={index} className={className} />);
+}
+
 export function EmptyState({
   icon,
   title,

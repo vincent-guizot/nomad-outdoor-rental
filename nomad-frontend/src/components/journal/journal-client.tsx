@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Badge, Pagination, Skeleton } from "@/components/ui/misc";
+import { Badge, Pagination, SkeletonList } from "@/components/ui/misc";
 import { Select } from "@/components/ui/form";
 import { QueryState } from "@/components/QueryState";
 import { usePosts } from "@/features/journal/hooks";
@@ -113,9 +113,7 @@ export function LatestStories({ categories, initialCategory }: { categories: Jou
         query={query}
         loading={
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="aspect-[3/4]" />
-            ))}
+            <SkeletonList count={4} className="aspect-[3/4]" />
           </div>
         }
         isEmpty={(d) => !d.items.length}

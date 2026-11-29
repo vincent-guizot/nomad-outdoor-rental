@@ -18,7 +18,7 @@ import {
 import { ProductImage } from "@/components/product/product-image";
 import { ButtonLink } from "@/components/ui/button";
 import { Select } from "@/components/ui/form";
-import { Badge, Pagination, Skeleton } from "@/components/ui/misc";
+import { Badge, Pagination, Skeleton, SkeletonList } from "@/components/ui/misc";
 import { QueryState } from "@/components/QueryState";
 import { useActivity, useTransactions, useTransactionSummary } from "@/features/transactions/hooks";
 import { formatDate, formatMoney, formatSignedMoney, pluralize } from "@/helpers/format";
@@ -153,9 +153,7 @@ export function TransactionsView() {
           query={query}
           loading={
             <div className="space-y-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-28" />
-              ))}
+              <SkeletonList count={4} className="h-28" />
             </div>
           }
           errorTitle="Couldn't load your transactions"

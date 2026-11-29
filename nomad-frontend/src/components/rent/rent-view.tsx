@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { PackageSearch } from "lucide-react";
 import { RentalCard } from "@/components/product/product-card";
-import { CatalogToolbar, FilterDrawer } from "@/components/shop/catalog-toolbar";
+import { CatalogLayout } from "@/components/shop/catalog-layout";
 import { FilterPanel } from "@/components/shop/filter-panel";
 import { Button } from "@/components/ui/button";
-import { Pagination, Skeleton } from "@/components/ui/misc";
+import { Pagination, Skeleton, SkeletonList } from "@/components/ui/misc";
 import { QueryState } from "@/components/QueryState";
-import { pageRange } from "@/helpers/pagination";
 import { useProducts } from "@/features/catalog/hooks";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useUrlFilters } from "@/hooks/use-url-filters";
@@ -51,11 +49,10 @@ function DatePickers() {
 }
 
 export function RentView() {
-  const { filters, update, reset, activeCount } = useUrlFilters("rentPopular");
-  const [drawer, setDrawer] = useState(false);
+  const filterState = useUrlFilters("rentPopular");
+  const { filters, update, reset } = filterState;
   const query = useProducts({ ...filters, rentable: true, limit: 12 });
   const { data } = query;
-  const range = data ? pageRange(data.pagination) : { from: 0, to: 0 };
 
   const panel = (
     <FilterPanel filters={filters} update={update} mode="rent">
@@ -66,65 +63,48 @@ export function RentView() {
 
   return (
     <div id="gear" className="scroll-mt-24">
-      <CatalogToolbar
-        from={range.from}
-        to={range.to}
-        total={data?.pagination.total ?? 0}
+      <CatalogLayout
+        filterState={filterState}
+        pagination={data?.pagination}
         noun="items"
-        sort={filters.sort}
         sortOptions={SORT_OPTIONS}
-        onSort={(sort) => update({ sort })}
-        onOpenFilters={() => setDrawer(true)}
-        activeCount={activeCount}
-        onReset={reset}
-        query={filters.q}
-        onClearQuery={() => update({ q: "" })}
-      />
-      <div className="flex gap-6">
-        <aside aria-label="Filters" className="hidden w-[200px] shrink-0 lg:block">
-          {panel}
-        </aside>
-        <FilterDrawer open={drawer} onClose={() => setDrawer(false)}>
-          {panel}
-        </FilterDrawer>
-        <div className="min-w-0 flex-1">
-          <QueryState
-            query={query}
-            loading={
+        panel={panel}
+        gapClass="gap-6"
+      >
+        <QueryState
+          query={query}
+          loading={
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 min-[1800px]:grid-cols-4">
+              <SkeletonList count={6} className="aspect-[4/5]" />
+            </div>
+          }
+          errorTitle="Couldn't load rental gear"
+          isEmpty={(page) => !page.items.length}
+          empty={{
+            icon: <PackageSearch size={26} />,
+            title: "No rental gear matches",
+            description: "Try a wider price range or another category.",
+            action: (
+              <Button variant="dark" onClick={reset}>
+                Clear filters
+              </Button>
+            ),
+          }}
+        >
+          {(page) => (
+            <>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3 min-[1800px]:grid-cols-4">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <Skeleton key={i} className="aspect-[4/5]" />
+                {page.items.map((p) => (
+                  <RentalCard key={p.id} product={p} />
                 ))}
               </div>
-            }
-            errorTitle="Couldn't load rental gear"
-            isEmpty={(page) => !page.items.length}
-            empty={{
-              icon: <PackageSearch size={26} />,
-              title: "No rental gear matches",
-              description: "Try a wider price range or another category.",
-              action: (
-                <Button variant="dark" onClick={reset}>
-                  Clear filters
-                </Button>
-              ),
-            }}
-          >
-            {(page) => (
-              <>
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 min-[1800px]:grid-cols-4">
-                  {page.items.map((p) => (
-                    <RentalCard key={p.id} product={p} />
-                  ))}
-                </div>
-                <div className="mt-8">
-                  <Pagination page={page.pagination.page} totalPages={page.pagination.totalPages} onChange={(n) => update({ page: n }, { resetPage: false })} />
-                </div>
-              </>
-            )}
-          </QueryState>
-        </div>
-      </div>
+              <div className="mt-8">
+                <Pagination page={page.pagination.page} totalPages={page.pagination.totalPages} onChange={(n) => update({ page: n }, { resetPage: false })} />
+              </div>
+            </>
+          )}
+        </QueryState>
+      </CatalogLayout>
     </div>
   );
 }

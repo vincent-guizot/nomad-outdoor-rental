@@ -9,14 +9,14 @@ const DEV_SECRET = "nomad-dev-secret-change-me-please-32chars";
 const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    PORT: z.coerce.number().int().min(1).max(65535).default(3100),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3210),
     DATABASE_URL: z
       .string()
       .regex(/^postgres(ql)?:\/\/[^\s]+$/, { error: "DATABASE_URL must be a postgresql:// connection string" })
-      .default("postgresql://nomad:nomad@localhost:2100/nomad"),
+      .default("postgresql://nomad:nomad@localhost:2210/nomad"),
     DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
     JWT_SECRET: z.string().min(32, { error: "JWT_SECRET must be at least 32 characters" }).default(DEV_SECRET),
-    CORS_ORIGIN: z.string().default("http://localhost:5100"),
+    CORS_ORIGIN: z.string().default("http://localhost:5210"),
     APP_NAME: z.string().default("Nomad"),
     APP_TYPE: z.string().default("web-app"),
     APP_VERSION: z.string().default("2.0.0"),

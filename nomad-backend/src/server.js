@@ -17,7 +17,6 @@ const server = app.listen(env.PORT, async () => {
   // Host:port saja — URL lengkap berisi password tidak pernah dicetak.
   const { hostname, port, pathname } = new URL(env.DATABASE_URL);
   console.log(`PostgreSQL ${hostname}:${port}${pathname} → ${db.ok ? "connected" : "NOT reachable (run: docker compose up -d db && npm run db:setup)"}`);
-  if (env.NODE_ENV !== "production") console.log("Demo login: vincent@nomad.com / password123");
 });
 
 // Tutup koneksi dengan rapi saat proses dihentikan.

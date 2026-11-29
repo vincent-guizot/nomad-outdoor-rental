@@ -44,7 +44,7 @@ export function useCancelTransaction() {
 export function useRequestReturn() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: number; reason: string }) => transactionsApi.requestReturn(id, reason),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => transactionsApi.requestReturn(id, reason),
     onSuccess: (t) => {
       qc.invalidateQueries({ queryKey: ["transactions"] });
       toast.success(`Return ${t.number} requested`);

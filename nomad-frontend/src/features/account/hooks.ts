@@ -19,7 +19,7 @@ export function useWishlistIds() {
 export function useToggleWishlist() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { productId: number; name?: string }) => accountApi.toggleWishlist(v.productId),
+    mutationFn: (v: { productId: string; name?: string }) => accountApi.toggleWishlist(v.productId),
     onSuccess: (res, v) => {
       qc.invalidateQueries({ queryKey: ["wishlist"] });
       if (res.saved) toast.success(`${v.name ?? "Item"} saved to wishlist`, { action: { label: "View", href: "/wishlist" } });

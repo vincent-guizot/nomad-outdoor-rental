@@ -7,6 +7,6 @@ export const transactionsApi = {
   summary: (period: string) => unwrapItem<TransactionSummary>(apiClient.get("/transactions/summary", { params: { period } })),
   activity: (limit = 4) => unwrapList<ActivityEvent>(apiClient.get("/transactions/activity", { params: { limit } })),
   detail: (id: string) => unwrapItem<TransactionDetail>(apiClient.get(`/transactions/${id}`)),
-  cancel: (id: number) => unwrapItem<Transaction>(apiClient.post(`/transactions/${id}/cancel`)),
-  requestReturn: (id: number, reason: string) => unwrapItem<Transaction>(apiClient.post(`/transactions/${id}/return`, { reason })),
+  cancel: (id: string) => unwrapItem<Transaction>(apiClient.post(`/transactions/${id}/cancel`)),
+  requestReturn: (id: string, reason: string) => unwrapItem<Transaction>(apiClient.post(`/transactions/${id}/return`, { reason })),
 };

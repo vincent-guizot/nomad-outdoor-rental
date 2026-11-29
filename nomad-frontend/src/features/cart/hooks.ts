@@ -38,14 +38,14 @@ function useCartMutation<V>(fn: (v: V) => Promise<Cart>, success?: (v: V) => voi
 
 export const useAddToCart = () =>
   useCartMutation(
-    (item: { productId: number; qty: number; color?: string | null; size?: string | null; name?: string }) =>
+    (item: { productId: string; qty: number; color?: string | null; size?: string | null; name?: string }) =>
       cartApi.add({ productId: item.productId, qty: item.qty, color: item.color, size: item.size }),
     (v) => toast.success(`${v.name ?? "Item"} added to cart`, { action: { label: "View cart", href: "/cart" } }),
   );
 
-export const useUpdateCartQty = () => useCartMutation(({ id, qty }: { id: number; qty: number }) => cartApi.updateQty(id, qty));
+export const useUpdateCartQty = () => useCartMutation(({ id, qty }: { id: string; qty: number }) => cartApi.updateQty(id, qty));
 
-export const useRemoveFromCart = () => useCartMutation((id: number) => cartApi.remove(id), () => toast.info("Item removed from cart"));
+export const useRemoveFromCart = () => useCartMutation((id: string) => cartApi.remove(id), () => toast.info("Item removed from cart"));
 
 /** Error kode diskon ditampilkan di bawah input, bukan toast. */
 export function useApplyDiscount() {
@@ -86,10 +86,10 @@ function useRentalMutation<V>(fn: (v: V) => Promise<RentalCart>, success?: (v: V
 
 export const useAddToRental = () =>
   useRentalMutation(
-    (v: { productId: number; qty?: number; name?: string }) => rentalCartApi.add(v.productId, v.qty ?? 1),
+    (v: { productId: string; qty?: number; name?: string }) => rentalCartApi.add(v.productId, v.qty ?? 1),
     (v) => toast.success(`${v.name ?? "Item"} added to your rental`, { action: { label: "View rental", href: "/rent" } }),
   );
 
-export const useUpdateRentalQty = () => useRentalMutation(({ id, qty }: { id: number; qty: number }) => rentalCartApi.updateQty(id, qty));
+export const useUpdateRentalQty = () => useRentalMutation(({ id, qty }: { id: string; qty: number }) => rentalCartApi.updateQty(id, qty));
 
-export const useRemoveFromRental = () => useRentalMutation((id: number) => rentalCartApi.remove(id));
+export const useRemoveFromRental = () => useRentalMutation((id: string) => rentalCartApi.remove(id));

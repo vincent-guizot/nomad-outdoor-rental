@@ -19,7 +19,7 @@ export type RentalCheckoutPayload = Omit<CheckoutPayload, "shippingMethod" | "bi
 
 export const checkoutApi = {
   options: () => unwrapItem<CheckoutOptions>(apiClient.get("/checkout/options")),
-  availability: (productId: number, from: string, to: string) =>
+  availability: (productId: string, from: string, to: string) =>
     unwrapItem<Availability>(apiClient.get(`/availability/${productId}`, { params: { from, to } })),
   placeOrder: (body: CheckoutPayload) => unwrapItem<Transaction>(apiClient.post("/checkout", body)),
   placeRental: (body: RentalCheckoutPayload) => unwrapItem<Transaction>(apiClient.post("/rentals/checkout", body)),

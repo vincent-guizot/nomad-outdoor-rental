@@ -5,7 +5,7 @@ import { checkoutApi } from "./api";
 
 export const useCheckoutOptions = () => useQuery({ queryKey: ["checkout-options"], queryFn: checkoutApi.options, staleTime: Infinity });
 
-export const useAvailability = (productId: number, from: string, to: string, enabled: boolean) =>
+export const useAvailability = (productId: string, from: string, to: string, enabled: boolean) =>
   useQuery({ queryKey: ["availability", productId, from, to], queryFn: () => checkoutApi.availability(productId, from, to), enabled });
 
 export function usePlaceOrder() {

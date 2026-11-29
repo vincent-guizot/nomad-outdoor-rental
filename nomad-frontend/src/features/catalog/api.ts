@@ -16,7 +16,7 @@ export interface ProductQuery {
   sort?: string;
   page?: number;
   limit?: number;
-  ids?: number[];
+  ids?: string[];
 }
 
 /** Semua panggilan API katalog. Dipakai hooks (client) dan Server Component. */

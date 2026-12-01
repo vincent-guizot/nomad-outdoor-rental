@@ -5,6 +5,7 @@ import { cn } from "@/helpers/cn";
 import type { Product } from "@/types/catalog";
 import { ProductImage } from "./product-image";
 import { QuickAddButton, QuickRentButton, WishlistButton } from "./product-actions";
+import { CardReveal } from "@/components/ui/card-reveal";
 
 /** Kartu produk untuk Home / Shop / Collections / "You may also like". */
 export function ProductCard({
@@ -13,96 +14,102 @@ export function ProductCard({
   showCart = true,
   imageClass = "aspect-[4/3]",
   className,
+  index = 0,
 }: {
   product: Product;
   showWishlist?: boolean;
   showCart?: boolean;
   imageClass?: string;
   className?: string;
+  index?: number;
 }) {
   return (
-    <div
-      className={cn(
-        "group relative flex flex-col overflow-hidden rounded-xl border border-line bg-card shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift",
-        className,
-      )}
-    >
-      <div className={cn("relative overflow-hidden bg-surface", imageClass)}>
-        <ProductImage
-          src={product.image}
-          alt={product.name}
-          category={product.category}
-          fallbackIcon={product.fallbackIcon}
-          className="transition duration-500 group-hover:scale-[1.04]"
-        />
-        {showWishlist && <WishlistButton product={product} className="absolute right-2.5 top-2.5 z-10" />}
-        {!product.inStock && (
-          <Badge tone="dark" className="absolute left-2.5 top-2.5">
-            Sold out
-          </Badge>
+    <CardReveal index={index} className="h-full">
+      <div
+        className={cn(
+          "group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card shadow-card transition-shadow duration-200 hover:shadow-lift",
+          className,
         )}
-      </div>
-      <div className="flex flex-1 items-end justify-between gap-2 p-3">
-        <div className="min-w-0">
-          <h3 className="line-clamp-2 text-[14.5px] font-medium leading-snug text-ink">
-            <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
-              {product.name}
-            </Link>
-          </h3>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="text-[15px] font-semibold tabular-nums">{formatMoney(product.price)}</span>
-            <Rating value={product.rating} count={product.reviewCount} />
-          </div>
-          {product.badge && (
-            <Badge tone="sand" className="mt-1.5 normal-case tracking-normal">
-              {product.badge}
+      >
+        <div className={cn("relative overflow-hidden bg-surface", imageClass)}>
+          <ProductImage
+            src={product.image}
+            alt={product.name}
+            category={product.category}
+            fallbackIcon={product.fallbackIcon}
+            className="transition duration-500 group-hover:scale-[1.04]"
+          />
+          {showWishlist && <WishlistButton product={product} className="absolute right-2.5 top-2.5 z-10" />}
+          {!product.inStock && (
+            <Badge tone="dark" className="absolute left-2.5 top-2.5">
+              Sold out
             </Badge>
           )}
         </div>
-        {showCart && <QuickAddButton product={product} className="relative z-10" />}
+        <div className="flex flex-1 items-end justify-between gap-2 p-3">
+          <div className="min-w-0">
+            <h3 className="line-clamp-2 text-[14.5px] font-medium leading-snug text-ink">
+              <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
+                {product.name}
+              </Link>
+            </h3>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-[15px] font-semibold tabular-nums">{formatMoney(product.price)}</span>
+              <Rating value={product.rating} count={product.reviewCount} />
+            </div>
+            {product.badge && (
+              <Badge tone="sand" className="mt-1.5 normal-case tracking-normal">
+                {product.badge}
+              </Badge>
+            )}
+          </div>
+          {showCart && <QuickAddButton product={product} className="relative z-10" />}
+        </div>
       </div>
-    </div>
+    </CardReveal>
   );
 }
 
 /** Kartu sewa untuk halaman Rent: harga per hari + tombol "+". */
-export function RentalCard({ product }: { product: Product }) {
+export function RentalCard({ product, index = 0 }: { product: Product; index?: number }) {
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-card shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-      <div className="relative aspect-[1/0.9] overflow-hidden bg-surface">
-        <ProductImage
-          src={product.image}
-          alt={product.name}
-          category={product.category}
-          fallbackIcon={product.fallbackIcon}
-          className="transition duration-500 group-hover:scale-[1.04]"
-        />
-        <WishlistButton product={product} className="absolute right-2.5 top-2.5 z-10" />
-      </div>
-      <div className="flex flex-1 items-end justify-between gap-2 p-3">
-        <div className="min-w-0">
-          <h3 className="truncate text-[14px] font-medium text-ink">
-            <Link href={`/products/${product.slug}?mode=rent`} className="after:absolute after:inset-0">
-              {product.name}
-            </Link>
-          </h3>
-          <p className="truncate text-xs text-muted">{product.subtitle}</p>
-          <p className="mt-1.5 text-[15px] font-semibold tabular-nums">
-            {formatMoney(product.rentPricePerDay ?? 0)}
-            <span className="text-xs font-normal text-muted"> / night</span>
-          </p>
-          <Rating value={product.rating} count={product.reviewCount} />
-          {product.badge && (
-            <div>
-              <Badge tone="sand" className="mt-1 normal-case tracking-normal">
-                {product.badge}
-              </Badge>
-            </div>
-          )}
+    <CardReveal index={index} className="h-full">
+      <div className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card shadow-card transition-shadow duration-200 hover:shadow-lift">
+        <div className="relative aspect-[1/0.9] overflow-hidden bg-surface">
+          <ProductImage
+            src={product.image}
+            alt={product.name}
+            category={product.category}
+            fallbackIcon={product.fallbackIcon}
+            className="transition duration-500 group-hover:scale-[1.04]"
+          />
+          <WishlistButton product={product} className="absolute right-2.5 top-2.5 z-10" />
         </div>
-        <QuickRentButton product={product} className="relative z-10" />
+        <div className="flex flex-1 items-end justify-between gap-2 p-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-[14px] font-medium text-ink">
+              <Link href={`/products/${product.slug}?mode=rent`} className="after:absolute after:inset-0">
+                {product.name}
+              </Link>
+            </h3>
+            <p className="truncate text-xs text-muted">{product.subtitle}</p>
+            <p className="mt-1.5 text-[15px] font-semibold tabular-nums">
+              {formatMoney(product.rentPricePerDay ?? 0)}
+              <span className="text-xs font-normal text-muted"> / night</span>
+            </p>
+            <Rating value={product.rating} count={product.reviewCount} />
+            {product.badge && (
+              <div>
+                <Badge tone="sand" className="mt-1 normal-case tracking-normal">
+                  {product.badge}
+                </Badge>
+              </div>
+            )}
+          </div>
+          <QuickRentButton product={product} className="relative z-10" />
+        </div>
       </div>
-    </div>
+    </CardReveal>
   );
 }
 

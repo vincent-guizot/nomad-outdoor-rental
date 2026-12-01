@@ -11,8 +11,8 @@ type ProductGridProps = Pick<ComponentProps<typeof ProductCard>, "showCart" | "s
 export function ProductGrid({ products, className = "lg:grid-cols-4", ...cardProps }: ProductGridProps) {
   return (
     <div className={cn("grid grid-cols-2 gap-4", className)}>
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} {...cardProps} />
+      {products.map((product, index) => (
+        <ProductCard key={product.id} product={product} index={index} {...cardProps} className="h-full" />
       ))}
     </div>
   );

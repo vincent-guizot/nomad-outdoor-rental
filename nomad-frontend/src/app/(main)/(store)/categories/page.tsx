@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { catalogApi } from "@/services/catalog";
 import { orNotFound } from "@/lib/server-data";
 import { cn } from "@/helpers/cn";
+import { CardReveal } from "@/components/ui/card-reveal";
 
 export const metadata: Metadata = {
   title: "Categories",
@@ -34,35 +35,33 @@ export default async function CategoriesPage() {
 
         <div className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-6">
           {categories.map((c, i) => (
-            <Link
-              key={c.id}
-              href={`/shop?category=${c.slug}`}
-              className={cn(
-                "group overflow-hidden rounded-xl border border-line bg-card shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift",
-                i < 6 ? "md:col-span-2" : "md:col-span-3",
-              )}
-            >
-              <div className={cn("relative bg-surface", i < 6 ? "aspect-[4/3.4]" : "aspect-[16/7]")}>
-                <Image
-                  src={c.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 768px) 30vw, 50vw"
-                  className="object-cover transition duration-500 group-hover:scale-105"
-                />
-                <span className="absolute -bottom-6 left-3 grid h-12 w-12 place-items-center rounded-full border-4 border-card bg-white shadow">
-                  <Image src={`/icons/${c.icon}.png`} alt="" width={28} height={28} className="h-7 w-7 object-contain" />
-                </span>
-              </div>
-              <div className="px-3.5 pb-3.5 pt-8">
-                <h2 className="text-[17px] font-semibold">{c.name}</h2>
-                <p className="text-[13px] text-muted">{c.tagline}</p>
-                <div className="mt-3 flex items-center justify-between text-[13px]">
-                  <span className="text-muted">{c.productCount} products</span>
-                  <ArrowRight size={16} className="transition group-hover:translate-x-1" />
+            <CardReveal key={c.id} index={i} className={i < 6 ? "md:col-span-2" : "md:col-span-3"}>
+              <Link
+                href={`/shop?category=${c.slug}`}
+                className="group block h-full overflow-hidden rounded-xl border border-line bg-card shadow-card transition-shadow duration-200 hover:shadow-lift"
+              >
+                <div className={cn("relative bg-surface", i < 6 ? "aspect-[4/3.4]" : "aspect-[16/7]")}>
+                  <Image
+                    src={c.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 768px) 30vw, 50vw"
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute -bottom-6 left-3 grid h-12 w-12 place-items-center rounded-full border-4 border-card bg-white shadow">
+                    <Image src={`/icons/${c.icon}.png`} alt="" width={28} height={28} className="h-7 w-7 object-contain" />
+                  </span>
                 </div>
-              </div>
-            </Link>
+                <div className="px-3.5 pb-3.5 pt-8">
+                  <h2 className="text-[17px] font-semibold">{c.name}</h2>
+                  <p className="text-[13px] text-muted">{c.tagline}</p>
+                  <div className="mt-3 flex items-center justify-between text-[13px]">
+                    <span className="text-muted">{c.productCount} products</span>
+                    <ArrowRight size={16} className="transition group-hover:translate-x-1" />
+                  </div>
+                </div>
+              </Link>
+            </CardReveal>
           ))}
         </div>
 
@@ -70,16 +69,17 @@ export default async function CategoriesPage() {
           <h2 id="by-activity" className="text-xl font-semibold">Explore by Activity</h2>
           <p className="mt-1 text-sm text-muted">Find the right gear for the adventure you have in mind.</p>
           <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {activities.map((a) => (
-              <Link
-                key={a.slug}
-                href={`/shop?activity=${a.slug}`}
-                className="group flex flex-col items-center gap-2 rounded-xl border border-line bg-card px-2 pb-3 pt-4 text-center shadow-card transition hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-lift"
-              >
-                <NomadIcon name={a.icon} size={44} className="transition duration-300 group-hover:scale-110" />
-                <span className="text-[13px] font-medium leading-tight">{a.name}</span>
-                <span className="text-[11px] text-muted">{a.productCount} products</span>
-              </Link>
+            {activities.map((a, index) => (
+              <CardReveal key={a.slug} index={index}>
+                <Link
+                  href={`/shop?activity=${a.slug}`}
+                  className="group flex h-full flex-col items-center gap-2 rounded-xl border border-line bg-card px-2 pb-3 pt-4 text-center shadow-card transition hover:border-brand-400 hover:shadow-lift"
+                >
+                  <NomadIcon name={a.icon} size={44} className="transition duration-300 group-hover:scale-110" />
+                  <span className="text-[13px] font-medium leading-tight">{a.name}</span>
+                  <span className="text-[11px] text-muted">{a.productCount} products</span>
+                </Link>
+              </CardReveal>
             ))}
           </div>
         </section>

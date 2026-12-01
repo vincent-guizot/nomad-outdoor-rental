@@ -94,8 +94,8 @@ export function RentView() {
           {(page) => (
             <>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3 min-[1800px]:grid-cols-4">
-                {page.items.map((p) => (
-                  <RentalCard key={p.id} product={p} />
+                {page.items.map((p, index) => (
+                  <RentalCard key={p.id} product={p} index={index} />
                 ))}
               </div>
               <div className="mt-8">

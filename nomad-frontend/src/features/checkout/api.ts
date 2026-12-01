@@ -1,4 +1,4 @@
-import { apiClient, unwrapItem } from "@/lib/api-client";
+import { apiClient, unwrapItem } from "@/services/axios";
 import type { Address, Availability, CheckoutOptions, PaymentMethodId, ShippingMethodId, Transaction } from "@/types";
 
 export interface CheckoutPayload {

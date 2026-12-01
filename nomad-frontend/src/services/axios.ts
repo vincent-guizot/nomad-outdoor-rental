@@ -1,38 +1,6 @@
 import axios, { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/store/auth-store";
-
-/**
- * Satu-satunya file yang memakai Axios (aturan: data hanya lewat lib/api-client).
- * - Menyisipkan `Authorization: Bearer <token>` di browser.
- * - Mengubah setiap kegagalan menjadi ApiError { status, code, message, requestId, details }.
- * - Membuka envelope `{ success, message, data, meta, error, requestId }` lewat unwrapItem / unwrapList / unwrapPage.
- */
-
-export interface Pagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
-export interface ErrorDetail {
-  path: string;
-  message: string;
-}
-
-export interface Envelope<T> {
-  success: boolean;
-  message: string;
-  data: T;
-  meta: ({ pagination?: Pagination } & Record<string, unknown>) | null;
-  error: { code: string; details: ErrorDetail[] } | null;
-  requestId: string;
-}
-
-export interface Page<T> {
-  items: T[];
-  pagination: Pagination;
-}
+import type { Envelope, ErrorDetail, Page } from "@/types/api";
 
 export class ApiError extends Error {
   status: number;
@@ -59,6 +27,7 @@ const isServer = typeof window === "undefined";
 /** Base URL termasuk prefix /api, mis. http://localhost:3210/api */
 export const API_URL = (isServer ? process.env.API_URL || process.env.NEXT_PUBLIC_API_URL : process.env.NEXT_PUBLIC_API_URL) || "http://localhost:3210/api";
 
+/** HTTP client bersama: bearer token, refresh sesi, dan pembuka envelope API. */
 export const apiClient = axios.create({ baseURL: API_URL, timeout: 15000, headers: { "Content-Type": "application/json" } });
 
 type SessionRequest = InternalAxiosRequestConfig & { sessionRetried?: boolean; refreshCredential?: string | null };
@@ -91,6 +60,8 @@ function renewAccess(credential: string) {
 apiClient.interceptors.response.use(
   (res) => res,
   async (err: AxiosError<Envelope<unknown>>) => {
+    // Pembatalan oleh TanStack Query bukan kegagalan jaringan.
+    if (axios.isCancel(err)) return Promise.reject(err);
     const body = err.response?.data;
     if (!err.response) {
       return Promise.reject(new ApiError({ status: 0, code: "NETWORK_ERROR", message: "Can't reach the Nomad server. Is the backend running?" }));

@@ -1,4 +1,4 @@
-import { apiClient, params, unwrapItem } from "@/lib/api-client";
+import { apiClient, params, unwrapItem } from "@/services/axios";
 import type { Cart, RentalCart, ShippingMethodId } from "@/types";
 
 type Dates = { pickupDate?: string; returnDate?: string };

@@ -1,4 +1,4 @@
-import { apiClient, unwrapItem } from "@/lib/api-client";
+import { apiClient, unwrapItem } from "@/services/axios";
 import type { AuthResponse, User } from "@/types";
 
 export const authApi = {

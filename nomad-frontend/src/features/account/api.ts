@@ -1,4 +1,4 @@
-import { apiClient, unwrapItem, unwrapList } from "@/lib/api-client";
+import { apiClient, unwrapItem, unwrapList } from "@/services/axios";
 import type { Notification, NotificationList, WishlistItem } from "@/types";
 
 export const accountApi = {

@@ -1,4 +1,4 @@
-import { apiClient, params, unwrapItem, unwrapList, unwrapPage } from "@/lib/api-client";
+import { apiClient, params, unwrapItem, unwrapList, unwrapPage } from "@/services/axios";
 import type { Activity, Brand, Category, Collection, OutdoorFeature, Product, ProductDetail, Question, Review, SearchResults } from "@/types";
 
 export interface ProductQuery {

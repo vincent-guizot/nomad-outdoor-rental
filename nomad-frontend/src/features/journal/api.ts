@@ -1,4 +1,4 @@
-import { apiClient, params, unwrapItem, unwrapList, unwrapPage } from "@/lib/api-client";
+import { apiClient, params, unwrapItem, unwrapList, unwrapPage } from "@/services/axios";
 import type { Author, JournalCategory, Post, PostSummary, Topic } from "@/types";
 
 export interface PostQuery {

@@ -1,6 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { ApiError } from "./api-client";
+import { ApiError } from "@/services/axios";
 
 /**
  * Dipakai Server Component: 404 dari API → halaman not-found Next.js,

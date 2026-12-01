@@ -1,4 +1,4 @@
-import { ApiError } from "./api-client";
+import { ApiError } from "@/services/axios";
 
 /**
  * error.code dari API → pesan yang ditampilkan ke pengguna.

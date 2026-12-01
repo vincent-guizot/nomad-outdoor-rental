@@ -14,7 +14,7 @@ function clientHarness(adapter) {
     create: (options) => axios.create({ ...options, adapter }),
   });
   const store = { getState: () => state, setState: (patch) => { state = { ...state, ...patch }; } };
-  const source = ts.transpileModule(readFileSync(new URL("../src/lib/api-client.ts", import.meta.url), "utf8"), {
+  const source = ts.transpileModule(readFileSync(new URL("../src/services/axios.ts", import.meta.url), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const context = { exports: {}, process, window: {}, require: (name) => name === "axios" ? { ...wrappedAxios, default: wrappedAxios } : { useAuthStore: store } };

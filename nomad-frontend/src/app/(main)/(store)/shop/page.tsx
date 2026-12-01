@@ -1,3 +1,4 @@
+import { BannerReveal, BannerContent, BannerMedia } from "@/components/ui/banner-reveal";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -20,17 +21,19 @@ export default function ShopPage() {
             Discover premium outdoor gear built for every adventure.
           </p>
         </div>
-        <div className="relative isolate overflow-hidden rounded-xl bg-scrim p-6 text-white">
-          <div className="absolute inset-y-0 right-0 -z-10 w-2/3">
+        <BannerReveal className="relative isolate overflow-hidden rounded-xl bg-scrim p-6 text-white">
+          <BannerMedia className="absolute inset-y-0 right-0 -z-10 w-2/3">
             <Image src="/images/hero/shop-hiker.jpg" alt="" fill sizes="40vw" className="object-cover" />
-          </div>
+          </BannerMedia>
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-scrim from-30% via-scrim/70 to-transparent" />
-          <p className="font-heading text-2xl font-semibold">Built for the Wild.</p>
-          <p className="mt-1 text-sm text-white/80">Durable gear. Trusted by explorers.</p>
-          <ButtonLink href="/collections" size="sm" className="mt-4">
-            Explore Collection
-          </ButtonLink>
-        </div>
+          <BannerContent>
+            <p className="font-heading text-2xl font-semibold">Built for the Wild.</p>
+            <p className="mt-1 text-sm text-white/80">Durable gear. Trusted by explorers.</p>
+            <ButtonLink href="/collections" size="sm" className="mt-4">
+              Explore Collection
+            </ButtonLink>
+          </BannerContent>
+        </BannerReveal>
       </div>
 
       <Suspense fallback={<Skeleton className="h-[600px]" />}>

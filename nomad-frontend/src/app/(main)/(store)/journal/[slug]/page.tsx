@@ -11,6 +11,7 @@ import { Badge, Breadcrumb } from "@/components/ui/misc";
 import { formatDate, formatMoney } from "@/helpers/format";
 import { journalApi } from "@/services/journal";
 import { orNotFound } from "@/lib/server-data";
+import { BannerReveal, BannerMedia } from "@/components/ui/banner-reveal";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -36,15 +37,17 @@ export default async function StoryPage({ params }: Props) {
             { label: post.title },
           ]}
         />
-        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-surface">
-          <Image src={post.cover} alt="" fill priority sizes="720px" className="object-cover" />
+        <BannerReveal key={slug} aria-label={post.title} className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-surface">
+          <BannerMedia className="absolute inset-0">
+            <Image src={post.cover} alt="" fill priority sizes="720px" className="object-cover" />
+          </BannerMedia>
           {post.categoryInfo && (
             <Badge tone="dark" className="absolute left-4 top-4">
               {post.categoryInfo.label}
             </Badge>
           )}
           <span className="absolute bottom-4 left-4 rounded-md bg-black/50 px-2.5 py-1 text-xs text-white backdrop-blur">{post.readTime} min read</span>
-        </div>
+        </BannerReveal>
 
         <h1 className="mt-6 text-[34px] font-semibold leading-tight tracking-tight md:text-[40px]">{post.title}</h1>
         <p className="mt-3 text-[17px] leading-relaxed text-muted">{post.excerpt}</p>

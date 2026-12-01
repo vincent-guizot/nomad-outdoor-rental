@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { Badge, Pagination, SkeletonList } from "@/components/ui/misc";
 import { Select } from "@/components/ui/form";
 import { QueryState } from "@/components/QueryState";
@@ -10,33 +11,43 @@ import { usePosts } from "@/features/journal/hooks";
 import { cn } from "@/helpers/cn";
 import type { JournalCategory, PostSummary } from "@/types/journal";
 import { AuthorLine, PostCard } from "./post-card";
+import { BannerReveal, BannerContent, BannerMedia } from "@/components/ui/banner-reveal";
+import { usePageVisible } from "@/hooks/use-page-visible";
+import { useUiStore } from "@/store/ui-store";
 
 /** Carousel cerita unggulan di atas halaman Journal (berganti otomatis tiap 6 detik). */
 export function FeaturedCarousel({ posts }: { posts: PostSummary[] }) {
   const [i, setI] = useState(0);
+  const pageVisible = usePageVisible();
+  const splashOpen = useUiStore((state) => state.splashOpen);
+  const reducedMotion = useReducedMotion();
+  const advance = useCallback(() => setI((index) => (index + 1) % posts.length), [posts.length]);
   useEffect(() => {
-    if (posts.length < 2) return;
-    const t = setInterval(() => setI((x) => (x + 1) % posts.length), 6000);
+    if (posts.length < 2 || !pageVisible || splashOpen || reducedMotion) return;
+    const t = setInterval(advance, 6000);
     return () => clearInterval(t);
-  }, [posts.length]);
-  const post = posts[i];
+  }, [posts.length, pageVisible, splashOpen, reducedMotion, advance]);
+  const activeIndex = posts.length ? i % posts.length : 0;
+  const post = posts[activeIndex];
   if (!post) return null;
 
   return (
-    <section aria-roledescription="carousel" aria-label="Featured stories" className="relative isolate min-h-[300px] overflow-hidden rounded-2xl bg-brand-950 text-white md:min-h-[320px]">
-      {posts.map((p, idx) => (
-        <Image
-          key={p.id}
-          src={p.cover}
-          alt=""
-          fill
-          priority={idx === 0}
-          sizes="70vw"
-          className={cn("-z-10 object-cover transition-opacity duration-700", idx === i ? "opacity-100" : "opacity-0")}
-        />
-      ))}
+    <BannerReveal aria-roledescription="carousel" aria-label="Featured stories" className="relative isolate min-h-[300px] overflow-hidden rounded-2xl bg-brand-950 text-white md:min-h-[320px]">
+      <BannerMedia className="absolute inset-0 -z-10">
+        {posts.map((p, idx) => (
+          <Image
+            key={p.id}
+            src={p.cover}
+            alt=""
+            fill
+            priority={idx === 0}
+            sizes="70vw"
+            className={cn("object-cover transition-opacity duration-700", idx === activeIndex ? "opacity-100" : "opacity-0")}
+          />
+        ))}
+      </BannerMedia>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
-      <div className="flex h-full max-w-lg flex-col justify-center p-7 md:p-8">
+      <BannerContent key={post.id} className="flex h-full max-w-lg flex-col justify-center p-7 md:p-8">
         <Badge tone="brand" className="w-fit bg-brand-700 text-white">
           {post.featured ? "Featured Story" : "Editor's Pick"}
         </Badge>
@@ -49,20 +60,20 @@ export function FeaturedCarousel({ posts }: { posts: PostSummary[] }) {
         <div className="mt-5">
           <AuthorLine post={post} light />
         </div>
-      </div>
+      </BannerContent>
       <div className="absolute bottom-5 right-6 flex gap-2">
         {posts.map((p, idx) => (
           <button
             key={p.id}
             type="button"
             aria-label={`Show story ${idx + 1}`}
-            aria-current={idx === i}
+            aria-current={idx === activeIndex}
             onClick={() => setI(idx)}
-            className={cn("h-2 rounded-full transition-all", idx === i ? "w-5 bg-white" : "w-2 bg-white/50 hover:bg-white/80")}
+            className={cn("h-2 rounded-full transition-all", idx === activeIndex ? "w-5 bg-white" : "w-2 bg-white/50 hover:bg-white/80")}
           />
         ))}
       </div>
-    </section>
+    </BannerReveal>
   );
 }
 
@@ -74,8 +85,10 @@ export function LatestStories({ categories, initialCategory }: { categories: Jou
   const [sort, setSort] = useState("latest");
   const [page, setPage] = useState(1);
   const query = usePosts({ category, sort: sort as "latest" | "oldest" | "popular", page, limit: 4 });
-  const chips = [...CHIPS, ...categories.map((c) => ({ slug: c.slug, label: c.slug === "gear" ? "Gear" : c.name }))].filter(
-    (c) => c.slug !== "tips",
+  const chips = useMemo(
+    () => [...CHIPS, ...categories.map((c) => ({ slug: c.slug, label: c.slug === "gear" ? "Gear" : c.name }))]
+      .filter((c) => c.slug !== "tips"),
+    [categories],
   );
 
   return (
@@ -122,8 +135,8 @@ export function LatestStories({ categories, initialCategory }: { categories: Jou
         {(d) => (
           <>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {d.items.map((p) => (
-                <PostCard key={p.id} post={p} />
+              {d.items.map((p, index) => (
+                <PostCard key={p.id} post={p} index={index} />
               ))}
             </div>
             <div className="mt-6">

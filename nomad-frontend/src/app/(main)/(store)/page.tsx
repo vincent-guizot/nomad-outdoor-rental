@@ -1,3 +1,4 @@
+import { BannerReveal, BannerContent, BannerMedia } from "@/components/ui/banner-reveal";
 import { ProductGrid } from "@/components/product/product-grid";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,8 +34,8 @@ export default async function HomePage() {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_310px]">
       {/* ------------------------------------------------ Hero */}
-      <section className="relative isolate min-h-[400px] overflow-hidden rounded-2xl bg-scrim text-white">
-        <div className="absolute inset-y-0 right-0 -z-10 w-full md:w-[64%]">
+      <BannerReveal className="relative isolate min-h-[400px] overflow-hidden rounded-2xl bg-scrim text-white">
+        <BannerMedia className="absolute inset-y-0 right-0 -z-10 w-full md:w-[64%]">
           <Image
             src="/images/hero/home-tent.jpg"
             alt="Hiker standing beside an orange tent above a mountain valley at sunset"
@@ -43,9 +44,9 @@ export default async function HomePage() {
             sizes="(min-width: 1280px) 45vw, 100vw"
             className="object-cover object-[70%_40%]"
           />
-        </div>
+        </BannerMedia>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-scrim from-35% via-scrim/70 via-50% to-transparent to-75%" />
-        <div className="flex h-full flex-col justify-center p-7 md:p-10">
+        <BannerContent className="flex h-full flex-col justify-center p-7 md:p-10">
           <h1 className="hero-title max-w-xl text-[44px] md:text-[58px]">
             Gear you can trust,
             <br /> adventures you&apos;ll love.
@@ -67,8 +68,8 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
+        </BannerContent>
+      </BannerReveal>
 
       {/* ------------------------------------------------ Quick links */}
       <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">

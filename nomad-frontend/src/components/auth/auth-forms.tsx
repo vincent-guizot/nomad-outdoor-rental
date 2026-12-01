@@ -28,7 +28,7 @@ function SocialButtons() {
   const soon = (name: string) => toast.info(`${name} sign-in is coming soon`, { description: "Please use email & password for now." });
   return (
     <>
-      <div className="my-6 flex items-center gap-3 text-xs text-muted">
+      <div className="my-4 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-line" /> or continue with <span className="h-px flex-1 bg-line" />
       </div>
       <div className="grid grid-cols-3 gap-3">
@@ -37,7 +37,7 @@ function SocialButtons() {
           { name: "Apple", icon: <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9a5 5 0 0 0-4.2 2.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8s2.2-1.3 3.1-2.5a11 11 0 0 0 1.4-2.9 4.5 4.5 0 0 1-2.6-4.1ZM13.9 5a4.5 4.5 0 0 0 1-3.3 4.7 4.7 0 0 0-3 1.6 4.4 4.4 0 0 0-1.1 3.2c1.2.1 2.3-.6 3.1-1.5Z"/></svg> },
           { name: "Facebook", icon: <svg viewBox="0 0 24 24" className="h-4 w-4 fill-partner-facebook"><path d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2Z"/></svg> },
         ].map((s) => (
-          <button key={s.name} type="button" onClick={() => soon(s.name)} className="flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-card text-sm font-medium transition hover:border-brand-400">
+          <button key={s.name} type="button" onClick={() => soon(s.name)} className="flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-card text-sm font-medium transition hover:border-brand-400">
             {s.icon} {s.name}
           </button>
         ))}
@@ -77,9 +77,9 @@ export function LoginForm() {
 
   return (
     <>
-      <h1 className="text-[32px] font-bold tracking-tight">Welcome back!</h1>
-      <p className="mt-2 text-[15px] text-muted">Login to your Nomad account and continue your adventure.</p>
-      <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
+      <h1 className="text-[28px] font-bold tracking-tight">Welcome back!</h1>
+      <p className="mt-1.5 text-sm text-muted">Login to your Nomad account and continue your adventure.</p>
+      <form onSubmit={onSubmit} noValidate className="mt-5 space-y-3">
         <Field label="Email address" htmlFor="email" error={formState.errors.email?.message}>
           <Input id="email" type="email" autoComplete="email" placeholder="Enter your email" icon={<Mail size={18} />} invalid={!!formState.errors.email} {...register("email")} />
         </Field>
@@ -105,7 +105,7 @@ export function LoginForm() {
             {formState.errors.root.message}
           </p>
         )}
-        <Button type="submit" variant="dark" size="lg" className="w-full" loading={login.isPending}>
+        <Button type="submit" variant="dark" size="lg" className="h-11 w-full" loading={login.isPending}>
           <MountainMark className="h-4 w-6 [--mark-inner:rgb(var(--color-brand-800))]" /> Login
         </Button>
         <p className="rounded-lg bg-surface px-3 py-2 text-center text-xs text-muted">
@@ -113,7 +113,7 @@ export function LoginForm() {
         </p>
       </form>
       <SocialButtons />
-      <p className="mt-10 text-center text-sm text-muted">
+      <p className="mt-5 text-center text-sm text-muted">
         Don&apos;t have an account?{" "}
         <Link href={`/register${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
           Create one

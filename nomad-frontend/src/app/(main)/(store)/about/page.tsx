@@ -1,3 +1,4 @@
+import { BannerReveal, BannerContent, BannerMedia } from "@/components/ui/banner-reveal";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Globe2, Leaf, Mountain, ShieldCheck, Star, Users } from "lucide-react";
@@ -28,20 +29,20 @@ export default function AboutPage() {
       <h1 className="text-[34px] font-bold tracking-tight">About Nomad</h1>
       <p className="mt-1.5 text-[15px] text-muted">We exist to inspire and equip every journey into the wild.</p>
 
-      <section className="relative isolate mt-6 min-h-[260px] overflow-hidden rounded-2xl bg-scrim text-white">
-        <div className="absolute inset-y-0 right-0 -z-10 w-full md:w-[45%]">
+      <BannerReveal className="relative isolate mt-6 min-h-[260px] overflow-hidden rounded-2xl bg-scrim text-white">
+        <BannerMedia className="absolute inset-y-0 right-0 -z-10 w-full md:w-[45%]">
           <Image src="/images/hero/about-mission.jpg" alt="Explorer overlooking a mountain range" fill priority sizes="45vw" className="object-cover" />
-        </div>
+        </BannerMedia>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-scrim from-50% to-transparent" />
-        <div className="max-w-xl p-8 md:p-10">
+        <BannerContent className="max-w-xl p-8 md:p-10">
           <p className="text-lg">Our Mission</p>
           <h2 className="hero-title mt-2 text-[40px] md:text-[48px]">Equip. Inspire. Explore.</h2>
           <p className="mt-4 text-[15px] leading-relaxed text-white/85">
             Nomad is more than a gear store. We&apos;re a community of explorers, dreamers, and doers. Our mission is to make quality
             outdoor gear accessible and inspire everyone to spend more time in nature.
           </p>
-        </div>
-      </section>
+        </BannerContent>
+      </BannerReveal>
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold">Our Values</h2>

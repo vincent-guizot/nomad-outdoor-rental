@@ -46,6 +46,20 @@
   }
 }
 
+/* Form auth memakai tinggi viewport; bagian dekoratif disembunyikan di layar pendek. */
+@media (max-width: 767px), (max-height: 740px) {
+  .auth-trust {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .auth-form-panel {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

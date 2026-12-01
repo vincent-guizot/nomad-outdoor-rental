@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Breadcrumb } from "@/components/ui/misc";
 import { catalogApi } from "@/services/catalog";
 import { orNotFound } from "@/lib/server-data";
+import { BannerReveal, BannerContent, BannerMedia } from "@/components/ui/banner-reveal";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,13 +23,17 @@ export default async function CollectionPage({ params }: Props) {
   return (
     <div>
       <Breadcrumb items={[{ label: "Collections", href: "/collections" }, { label: collection.name }]} />
-      <section className="relative isolate flex min-h-[220px] flex-col justify-end overflow-hidden rounded-2xl bg-brand-900 p-8 text-white">
-        <Image src={collection.image} alt="" fill priority sizes="80vw" className="-z-10 object-cover" />
+      <BannerReveal key={slug} className="relative isolate flex min-h-[220px] flex-col justify-end overflow-hidden rounded-2xl bg-brand-900 p-8 text-white">
+        <BannerMedia className="absolute inset-0 -z-10">
+          <Image src={collection.image} alt="" fill priority sizes="80vw" className="object-cover" />
+        </BannerMedia>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 to-black/10" />
-        <h1 className="hero-title text-5xl">{collection.name}</h1>
-        <p className="mt-2 text-white/85">{collection.description}</p>
-        <p className="mt-1 text-sm text-white/70">{collection.productCount} items</p>
-      </section>
+        <BannerContent>
+          <h1 className="hero-title text-5xl">{collection.name}</h1>
+          <p className="mt-2 text-white/85">{collection.description}</p>
+          <p className="mt-1 text-sm text-white/70">{collection.productCount} items</p>
+        </BannerContent>
+      </BannerReveal>
 
       <ProductGrid products={collection.products ?? []} className="mt-6 md:grid-cols-3 xl:grid-cols-4" />
 

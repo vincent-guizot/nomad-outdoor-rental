@@ -1,3 +1,4 @@
+import { BannerReveal, BannerContent, BannerMedia } from "@/components/ui/banner-reveal";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -31,13 +32,13 @@ export default function RentPage() {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_310px]">
       <div className="min-w-0">
-        <section className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+        <BannerReveal className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
           <div className="relative isolate min-h-[230px] bg-scrim text-white">
-            <div className="absolute inset-y-0 right-0 -z-10 w-full md:w-[62%]">
+            <BannerMedia className="absolute inset-y-0 right-0 -z-10 w-full md:w-[62%]">
               <Image src="/images/hero/rent-lake.jpg" alt="Green tent beside a mountain lake" fill priority sizes="50vw" className="object-cover" />
-            </div>
+            </BannerMedia>
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-scrim from-35% via-scrim/70 to-transparent" />
-            <div className="p-7 md:p-8">
+            <BannerContent className="p-7 md:p-8">
               <h1 className="hero-title text-[38px] md:text-[44px]">
                 Rent premium gear
                 <br /> for your next adventure
@@ -46,7 +47,7 @@ export default function RentPage() {
               <ButtonLink href="#how-it-works" size="md" className="mt-5 bg-brand-500 hover:bg-brand-600">
                 See How It Works <ArrowRight size={16} />
               </ButtonLink>
-            </div>
+            </BannerContent>
           </div>
           <ul className="grid grid-cols-2 gap-4 px-6 py-4 md:grid-cols-4">
             {PERKS.map((p) => (
@@ -59,7 +60,7 @@ export default function RentPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </BannerReveal>
 
         <div className="mt-6">
           <Suspense fallback={<Skeleton className="h-[600px]" />}>

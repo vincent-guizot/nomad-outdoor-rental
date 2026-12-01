@@ -1,11 +1,11 @@
-const { dateOnly, toCents, fromCents } = require("../helpers");
-const pricing = require("../modules/pricing/pricing.config");
-const { orderSummary, rentalSummary, rentalCancellation } = require("../modules/pricing/pricing.service");
+const { dateOnly, toCents, fromCents } = require("../../helpers");
+const pricing = require("../../config/pricing.config");
+const { orderSummary, rentalSummary, rentalCancellation } = require("../../services/pricing.service");
 const { createRandom } = require("./random");
 const F = require("./fixtures");
 
 /**
- * Generator data dummy (deterministik, tanpa database). Hasilnya ditulis ke db/seeds/*.json
+ * Generator data dummy (deterministik, tanpa database). Hasilnya ditulis ke src/seeders/data/*.json
  * oleh `npm run db:seed:generate`; `npm run db:seed` lalu membaca file JSON tersebut.
  */
 const DAY = 24 * 60 * 60 * 1000;
@@ -160,7 +160,7 @@ function createHistory({ r, anchor, products, codes }) {
 }
 // ------------------------------------------------------------------------------------ generator utama
 /**
- * Buat seluruh data dummy di memori. `catalog` = isi db/seeds/catalog.json.
+ * Buat seluruh data dummy di memori. `catalog` = isi src/seeders/data/catalog.json.
  * Semua id ditulis eksplisit supaya relasi antar-file JSON (userId, relatedOrderId, link) tetap benar.
  */
 function generateDummy(catalog, { anchor = new Date(), seed = 20261124, users: generatedCount = 60 } = {}) {

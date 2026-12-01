@@ -1,13 +1,13 @@
-const { entityId } = require("../helpers/entity-id");
+const { entityId } = require("../../helpers/entity-id");
 const fs = require("node:fs");
 const path = require("node:path");
-const { hashPassword } = require("../common/auth/password");
-const { dateOnly, toCents } = require("../helpers");
-const { COLUMNS, columnValues } = require("../modules/transactions/orders.repository");
+const { hashPassword } = require("../../common/auth/password");
+const { dateOnly, toCents } = require("../../helpers");
+const { COLUMNS, columnValues } = require("../../repositories/orders.repository");
 const { generateDummy } = require("./generator");
 
 /**
- * Seeder berbasis file JSON di db/seeds/:
+ * Seeder berbasis file JSON di src/seeders/data/:
  *   catalog.json            konten kurasi (kategori, produk, journal, kode diskon) — ditulis manual
  *   users.json, orders.json, reviews.json, cart-items.json, rental-cart-items.json,
  *   wishlist.json, notifications.json, subscribers.json   data dummy — dibuat `npm run db:seed:generate`
@@ -16,7 +16,7 @@ const { generateDummy } = require("./generator");
  * `seed()` membaca semua file itu dengan fs lalu memasukkannya ke PostgreSQL dalam satu transaksi.
  * Tanggal data dummy digeser (kelipatan hari) dari anchor ke hari ini supaya riwayat selalu segar.
  */
-const SEEDS_DIR = path.join(__dirname, "..", "..", "db", "seeds");
+const SEEDS_DIR = path.join(__dirname, "..", "data");
 const DAY = 24 * 60 * 60 * 1000;
 const DUMMY_FILES = {
   users: "users.json",
@@ -125,7 +125,7 @@ function readSeedFiles(dir = SEEDS_DIR) {
   return { catalog: readJson(dir, "catalog.json"), meta: readJson(dir, "_meta.json"), ...dummy };
 }
 
-/** Tulis data dummy ke db/seeds/*.json (catalog.json tidak disentuh). */
+/** Tulis data dummy ke src/seeders/data/*.json (catalog.json tidak disentuh). */
 function writeDummyFiles(data, dir = SEEDS_DIR) {
   const write = (file, value) => fs.writeFileSync(path.join(dir, file), `${JSON.stringify(value, null, 2)}\n`);
   write("_meta.json", data.meta);
@@ -186,7 +186,7 @@ function renumberOrders(orders) {
 
 // ------------------------------------------------------------------------------------ seed utama
 /**
- * Baca db/seeds/*.json lalu isi database (TRUNCATE dulu). `shift: false` = pakai tanggal persis seperti di file.
+ * Baca src/seeders/data/*.json lalu isi database (TRUNCATE dulu). `shift: false` = pakai tanggal persis seperti di file.
  */
 async function seed(db, { dir = SEEDS_DIR, today = new Date(), shift = true, log = () => {} } = {}) {
   const files = readSeedFiles(dir);
@@ -249,4 +249,8 @@ async function seed(db, { dir = SEEDS_DIR, today = new Date(), shift = true, log
   });
 }
 
-module.exports = { seed, readSeedFiles, writeDummyFiles, generateSeedFiles, shiftDates, SEEDS_DIR };
+async function clearSeedData(db) {
+  await db.tx((t) => t.query(`TRUNCATE ${TABLES.join(", ")} RESTART IDENTITY CASCADE`));
+}
+
+module.exports = { seed, clearSeedData, readSeedFiles, writeDummyFiles, generateSeedFiles, shiftDates, SEEDS_DIR };

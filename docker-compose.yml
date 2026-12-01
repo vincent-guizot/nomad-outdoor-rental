@@ -19,7 +19,7 @@ services:
       - "127.0.0.1:2210:5432"
     volumes:
       - nomad-pgdata:/var/lib/postgresql/data
-      - ./nomad-backend/db/docker-init:/docker-entrypoint-initdb.d:ro
+      - ./nomad-backend/src/config/docker-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nomad -d nomad"]
       interval: 5s

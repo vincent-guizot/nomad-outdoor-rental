@@ -1,4 +1,4 @@
-const { id, isoDate, z } = require("../../common/validation/validate");
+const { id, isoDate, z } = require("../common/validation/validate");
 
 const qty = z.coerce.number().int().min(1, { error: "Quantity must be at least 1" }).max(99);
 

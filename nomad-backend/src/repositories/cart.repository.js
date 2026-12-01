@@ -1,4 +1,4 @@
-const { toProduct } = require("../../common/db/mappers");
+const { toProduct } = require("../common/db/mappers");
 
 const discountCodes = async (db) =>
   (await db.many("SELECT code, type, value, description FROM discount_codes")).map((c) => ({ ...c, value: Number(c.value) }));

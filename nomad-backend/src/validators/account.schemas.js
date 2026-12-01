@@ -1,4 +1,4 @@
-const { id, z } = require("../../common/validation/validate");
+const { id, z } = require("../common/validation/validate");
 
 const productBody = z.object({ productId: id("products") });
 const productParams = z.object({ productId: id("products") });

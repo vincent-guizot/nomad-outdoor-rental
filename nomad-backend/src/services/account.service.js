@@ -1,5 +1,5 @@
-const { NotFoundError } = require("../../common/errors");
-const { iso, toNotification, toProduct } = require("../../common/db/mappers");
+const { NotFoundError } = require("../common/errors");
+const { iso, toNotification, toProduct } = require("../common/db/mappers");
 
 /** Wishlist, notifikasi, dan newsletter. */
 function createAccountService(db) {

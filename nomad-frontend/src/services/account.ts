@@ -1,10 +1,10 @@
 import { apiClient, unwrapItem, unwrapList } from "@/services/axios";
-import type { Notification, NotificationList, WishlistItem } from "@/types";
+import type { Notification, NotificationList, WishlistItem } from "@/types/account";
 
 export const accountApi = {
-  wishlist: () => unwrapList<WishlistItem>(apiClient.get("/wishlist")),
+  wishlist: (signal?: AbortSignal) => unwrapList<WishlistItem>(apiClient.get("/wishlist", { signal })),
   toggleWishlist: (productId: string) => unwrapItem<{ productId: string; saved: boolean }>(apiClient.post("/wishlist", { productId })),
-  notifications: () => unwrapItem<NotificationList>(apiClient.get("/notifications")),
+  notifications: (signal?: AbortSignal) => unwrapItem<NotificationList>(apiClient.get("/notifications", { signal })),
   markRead: (id: string) => unwrapItem<Notification>(apiClient.patch(`/notifications/${id}/read`)),
   markAllRead: () => unwrapItem<{ unread: number }>(apiClient.post("/notifications/read-all")),
   subscribe: (email: string, source?: string) =>

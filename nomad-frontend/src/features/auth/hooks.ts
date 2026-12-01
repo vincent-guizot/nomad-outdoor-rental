@@ -1,11 +1,11 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useAuthStore } from "@/store/auth-store";
 import { toast } from "@/store/toast-store";
-import { authApi } from "./api";
+import { authApi } from "@/services/auth";
 
 /** Sesi saat ini. `ready` false selama render server / sebelum localStorage terbaca. */
 export function useSession() {
@@ -13,6 +13,16 @@ export function useSession() {
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
   return { ready: hydrated, user: hydrated ? user : null, isLoggedIn: hydrated && !!token };
+}
+
+/** Profil terbaru dari server; sesi localStorage tetap tersedia lewat useSession. */
+export function useCurrentUser() {
+  const { ready, isLoggedIn, user } = useSession();
+  return useQuery({
+    queryKey: ["current-user", user?.id],
+    queryFn: ({ signal }) => authApi.me(signal),
+    enabled: ready && isLoggedIn,
+  });
 }
 
 export function useLogin() {

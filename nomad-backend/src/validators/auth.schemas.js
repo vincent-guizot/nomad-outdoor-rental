@@ -1,4 +1,4 @@
-const { z } = require("../../common/validation/validate");
+const { z } = require("../common/validation/validate");
 
 const registerBody = z
   .object({

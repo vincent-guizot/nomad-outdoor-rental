@@ -1,7 +1,7 @@
 const crypto = require("node:crypto");
-const { hashPassword, verifyPassword } = require("../../common/auth/password");
-const { ConflictError, UnauthorizedError, NotFoundError } = require("../../common/errors");
-const { toUser } = require("../../common/db/mappers");
+const { hashPassword, verifyPassword } = require("../common/auth/password");
+const { ConflictError, UnauthorizedError, NotFoundError } = require("../common/errors");
+const { toUser } = require("../common/db/mappers");
 
 /** Data user yang aman dikirim ke klien — tanpa passwordHash. */
 const publicUser = ({ passwordHash: _hash, password_hash: _h, ...user }) => user;

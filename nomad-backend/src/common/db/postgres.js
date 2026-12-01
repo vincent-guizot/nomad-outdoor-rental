@@ -13,7 +13,10 @@ function createDb(databaseUrl, { max = 10 } = {}) {
     dialectOptions: { connectionTimeoutMillis: 3000 },
     pool: { max, min: 0, acquire: 3000, idle: 30000 },
   });
+  return wrapDb(sequelize);
+}
 
+function wrapDb(sequelize) {
   function queries(transaction) {
     const query = async (sql, bind) => {
       try {
@@ -28,6 +31,7 @@ function createDb(databaseUrl, { max = 10 } = {}) {
   }
 
   return {
+    sequelize,
     ...queries(),
     tx: (work) => sequelize.transaction((transaction) => work(queries(transaction))),
 
@@ -46,4 +50,4 @@ function createDb(databaseUrl, { max = 10 } = {}) {
   };
 }
 
-module.exports = { createDb };
+module.exports = { createDb, wrapDb };

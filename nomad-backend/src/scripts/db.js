@@ -1,66 +1,85 @@
-/**
- * CLI database:
- *   node src/scripts/db.js migrate         jalankan migrasi yang belum jalan
- *   node src/scripts/db.js rollback [n|all] mundurkan n migrasi terakhir (default 1)
- *   node src/scripts/db.js status          daftar migrasi & statusnya
- *   node src/scripts/db.js seed            kosongkan data lalu isi dari db/seeds/*.json
- *   node src/scripts/db.js generate        buat ulang file JSON data dummy (tanpa menyentuh database)
- *   node src/scripts/db.js reset           rollback semua → migrate → seed
- *
- * Opsi generate (env): SEED_ANCHOR=YYYY-MM-DD (tanggal acuan data), SEED_USERS=60
- * Opsi seed (env):     SEED_SHIFT=false → pakai tanggal persis seperti di JSON (tanpa digeser ke hari ini)
- */
+﻿/** Database commands delegate to Sequelize CLI; JSON generation stays local. */
+const { spawnSync } = require("node:child_process");
+const { Client } = require("pg");
 const { loadEnv } = require("../common/config/env");
 const { createDb } = require("../common/db/postgres");
-const { migrateDown, migrateUp, status } = require("../common/db/migrator");
-const { generateSeedFiles, seed } = require("../seed/seeder");
+const { adoptLegacyMigrations } = require("../migrations/lib/migrator");
+const { assertDestructiveAllowed } = require("../config/database-guards");
+const { generateSeedFiles } = require("../seeders/lib/seeder");
+
+function runCli(command, env, args = []) {
+  const result = spawnSync(process.execPath, [require.resolve("sequelize-cli/lib/sequelize"), command, ...args], {
+    cwd: require("node:path").resolve(__dirname, "../.."),
+    env: { ...process.env, DATABASE_URL: env.DATABASE_URL, NODE_ENV: env.NODE_ENV },
+    stdio: "inherit",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Sequelize CLI ${command} failed (${result.status ?? result.signal})`);
+}
+
+async function createDatabase(env, args) {
+  const connection = new URL(env.DATABASE_URL);
+  const name = decodeURIComponent(connection.pathname.slice(1));
+  if (!name || name.includes("\0") || Buffer.byteLength(name, "utf8") > 63) {
+    throw new Error("DATABASE_URL must contain a database name of 1–63 bytes without null characters");
+  }
+  connection.pathname = "/postgres";
+  connection.searchParams.delete("database");
+  const client = new Client({ connectionString: connection.toString(), connectionTimeoutMillis: 3000 });
+  let exists;
+  try {
+    await client.connect();
+    exists = (await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [name])).rowCount > 0;
+  } finally {
+    await client.end();
+  }
+  if (exists) console.log(`Database ${name} already exists`);
+  else runCli("db:create", env, args);
+}
 
 async function main() {
-  const [command = "status", arg] = process.argv.slice(2);
+  const [command = "status", ...args] = process.argv.slice(2);
   if (command === "generate") {
     const { anchor, counts } = generateSeedFiles({
       anchor: process.env.SEED_ANCHOR ? new Date(`${process.env.SEED_ANCHOR}T12:00:00Z`) : new Date(),
       users: process.env.SEED_USERS ? Number(process.env.SEED_USERS) : undefined,
     });
-    console.log(`Wrote db/seeds/*.json (anchor ${anchor}): ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ")}`);
+    console.log(`Wrote src/seeders/data/*.json (anchor ${anchor}): ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ")}`);
     return;
   }
-  const env = loadEnv();
-  if (env.NODE_ENV === "production" && ["seed", "reset", "rollback"].includes(command) && process.env.ALLOW_DESTRUCTIVE !== "yes") {
-    throw new Error(`Refusing to ${command} in production (set ALLOW_DESTRUCTIVE=yes to override)`);
+  if (!["create", "migrate", "rollback", "status", "seed", "seed-undo", "setup", "reset"].includes(command)) {
+    throw new Error(`Unknown command "${command}"`);
   }
-  const db = createDb(env.DATABASE_URL, { max: 2 });
-  const { hostname, port, pathname } = new URL(env.DATABASE_URL);
-  console.log(`Database ${hostname}:${port}${pathname}`);
-  const log = (line) => console.log(line);
-  const seedOptions = { log, shift: process.env.SEED_SHIFT !== "false" };
+  const env = loadEnv();
+  if (["seed", "seed-undo", "setup", "reset", "rollback"].includes(command)) assertDestructiveAllowed(command);
+  if (command === "create") return createDatabase(env, args);
+  if (command === "setup") await createDatabase(env, []);
+  const steps = args[0] === "all" ? Infinity : Number(args[0] ?? 1);
+  if (command === "rollback" && steps !== Infinity && (!Number.isInteger(steps) || steps < 1)) {
+    throw new Error("Rollback steps must be a positive integer or all");
+  }
+  const db = createDb(env.DATABASE_URL, { max: 1 });
   try {
-    if (command === "migrate") {
-      const ran = await migrateUp(db, { log });
-      console.log(ran.length ? `Migrated ${ran.length} version(s)` : "Already up to date");
-    } else if (command === "rollback") {
-      const steps = arg === "all" ? Infinity : Number(arg || 1);
-      const done = await migrateDown(db, { steps, log });
-      console.log(done.length ? `Rolled back ${done.length} version(s)` : "Nothing to roll back");
-    } else if (command === "status") {
-      for (const m of await status(db)) console.log(`  [${m.applied ? "x" : " "}] ${m.version}`);
-    } else if (command === "seed") {
-      await seed(db, seedOptions);
-    } else if (command === "reset") {
-      await migrateDown(db, { steps: Infinity, log });
-      await migrateUp(db, { log });
-      await seed(db, seedOptions);
-    } else {
-      throw new Error(`Unknown command "${command}"`);
-    }
+    await adoptLegacyMigrations(db);
   } finally {
     await db.close();
+  }
+  if (command === "migrate") runCli("db:migrate", env, args);
+  else if (command === "status") runCli("db:migrate:status", env);
+  else if (command === "seed") runCli("db:seed:all", env);
+  else if (command === "seed-undo") runCli("db:seed:undo:all", env);
+  else if (command === "rollback") {
+    if (steps === Infinity) runCli("db:migrate:undo:all", env);
+    else for (let i = 0; i < steps; i += 1) runCli("db:migrate:undo", env);
+  } else {
+    if (command === "reset") runCli("db:migrate:undo:all", env);
+    runCli("db:migrate", env);
+    runCli("db:seed:all", env);
   }
 }
 
 main().catch((err) => {
-  // Pesan saja — tanpa connection string (bisa berisi password).
   console.error(`✖ ${err.message}`);
-  if (err.code === "ECONNREFUSED") console.error("  PostgreSQL is not reachable. Start it with: docker compose up -d db");
-  process.exit(1);
+  if (err.code === "ECONNREFUSED") console.error("PostgreSQL is not reachable. Start it with: docker compose up -d db");
+  process.exitCode = 1;
 });

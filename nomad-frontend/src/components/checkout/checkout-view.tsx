@@ -34,7 +34,8 @@ import { cn } from "@/helpers/cn";
 import { useCheckoutStore, type CardDraft } from "@/store/checkout-store";
 import { useRentalStore } from "@/store/rental-store";
 import { toast } from "@/store/toast-store";
-import type { Address, PaymentMethodId, Transaction } from "@/types";
+import type { Address, PaymentMethodId } from "@/types/checkout";
+import type { Transaction } from "@/types/transactions";
 import type { CheckoutStep } from "./checkout-header";
 
 type Errors = Record<string, string>;

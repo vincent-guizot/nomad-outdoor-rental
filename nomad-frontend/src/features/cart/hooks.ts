@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { messageFor } from "@/lib/error-messages";
 import { useAuthStore } from "@/store/auth-store";
 import { toast } from "@/store/toast-store";
-import type { Cart, RentalCart, ShippingMethodId } from "@/types";
+import type { Cart, RentalCart } from "@/types/cart";
+import type { ShippingMethodId } from "@/types/checkout";
 import { cartApi, rentalCartApi } from "./api";
 
 export const CART_KEY = ["cart"] as const;

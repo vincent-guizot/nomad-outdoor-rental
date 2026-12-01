@@ -8,7 +8,7 @@ import { ProductImage } from "@/components/product/product-image";
 import { Button } from "@/components/ui/button";
 import { Badge, Skeleton } from "@/components/ui/misc";
 import { QueryState } from "@/components/QueryState";
-import type { TransactionDetail } from "@/types";
+import type { TransactionDetail } from "@/types/transactions";
 import { useCancelTransaction, useRequestReturn, useTransaction } from "@/features/transactions/hooks";
 import { formatDate, formatDateWithDay, formatMoney, formatSignedMoney } from "@/helpers/format";
 import { cn } from "@/helpers/cn";

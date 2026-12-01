@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
 import { formatDate } from "@/helpers/format";
-import type { PostSummary } from "@/types";
+import type { PostSummary } from "@/types/journal";
 
 export function AuthorLine({ post, light }: { post: PostSummary; light?: boolean }) {
   return (

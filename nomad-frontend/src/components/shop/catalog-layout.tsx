@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { useUrlFilters } from "@/hooks/use-url-filters";
-import type { Pagination } from "@/types";
+import type { Pagination } from "@/types/api";
 import { pageRange } from "@/helpers/pagination";
 import { CatalogToolbar, FilterDrawer } from "./catalog-toolbar";
 

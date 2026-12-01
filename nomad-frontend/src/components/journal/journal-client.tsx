@@ -8,7 +8,7 @@ import { Select } from "@/components/ui/form";
 import { QueryState } from "@/components/QueryState";
 import { usePosts } from "@/features/journal/hooks";
 import { cn } from "@/helpers/cn";
-import type { JournalCategory, PostSummary } from "@/types";
+import type { JournalCategory, PostSummary } from "@/types/journal";
 import { AuthorLine, PostCard } from "./post-card";
 
 /** Carousel cerita unggulan di atas halaman Journal (berganti otomatis tiap 6 detik). */

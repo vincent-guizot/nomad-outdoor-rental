@@ -23,7 +23,7 @@ import { QueryState } from "@/components/QueryState";
 import { useActivity, useTransactions, useTransactionSummary } from "@/features/transactions/hooks";
 import { formatDate, formatMoney, formatSignedMoney, pluralize } from "@/helpers/format";
 import { cn } from "@/helpers/cn";
-import type { Transaction } from "@/types";
+import type { Transaction } from "@/types/transactions";
 
 const TABS = [
   { id: "all", label: "All" },

@@ -6,7 +6,7 @@ import { Check, CloudRain, Package, Tent, Wind, Wrench } from "lucide-react";
 import { Stars } from "@/components/ui/misc";
 import { formatDate } from "@/helpers/format";
 import { cn } from "@/helpers/cn";
-import type { ProductDetail, Question, Review } from "@/types";
+import type { ProductDetail, Question, Review } from "@/types/catalog";
 
 const HIGHLIGHT_ICONS = [Wrench, Wind, Tent, CloudRain];
 

@@ -8,7 +8,7 @@ import { ArrowLeft, CheckCircle2, Headphones, LockKeyhole, RefreshCw, ShieldChec
 import { ProductImage } from "@/components/product/product-image";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Badge, QtyStepper, Skeleton } from "@/components/ui/misc";
-import type { Cart } from "@/types";
+import type { Cart } from "@/types/cart";
 import { useApplyDiscount, useCart, useRemoveDiscount, useRemoveFromCart, useUpdateCartQty } from "@/features/cart/hooks";
 import { useRelatedProducts } from "@/features/catalog/hooks";
 import { messageFor } from "@/lib/error-messages";

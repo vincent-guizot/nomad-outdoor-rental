@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Address, PaymentMethodId, ShippingMethodId } from "@/types";
+import type { Address, PaymentMethodId, ShippingMethodId } from "@/types/checkout";
 
 export const EMPTY_ADDRESS: Address = { name: "", phone: "", address: "", city: "", postalCode: "", country: "United States" };
 

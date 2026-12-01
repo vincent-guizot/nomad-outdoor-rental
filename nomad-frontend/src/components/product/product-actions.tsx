@@ -5,7 +5,7 @@ import { useToggleWishlist, useWishlistIds } from "@/features/account/hooks";
 import { useRequireLogin } from "@/features/auth/hooks";
 import { useAddToCart, useAddToRental } from "@/features/cart/hooks";
 import { cn } from "@/helpers/cn";
-import type { Product } from "@/types";
+import type { Product } from "@/types/catalog";
 
 export function WishlistButton({
   product,

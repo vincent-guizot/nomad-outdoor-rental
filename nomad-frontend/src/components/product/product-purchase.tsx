@@ -22,7 +22,7 @@ import { useAvailability } from "@/features/checkout/hooks";
 import { formatMoney, toISODate } from "@/helpers/format";
 import { cn } from "@/helpers/cn";
 import { useRentalStore } from "@/store/rental-store";
-import type { ProductDetail } from "@/types"; 
+import type { ProductDetail } from "@/types/catalog";
 import { NomadIcon } from "@/components/ui/icon";
 import { TRUST_ITEMS } from "@/components/layout/trust-bar";
 import Link from "next/link";

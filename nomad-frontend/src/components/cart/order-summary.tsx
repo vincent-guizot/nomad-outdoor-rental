@@ -1,6 +1,6 @@
 import { Info, Truck } from "lucide-react";
 import { formatMoney } from "@/helpers/format";
-import type { OrderSummary } from "@/types";
+import type { OrderSummary } from "@/types/cart";
 
 /** Rincian Subtotal / Shipping / Tax / Total — dipakai di Cart & Checkout. */
 export function SummaryLines({ summary }: { summary: OrderSummary }) {

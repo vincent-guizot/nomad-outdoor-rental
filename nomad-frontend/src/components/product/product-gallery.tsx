@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { cn } from "@/helpers/cn";
-import type { ProductImage as Img } from "@/types";
+import type { ProductImage as Img } from "@/types/catalog";
 import { ProductImage } from "./product-image";
 
 export function ProductGallery({

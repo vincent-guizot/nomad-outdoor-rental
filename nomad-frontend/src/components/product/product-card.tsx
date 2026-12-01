@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge, Rating } from "@/components/ui/misc";
 import { formatMoney } from "@/helpers/format";
 import { cn } from "@/helpers/cn";
-import type { Product } from "@/types";
+import type { Product } from "@/types/catalog";
 import { ProductImage } from "./product-image";
 import { QuickAddButton, QuickRentButton, WishlistButton } from "./product-actions";
 

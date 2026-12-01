@@ -1,11 +1,11 @@
 const crypto = require("node:crypto");
-const pricing = require("../pricing/pricing.config");
-const { orderSummary, rentalDays, rentalPolicy, rentalSummary } = require("../pricing/pricing.service");
-const { ConflictError, NotFoundError, UnprocessableError, ValidationError } = require("../../common/errors");
-const { toProduct } = require("../../common/db/mappers");
-const { todayIso, fromCents, toCents } = require("../../helpers");
-const { purchaseItems, rentalItems, discountCodes } = require("../cart/cart.repository");
-const { insertOrder, nextOrderNumber, notify, rentedUnits } = require("../transactions/orders.repository");
+const pricing = require("../config/pricing.config");
+const { orderSummary, rentalDays, rentalPolicy, rentalSummary } = require("./pricing.service");
+const { ConflictError, NotFoundError, UnprocessableError, ValidationError } = require("../common/errors");
+const { toProduct } = require("../common/db/mappers");
+const { todayIso, fromCents, toCents } = require("../helpers");
+const { purchaseItems, rentalItems, discountCodes } = require("../repositories/cart.repository");
+const { insertOrder, nextOrderNumber, notify, rentedUnits } = require("../repositories/orders.repository");
 
 function cardBrand(number) {
   if (/^4/.test(number)) return "Visa";

@@ -1,4 +1,4 @@
-const { id, isoDate, z } = require("../../common/validation/validate");
+const { id, isoDate, z } = require("../common/validation/validate");
 
 const required = (label) => z.string().trim().min(1, { error: `Enter ${label}` }).max(200);
 

@@ -1,8 +1,8 @@
-const { entityId } = require("../../helpers/entity-id");
-const { whereBuilder } = require("../../common/db/where");
-const { NotFoundError } = require("../../common/errors");
-const { paginateQuery } = require("../../common/pagination/pagination");
-const { iso, toProduct } = require("../../common/db/mappers");
+const { entityId } = require("../helpers/entity-id");
+const { whereBuilder } = require("../common/db/where");
+const { NotFoundError } = require("../common/errors");
+const { paginateQuery } = require("../common/pagination/pagination");
+const { iso, toProduct } = require("../common/db/mappers");
 
 // Ringkasan artikel (tanpa isi) + penulis + kategori, dalam satu SELECT.
 const SUMMARY = `

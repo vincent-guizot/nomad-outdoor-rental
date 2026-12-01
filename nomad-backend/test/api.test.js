@@ -3,12 +3,12 @@ const assert = require("node:assert/strict");
 const { createApp } = require("../src/app");
 const { loadEnv } = require("../src/common/config/env");
 const { createDb } = require("../src/common/db/postgres");
-const { migrateUp, migrateDown, status } = require("../src/common/db/migrator");
-const { readSeedFiles, seed, shiftDates } = require("../src/seed/seeder");
-const { generateDummy } = require("../src/seed/generator");
+const { migrateUp, migrateDown, status } = require("../src/migrations/lib/migrator");
+const { readSeedFiles, seed, shiftDates } = require("../src/seeders/lib/seeder");
+const { generateDummy } = require("../src/seeders/lib/generator");
 const {
   orderSummary, rentalSummary, rentalDays, nightlyRateFor, lateFee, cleaningFee, rentalCancellation, depositPerUnit,
-} = require("../src/modules/pricing/pricing.service");
+} = require("../src/services/pricing.service");
 const { maskName, maskEmail } = require("../src/helpers");
 
 // Test memakai database terpisah (DATABASE_URL di .env.test → nomad_test) yang di-reset setiap run.
@@ -119,7 +119,7 @@ describe("helpers & pricing", () => {
     assert.equal(negative.n, 0);
   });
 
-  test("seed files: JSON in db/seeds is what gets loaded, regenerating it is deterministic, dates shift to today", async () => {
+  test("seed files: JSON in src/seeders/data is what gets loaded, regenerating it is deterministic, dates shift to today", async () => {
     const files = readSeedFiles();
     assert.equal(seeded.users, files.users.length);
     assert.equal((await db.one("SELECT count(*)::int AS n FROM orders")).n, files.orders.length);

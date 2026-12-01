@@ -8,7 +8,7 @@ Kolom "Di mana" menunjukkan file yang menerapkan aturan tersebut.
 
 | Aturan | Di mana |
 |--------|---------|
-| Controller hanya membaca input (validasi Zod) lalu memanggil service | `nomad-backend/src/modules/*/*.controller.js` |
+| Controller hanya membaca input (validasi Zod) lalu memanggil service | `nomad-backend/src/controllers/*.controller.js` |
 | Service mengembalikan nilai mentah; envelope dipasang otomatis | `src/common/contract/handler.js` (setara *ResponseInterceptor*) |
 | Semua error diubah oleh satu filter | `src/common/filters/error-filter.js` |
 | Data tidak ditemukan → 404 `NOT_FOUND`, tidak pernah `{ data: null }` | `NotFoundError` di `src/common/errors.js` |
@@ -18,9 +18,9 @@ Kolom "Di mana" menunjukkan file yang menerapkan aturan tersebut.
 
 | Aturan | Di mana |
 |--------|---------|
-| `/api/health` selalu HTTP 200, `status` bisa `DOWN` | `src/observability/` |
+| `/api/health` selalu HTTP 200, `status` bisa `DOWN` | `src/services/observability.service.js` |
 | Pengecekan database: `SELECT 1` ke PostgreSQL | `ping()` di `src/common/db/postgres.js` |
-| `/api/activities` maks. 30 entri, maks. 5 per sumber | `src/observability/observability.service.js` |
+| `/api/activities` maks. 30 entri, maks. 5 per sumber | `src/services/observability.service.js` |
 | `/api/monitoring` & `/api/activities` hanya ADMIN/STAFF (401 tanpa token, 403 role lain) | `requireRoles()` |
 
 ## Keamanan & privasi
@@ -31,9 +31,9 @@ Kolom "Di mana" menunjukkan file yang menerapkan aturan tersebut.
 | Token hanya berisi `{ sub, role, iat, exp }` | `src/common/auth/token.js` |
 | Password & token tidak pernah di-log | filter error hanya mencatat stack error 500, tanpa body/header |
 | Port database tidak dibuka di luar lokal | `docker-compose.yml`: `127.0.0.1:2210:5432` |
-| SQL selalu memakai parameter `$1…`; uang disimpan sebagai integer sen | `src/modules/*/*.service.js`, `db/migrations/` |
+| SQL selalu memakai parameter `$1…`; uang disimpan sebagai integer sen | `src/services/*.service.js`, `src/migrations/` |
 | Connection string tidak pernah di-log (hanya host:port/db) | `src/server.js`, `src/scripts/db.js` |
-| Skema berubah hanya lewat migrasi `up` + `down` | `db/migrations/`, `src/common/db/migrator.js` |
+| Skema berubah hanya lewat migrasi `up` + `down` | `src/migrations/`, `src/migrations/lib/migrator.js` |
 | Environment divalidasi Zod saat start; gagal → proses berhenti | `src/common/config/env.js` |
 
 ## Frontend

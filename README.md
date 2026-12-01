@@ -26,7 +26,7 @@ docker compose up -d db
 cd nomad-backend
 npm install
 cp .env.example .env
-npm run db:setup             # migrasi + data dummy realistis
+npm run db:setup             # create database + migrasi CLI + data dummy
 npm run dev
 
 # Terminal 2 — Web (http://localhost:5210)
@@ -130,13 +130,18 @@ nomad/
   assets/              ← icons/source, icons/previews, mockups, brand, archives
   docker-compose.yml   ← PostgreSQL lokal (127.0.0.1:2210)
   nomad-backend/       ← REST API (Express + PostgreSQL)
-    db/migrations/     ← skema PostgreSQL (up/down)
-    db/seeds/          ← semua data seed dalam JSON (catalog + users, orders, reviews, …)
-    src/seed/          ← seeder (baca JSON via fs) + generator data dummy
+    src/config/            ← koneksi PostgreSQL, pricing, guard, dan Docker init
+    src/models/            ← loader model Sequelize
+    src/migrations/        ← migrasi Sequelize CLI dan SQL up/down
+    src/seeders/data/      ← semua data seed dalam JSON (catalog + users, orders, reviews, …)
+    src/seeders/lib/       ← pembaca JSON dan generator data dummy
+    src/scripts/           ← perintah database dan pemeriksaan sintaks
     src/common/        ← plumbing kontrak (envelope, filter error, auth, validasi Zod)
-    src/modules/       ← fitur: controller → service
-    src/observability/ ← health, version, public, monitoring, activities
-    test/              ← 33 test API (node:test, database nomad_test)
+    src/controllers/   ← class controller, validasi input → service
+    src/routes/        ← routing HTTP dan middleware
+    src/services/      ← logika bisnis dan query
+    src/services/observability.service.js ← health, version, public, monitoring, activities
+    test/              ← tes API dan database CLI (node:test, database nomad_test)
   nomad-frontend/      ← aplikasi Next.js
     public/icons       ← ikon ilustrasi
     public/images      ← foto placeholder (dipotong dari mockup)
@@ -154,9 +159,9 @@ nomad/
 | backend | `npm run dev` | Jalankan API dengan auto-reload |
 | backend | `npm test` | Jalankan test API |
 | backend | `npm run lint` | ESLint |
-| backend | `npm run db:setup` | Migrasi + seeder (pertama kali) |
+| backend | `npm run db:setup` | Create database + migrasi CLI + seeder |
 | backend | `npm run db:reset` | Rollback semua migrasi → migrate → seed ulang |
-| backend | `npm run db:seed` | Isi ulang database dari `db/seeds/*.json` tanpa mengubah skema |
+| backend | `npm run db:seed` | Isi ulang database dari `src/seeders/data/*.json` tanpa mengubah skema |
 | backend | `npm run db:seed:generate` | Buat ulang file JSON data dummy |
 | frontend | `npm run dev` | Jalankan web (development) |
 | frontend | `npm run build && npm start` | Build & jalankan versi production |
@@ -169,12 +174,12 @@ nomad/
 ## Catatan
 
 - Semua perhitungan harga (ongkir, pajak, diskon, diskon durasi sewa) dilakukan **backend**
-  (`nomad-backend/src/modules/pricing/`). Frontend hanya menampilkan.
+  (`nomad-backend/src/services/pricing.service.js`). Frontend hanya menampilkan.
   Aturan sewa mengikuti rental outdoor sungguhan (REI, Arrive Outdoors, toko lokal, program kampus):
   harga **per malam** ≈ 4% retail, diskon 3+/5+/7+ malam 15/25/35%, deposit dibebaskan untuk member,
   denda telat $25 + tarif per malam, batal gratis sampai 12:00 sehari sebelum ambil.
   Detail & sumber: [`docs/RENTAL_RESEARCH.md`](./docs/RENTAL_RESEARCH.md).
-- Gratis ongkir mulai **$50** untuk semua halaman (atur di `nomad-backend/src/modules/pricing/pricing.config.js` → `freeShippingThreshold`,
+- Gratis ongkir mulai **$50** untuk semua halaman (atur di `nomad-backend/src/config/pricing.config.js` → `freeShippingThreshold`,
   dan teks di `nomad-frontend/src/components/layout/trust-bar.tsx` → `FREE_SHIPPING_THRESHOLD`).
 - Login sosial (Google/Apple/Facebook) belum tersedia; tombolnya menampilkan info "coming soon".
 - Reset password lewat email belum ada; pengguna diarahkan ke Help Center.

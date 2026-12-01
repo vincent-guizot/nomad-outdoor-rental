@@ -1,7 +1,7 @@
 # Nomad Backend
 
 REST API untuk Nomad — toko & penyewaan perlengkapan outdoor.
-**JavaScript + Express 5 + PostgreSQL 16 (Sequelize 6, driver `pg`, migrasi SQL)**, mengikuti aturan teknis Contract Kit
+**JavaScript + Express 5 + PostgreSQL 16 (Sequelize 6, Sequelize CLI, driver `pg`)**, mengikuti aturan teknis Contract Kit
 ([`docs/DEVELOPMENT_RULES.md`](../docs/DEVELOPMENT_RULES.md)) dan kontrak di
 [`docs/API_CONTRACT.md`](../docs/API_CONTRACT.md).
 
@@ -43,26 +43,66 @@ docker compose up -d db
 cd nomad-backend
 npm install
 cp .env.example .env
-npm run db:setup         # migrasi + seeder (katalog + data dummy)
+npm run db:setup         # buat database jika belum ada + migrasi + data demo
 npm run dev              # http://localhost:3210/api
 ```
 
-Tanpa Docker: pakai PostgreSQL 16 lokal di port 2210. Buat user `nomad` (password `nomad`) dan database `nomad` serta `nomad_test`, keduanya dengan owner `nomad`.
+Tanpa Docker: nyalakan PostgreSQL lokal dan sesuaikan `DATABASE_URL`. User harus sudah ada
+dan memiliki izin `CREATEDB` jika database belum dibuat. Untuk tes, gunakan database terpisah
+berakhiran `_test` melalui `.env.test`.
 
 | Script | Fungsi |
 |--------|--------|
 | `npm run dev` / `npm start` | Jalankan API (dengan / tanpa auto-reload) |
-| `npm run db:migrate` | Jalankan migrasi yang belum jalan (`db/migrations/*.up.sql`) |
-| `npm run db:rollback [n\|all]` | Mundurkan migrasi terakhir (`*.down.sql`) |
+| `npm run db:create` | Buat database dari `DATABASE_URL` jika belum ada |
+| `npm run db:migrate` | Sequelize CLI `db:migrate`, termasuk adopsi riwayat migrasi lama |
+| `npm run db:rollback -- [n\|all]` | Sequelize CLI `db:migrate:undo` atau `db:migrate:undo:all` |
 | `npm run db:status` | Daftar migrasi & statusnya |
-| `npm run db:seed` | Kosongkan data, lalu isi dari `db/seeds/*.json` |
+| `npm run db:seed` | Kosongkan data, lalu isi dari `src/seeders/data/*.json` |
+| `npm run db:seed:undo` | Sequelize CLI `db:seed:undo:all`; kosongkan seluruh data aplikasi |
 | `npm run db:seed:generate` | Buat ulang file JSON data dummy (tidak menyentuh database) |
-| `npm run db:setup` | `db:migrate` lalu `db:seed` |
+| `npm run db:setup` | Buat database jika belum ada, migrate, lalu seed |
 | `npm run db:reset` | Rollback semua → migrate → seed |
-| `npm test` | 33 test di database `nomad_test` (di-reset setiap run; lihat `.env.test`) |
+| `npm test` | Tes API dan integrasi CLI di database `_test` (di-reset setiap run; lihat `.env.test`) |
 | `npm run lint` | ESLint |
 
 Butuh **Node.js 22.9+**. Di `NODE_ENV=production`, perintah `seed`, `reset`, dan `rollback` ditolak kecuali `ALLOW_DESTRUCTIVE=yes`.
+
+Untuk PostgreSQL lokal yang sudah berjalan, sesuaikan `DATABASE_URL` di `.env`, lalu jalankan:
+
+```bash
+npm run db:create
+npm run db:setup
+```
+
+`db:create` menggunakan user dari `DATABASE_URL` dan koneksi ke database maintenance `postgres`.
+User tersebut harus sudah ada dan memiliki izin `CREATEDB`. Database yang sudah ada tetap dipertahankan.
+`db:setup` menjalankan create, migrasi, dan seed; seed mengosongkan data sebelum mengisi data demo.
+
+### Sequelize CLI
+
+Struktur dibuat dengan `sequelize-cli init`; migration dan seeder dibuat melalui generator CLI.
+[`.sequelizerc`](.sequelizerc) menunjuk ke folder Sequelize di dalam src. Konfigurasi
+[`src/config/config.js`](src/config/config.js) membaca `.env` dan `DATABASE_URL`, termasuk URL
+`postgres://`/`postgresql://` dan opsi SSL yang didukung parser PostgreSQL.
+
+```bash
+npx sequelize-cli migration:generate --name add-product-field
+npx sequelize-cli model:generate --name Example --attributes name:string
+npx sequelize-cli seed:generate --name additional-demo-data
+```
+
+Migrasi JavaScript mempunyai `up/down` dan memanggil SQL asli dari `src/migrations/sql/`
+dalam satu transaksi. Sequelize CLI mencatatnya di `SequelizeMeta`. Sebelum perintah npm
+menjalankan migrasi/status/rollback, catatan `schema_migrations` lama diadopsi ke
+`SequelizeMeta` tanpa menjalankan ulang SQL. Versi lama yang tidak dikenal ditolak.
+Jalankan `npm run db:migrate` pada database lama sebelum memakai CLI secara langsung.
+
+Seeder CLI memakai proses JSON yang sama. Riwayat seed tidak disimpan (`seederStorage: none`),
+sehingga `db:seed` dapat dijalankan lagi dan menghasilkan jumlah akun yang sama.
+Proses tersebut **mengosongkan data aplikasi**; gunakan hanya untuk data demo/test.
+`db:seed:undo` juga mengosongkan seluruh data aplikasi, termasuk sesi refresh melalui relasi.
+Pada production, seed/undo seed/rollback/reset/setup memerlukan `ALLOW_DESTRUCTIVE=yes`.
 
 ### Environment (divalidasi Zod saat start)
 
@@ -81,14 +121,24 @@ Env tidak valid → proses berhenti dengan daftar kesalahannya. Connection strin
 ## Database
 
 ```
-db/
-  migrations/0001_initial_schema.up.sql / .down.sql   → skema (snake_case, id integer, uang dalam SEN)
-  seeds/                                              → SEMUA data seed dalam JSON (dibaca seeder lewat fs)
-    catalog.json                                      → konten kurasi: kategori, produk, gambar, koleksi, journal, kode diskon
-    users.json · orders.json · reviews.json           → data dummy (hasil db:seed:generate, boleh diedit manual)
-    cart-items.json · rental-cart-items.json · wishlist.json · notifications.json · subscribers.json
-    _meta.json                                        → anchor (tanggal acuan) & seed PRNG
-  docker-init/01-test-database.sql                    → membuat nomad_test saat volume Docker baru
+src/
+  config/
+    config.js                    ? koneksi PostgreSQL dari environment
+    pricing.config.js            ? aturan harga dan sewa
+    database-guards.js           ? guard perintah destruktif
+    docker-init/                 ? SQL inisialisasi Docker
+  models/index.js                ? loader model Sequelize
+  migrations/
+    <timestamp>-*.js             ? entry point up/down Sequelize CLI
+    sql/                         ? SQL skema asli
+    lib/                         ? helper migrasi dan adopsi riwayat lama
+  seeders/
+    <timestamp>-demo-data.js      ? entry point seeder Sequelize CLI
+    lib/                         ? pembaca JSON, generator, fixtures, PRNG
+    data/                        ? JSON katalog dan data demo
+  scripts/
+    db.js                        ? delegasi perintah database ke CLI
+    check-source.js              ? pemeriksaan sintaks JavaScript
 ```
 
 Tabel: `users`, `categories`, `products` (+ `product_activities`, `product_features`, `product_images`), `reviews`,
@@ -105,11 +155,11 @@ Prinsipnya:
 
 ### Seeder (data dummy dari JSON)
 
-Seeder ada di `src/seed/`. Alurnya:
+Seeder ada di `src/seeders/lib/`. Alurnya:
 
 ```
-npm run db:seed:generate   src/seed/generator.js  ──►  db/seeds/*.json      (sekali, atau saat ingin data baru)
-npm run db:seed            db/seeds/*.json  ──fs──►  src/seed/seeder.js  ──►  PostgreSQL
+npm run db:seed:generate   src/seeders/lib/generator.js  ──►  src/seeders/data/*.json      (sekali, atau saat ingin data baru)
+npm run db:seed            src/seeders/data/*.json  ──fs──►  src/seeders/lib/seeder.js  ──►  PostgreSQL
 ```
 
 - `db:seed` hanya membaca file JSON. Kalau kamu mengedit `users.json`, `orders.json`, atau file lain, perubahan itu yang masuk ke database.
@@ -137,7 +187,7 @@ Akun demo (password semua `password123`, juga untuk semua pelanggan dummy):
 
 ## Aturan harga & sewa
 
-Semua aturan ada di `src/modules/pricing/pricing.config.js`. Riset sumbernya ada di [`docs/RENTAL_RESEARCH.md`](../docs/RENTAL_RESEARCH.md).
+Semua aturan ada di [`src/config/pricing.config.js`](src/config/pricing.config.js). Riset sumbernya ada di [`docs/RENTAL_RESEARCH.md`](../docs/RENTAL_RESEARCH.md).
 
 ### Belanja
 
@@ -184,18 +234,25 @@ src/
     pagination/pagination.js     → paginate() (array) & paginateQuery() (LIMIT/OFFSET di SQL)
     db/postgres.js               → koneksi dan transaksi Sequelize, helper one/many/tx, ping() = SELECT 1
     db/mappers.js                → baris DB (snake_case, sen) → objek API (camelCase, dolar)
-    db/migrator.js               → runner migrasi up/down + tabel schema_migrations
   helpers/index.js               → fungsi murni: maskName, maskEmail, toCents, …
-  observability/                 → /health, /version, /public, /monitoring, /activities
-  modules/<fitur>/               → controller (Zod → service), service (SQL & logika), schemas
-  modules/transactions/orders.repository.js → simpan/baca orders + order_items (dipakai checkout, transaksi, seeder)
-  seed/
-    seeder.js                    → baca db/seeds/*.json (fs) → geser tanggal → insert dalam satu transaksi
-    generator.js                 → buat data dummy di memori → ditulis ke JSON oleh db:seed:generate
-    fixtures.js, random.js       → nama/kota fiktif, PRNG deterministik
-  scripts/db.js                  → CLI migrate / rollback / status / seed / generate / reset
+  controllers/                   → class controller: validasi input dan pemanggilan service
+  services/                      → logika bisnis, query, pricing, dan observability
+  routes/                        → path HTTP, middleware auth, binding controller, envelope/status
+  validators/                    → skema validasi Zod per fitur (juga dipakai OpenAPI)
+  repositories/                  → query bersama untuk cart dan orders
 test/api.test.js
+test/database-cli.test.js
 ```
+
+Verifikasi 1 Desember 2026: 35 tes lulus pada PostgreSQL 17 sementara, termasuk setup
+database kosong, seed ulang, adopsi riwayat lama tanpa perubahan data, rollback/reapply,
+reset, undo seed, dan guard production. Lint dan pemeriksaan sintaks JavaScript lulus.
+
+Alur request: route → method class controller → service → database/repository.
+Route membuat instance controller dengan service melalui constructor dan mengikat method
+ke instance tersebut. Controller mengembalikan hasil service; wrapper `handle` di route
+menetapkan envelope respons dan status HTTP. Service tetap memakai factory agar dependensi
+database dan token dapat disuntikkan per aplikasi/test.
 
 ## Kontrak respons
 

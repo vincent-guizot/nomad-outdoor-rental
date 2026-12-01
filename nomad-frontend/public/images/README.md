@@ -6,7 +6,7 @@ Semua slot foto sudah memakai **nama file final**. Untuk memasang foto asli cuku
 - Format: **JPG**, sRGB, kualitas ±85. Next.js otomatis membuat versi WebP/AVIF & ukuran responsif.
 - Foto produk: persegi, latar netral/terang atau foto di alam; objek di tengah.
 - Foto hero: subjek di sisi **kanan** — sisi kiri tertutup gradien gelap untuk teks.
-- Nama file produk = `slug` produk (lihat `nomad-backend/db/seeds/catalog.json`). Galeri: `<slug>-2.jpg`, `<slug>-3.jpg`, …
+- Nama file produk = `slug` produk (lihat `nomad-backend/src/seeders/data/catalog.json`). Galeri: `<slug>-2.jpg`, `<slug>-3.jpg`, …
 - Produk baru: tambahkan `products/<slug>.jpg`, lalu daftarkan di koleksi `images` di `catalog.json`, lalu `npm run db:seed`.
 
 Status saat ini: 12 produk masih memakai **placeholder ikon**, sisanya foto placeholder hasil potongan mockup.

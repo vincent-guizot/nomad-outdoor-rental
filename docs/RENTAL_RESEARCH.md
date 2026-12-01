@@ -3,7 +3,7 @@
 Riset 24 Nov 2026 terhadap penyedia rental outdoor di AS: **REI Co-op Rentals** (toko), **Arrive Outdoors**,
 **LowerGear Outdoors**, **Outdoors Geek** (online, kirim ke seluruh AS), toko lokal (Rock and Snow via Gearo),
 dan program rental kampus (UMD, UFL, Duke, UW, SUU). Hasilnya dipakai untuk aturan di
-`nomad-backend/src/modules/pricing/pricing.config.js` dan harga di seeder.
+`nomad-backend/src/config/pricing.config.js` dan harga di seeder.
 
 ## 1. Kebijakan yang diadopsi
 
@@ -46,8 +46,8 @@ produk merek Nomad adalah produk fiktif.
 
 ## 4. Dipakai di mana
 
-- Aturan: `nomad-backend/src/modules/pricing/pricing.config.js` + `pricing.service.js` (`nightlyRateFor`, `rentalSummary`, `lateFee`, `cleaningFee`, `rentalCancellation`, `rentalPolicy`).
-- Harga & stok: `nomad-backend/db/seeds/catalog.json`; riwayat sewa dummy dihitung dengan fungsi yang sama oleh `src/seed/seeder.js`.
+- Aturan: `nomad-backend/src/config/pricing.config.js` + `pricing.service.js` (`nightlyRateFor`, `rentalSummary`, `lateFee`, `cleaningFee`, `rentalCancellation`, `rentalPolicy`).
+- Harga & stok: `nomad-backend/src/seeders/data/catalog.json`; riwayat sewa dummy dihitung dengan fungsi yang sama oleh `src/seeders/lib/seeder.js`.
 - Ditampilkan di frontend: halaman Rent (per malam, tips diskon, deposit), detail transaksi (deposit, batas batal gratis, biaya batal), Help Center (FAQ biaya sewa & pembatalan).
 
 ## 5. Sumber

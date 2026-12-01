@@ -101,7 +101,7 @@ export default async function ProductPage({ params }: Props) {
             </ButtonLink>
             <div className="mt-4 flex items-center gap-2">
               <div className="flex -space-x-2">
-                {["alex-morgan", "liam-anderson", "ethan-brooks"].map((a) => (
+                {["adrian-cheung", "saoirse-oconnell", "aiko-tanaka"].map((a) => (
                   <Image key={a} src={`/images/avatars/${a}.jpg`} alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-full border-2 border-surface object-cover" />
                 ))}
               </div>

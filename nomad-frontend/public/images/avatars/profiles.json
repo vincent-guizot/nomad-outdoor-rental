@@ -1,0 +1,64 @@
+{
+  "description": "Frontend avatar assets only. Profile labels do not create accounts or change backend authorization roles.",
+  "profiles": [
+    {
+      "id": "vincent",
+      "name": "Vincent G.",
+      "profile": "primary",
+      "avatar": "/images/avatars/vincent.jpg"
+    },
+    {
+      "id": "adrian-cheung",
+      "name": "Adrian Cheung",
+      "profile": "admin",
+      "background": "Hong Kong Chinese",
+      "avatar": "/images/avatars/adrian-cheung.jpg"
+    },
+    {
+      "id": "saoirse-oconnell",
+      "name": "Saoirse O'Connell",
+      "profile": "member",
+      "background": "Irish",
+      "avatar": "/images/avatars/saoirse-oconnell.jpg"
+    },
+    {
+      "id": "cian-orourke",
+      "name": "Cian O'Rourke",
+      "profile": "member",
+      "background": "Irish",
+      "avatar": "/images/avatars/cian-orourke.jpg"
+    },
+    {
+      "id": "daniel-pratama",
+      "name": "Daniel Pratama",
+      "profile": "member",
+      "background": "Indonesian",
+      "avatar": "/images/avatars/daniel-pratama.jpg"
+    },
+    {
+      "id": "emily-wijaya",
+      "name": "Emily Wijaya",
+      "profile": "member",
+      "background": "Indonesian",
+      "avatar": "/images/avatars/emily-wijaya.jpg"
+    },
+    {
+      "id": "aiko-tanaka",
+      "name": "Aiko Tanaka",
+      "profile": "member",
+      "background": "Japanese",
+      "avatar": "/images/avatars/aiko-tanaka.jpg"
+    }
+  ],
+  "compatibilityAliases": {
+    "alex-morgan.jpg": "adrian-cheung.jpg",
+    "emma-wilson.jpg": "saoirse-oconnell.jpg",
+    "liam-anderson.jpg": "cian-orourke.jpg",
+    "ethan-brooks.jpg": "daniel-pratama.jpg"
+  },
+  "teamAvatar": {
+    "name": "Nomad Team",
+    "avatar": "/images/avatars/nomad-team.jpg",
+    "description": "A separate outdoor group portrait for the Journal team author."
+  }
+}

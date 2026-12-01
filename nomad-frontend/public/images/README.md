@@ -130,11 +130,17 @@ Status saat ini: 12 produk masih memakai **placeholder ikon**, sisanya foto plac
 
 ## Avatar
 
-| File | Dipakai di | Ukuran disarankan | Status |
-| ---- | ---------- | ----------------- | ------ |
-| `avatars/alex-morgan.jpg` | Penulis Alex Morgan | 400×400 | placeholder dari mockup |
-| `avatars/emma-wilson.jpg` | Penulis Emma Wilson | 400×400 | placeholder dari mockup |
-| `avatars/liam-anderson.jpg` | Penulis Liam Anderson | 400×400 | placeholder dari mockup |
-| `avatars/nomad-team.jpg` | Penulis Nomad Team | 400×400 | placeholder dari mockup |
-| `avatars/ethan-brooks.jpg` | Penulis Ethan Brooks | 400×400 | placeholder dari mockup |
-| `avatars/vincent.jpg` | User demo Vincent G. | 400×400 | placeholder dari mockup |
+Tujuh profil avatar tersedia di [avatars/profiles.json](./avatars/profiles.json). Ketujuh portrait dibuat dengan built-in image generation, termasuk avatar Vincent yang telah diperbarui.
+
+| File | Profil | Ukuran | Status |
+| ---- | ------ | ------ | ------ |
+| [avatars/vincent.jpg](./avatars/vincent.jpg) | Vincent G. — utama | 512 × 512 | Generated portrait |
+| [avatars/adrian-cheung.jpg](./avatars/adrian-cheung.jpg) | Adrian Cheung — admin Hong Kong | 512 × 512 | Generated portrait |
+| [avatars/saoirse-oconnell.jpg](./avatars/saoirse-oconnell.jpg) | Saoirse O'Connell | 512 × 512 | Generated portrait |
+| [avatars/cian-orourke.jpg](./avatars/cian-orourke.jpg) | Cian O'Rourke | 512 × 512 | Generated portrait |
+| [avatars/daniel-pratama.jpg](./avatars/daniel-pratama.jpg) | Daniel Pratama | 512 × 512 | Generated portrait |
+| [avatars/emily-wijaya.jpg](./avatars/emily-wijaya.jpg) | Emily Wijaya | 512 × 512 | Generated portrait |
+| [avatars/aiko-tanaka.jpg](./avatars/aiko-tanaka.jpg) | Aiko Tanaka | 512 × 512 | Generated portrait |
+| [avatars/nomad-team.jpg](./avatars/nomad-team.jpg) | Nomad Team — foto tim Journal | 512 × 512 | Generated group portrait |
+
+Empat path avatar penulis lama tetap tersedia sebagai salinan kompatibilitas. Nomad Team memakai foto tim tersendiri. Daftar alias dan prompt lengkap ada di [avatars/README.md](./avatars/README.md).

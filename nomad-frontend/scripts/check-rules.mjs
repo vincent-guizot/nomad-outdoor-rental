@@ -1,7 +1,7 @@
 // Pemeriksa aturan frontend (docs/DEVELOPMENT_RULES.md). Jalankan: npm run check:rules
 //  1. Warna mentah (#hex, rgb(), palet bawaan Tailwind) hanya boleh di src/styles/.
-//  2. Axios hanya diimpor di src/lib/api-client.ts.
-//  3. apiClient hanya dipakai di src/features/*/api.ts (dan lib/).
+//  2. Axios hanya diimpor di src/services/axios.ts.
+//  3. apiClient hanya dipakai di src/services/.
 import { readFileSync } from "node:fs";
 import { relative, sep } from "node:path";
 
@@ -23,13 +23,13 @@ for (const file of files) {
       if (PALETTE.test(line)) problems.push(`${at} Tailwind palette colour (use a token)`);
     }
   });
-  if (/from\s+["']axios["']/.test(text) && rel !== "src/lib/api-client.ts") problems.push(`${rel} imports axios (only lib/api-client.ts may)`);
-  if (/\bapiClient\b/.test(text.replace(/^\s*(\/\/|\*).*$/gm, "")) && !/^src\/(features\/[^/]+\/api\.ts|lib\/)/.test(rel)) {
-    problems.push(`${rel} uses apiClient (only features/*/api.ts may)`);
+  if (/from\s+["']axios["']/.test(text) && rel !== "src/services/axios.ts") problems.push(`${rel} imports axios (only services/axios.ts may)`);
+  if (/\bapiClient\b/.test(text.replace(/^\s*(\/\/|\*).*$/gm, "")) && !rel.startsWith("src/services/")) {
+    problems.push(`${rel} uses apiClient (only services/ may)`);
   }
 }
 if (problems.length) {
   console.error(`✗ ${problems.length} rule violation(s):\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ ${files.length} files checked: tokens only, axios only in lib/api-client, apiClient only in features/*/api.ts`);
+console.log(`✓ ${files.length} files checked: tokens only, axios only in services/axios, apiClient only in services/`);

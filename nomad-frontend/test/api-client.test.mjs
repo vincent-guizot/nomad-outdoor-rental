@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import vm from "node:vm";
 import ts from "typescript";
+import { isCancelledError, QueryClient } from "@tanstack/react-query";
 
 const require = createRequire(import.meta.url);
 
@@ -19,7 +20,18 @@ function clientHarness(adapter) {
   }).outputText;
   const context = { exports: {}, process, window: {}, require: (name) => name === "axios" ? { ...wrappedAxios, default: wrappedAxios } : { useAuthStore: store } };
   vm.runInNewContext(source, context);
-  return { ...context.exports, store };
+  const loadService = (name) => {
+    const serviceSource = ts.transpileModule(readFileSync(new URL(`../src/services/${name}.ts`, import.meta.url), "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    const serviceContext = { exports: {}, require: (name) => {
+      assert.equal(name, "@/services/axios");
+      return context.exports;
+    } };
+    vm.runInNewContext(serviceSource, serviceContext);
+    return serviceContext.exports;
+  };
+  return { ...context.exports, store, loadService };
 }
 
 function reply(config, data, status = 200) {
@@ -79,4 +91,51 @@ test("lookup consumers receive every page without losing query filters", async (
     return { ...reply(config, [page]), data: { data: [page], meta: { pagination: { page, limit: 1, total: 3, totalPages: 3 } } } };
   });
   assert.deepEqual([...await harness.unwrapList(harness.apiClient.get("/categories", { params: { q: "tent" } }))], [1, 2, 3]);
+});
+
+test("catalog service forwards filters and returns the paginated API envelope", async () => {
+  const harness = clientHarness(async (config) => {
+    assert.equal(config.url, "/products");
+    assert.equal(config.params.category, "tents,backpacks");
+    assert.equal(config.params.page, "2");
+    assert.equal(config.params.rentable, "true");
+    return { ...reply(config, [{ id: "tent" }]), data: { data: [{ id: "tent" }], meta: { pagination: { page: 2, limit: 1, total: 3, totalPages: 3 } } } };
+  });
+  const { catalogApi } = harness.loadService("catalog");
+  const page = await catalogApi.listProducts({ category: ["tents", "backpacks"], page: 2, rentable: true });
+  assert.equal(page.items[0].id, "tent");
+  assert.equal(page.pagination.page, 2);
+  assert.equal(page.pagination.totalPages, 3);
+});
+
+test("cancelled requests keep the Axios cancellation instead of becoming network errors", async () => {
+  const harness = clientHarness(async (config) => reply(config, {}));
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(
+    harness.apiClient.get("/search", { signal: controller.signal }),
+    (error) => require("axios").isCancel(error),
+  );
+  assert.equal(harness.store.getState().token, "old");
+});
+
+test("TanStack cancellation aborts the catalog service transport", async () => {
+  let started;
+  const ready = new Promise((resolve) => { started = resolve; });
+  const harness = clientHarness((config) => new Promise((_resolve, reject) => {
+    config.signal.addEventListener("abort", () => reject(new (require("axios").CanceledError)("Cancelled", config)), { once: true });
+    started(config);
+  }));
+  const { catalogApi } = harness.loadService("catalog");
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryKey = ["search", "tent"];
+  const request = queryClient.fetchQuery({ queryKey, queryFn: ({ signal }) => catalogApi.search("tent", signal) });
+  const rejected = assert.rejects(request, isCancelledError);
+  const config = await ready;
+  assert.equal(config.params.q, "tent");
+  await queryClient.cancelQueries({ queryKey });
+  await rejected;
+  assert.equal(config.signal.aborted, true);
+  assert.equal(queryClient.getQueryData(queryKey), undefined);
+  queryClient.clear();
 });

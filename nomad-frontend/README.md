@@ -8,7 +8,8 @@ mockup di [assets/mockups](../assets/mockups/) dan [Design Bible](../docs/volume
 
 - **Next.js 16 (App Router)** + **React 19** — butuh **Node.js 20+**
 - **Tailwind CSS 3** — semua warna/font/radius dari `src/styles/tokens.css` (palet bawaan Tailwind dimatikan)
-- **Axios** — HTTP, **hanya** di `src/lib/api-client.ts`
+- **Axios** — HTTP terpusat di `src/services/axios.ts`, endpoint per domain di `src/services/`
+- **Framer Motion** — animasi card sederhana dari atas ke bawah dan toast; mengikuti preferensi reduced motion
 - **TanStack Query 5** — cache & state server di `src/features/<fitur>/hooks.ts`
 - **Zustand** — state client: sesi login, tanggal sewa, data checkout, toast, menu mobile
 - **React Hook Form + Zod** — form login & register
@@ -46,7 +47,7 @@ Backend harus jalan dulu (`cd ../nomad-backend && npm run dev`, port 3210; datab
 | `npm start` | Jalankan hasil build |
 | `npm run lint` | ESLint (flat config `eslint-config-next`) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run check:rules` | Gagal jika ada warna mentah di luar `styles/`, Axios di luar `lib/api-client.ts`, atau `apiClient` di luar `features/*/api.ts` |
+| `npm run check:rules` | Gagal jika ada warna mentah di luar `styles/`, Axios di luar `services/axios.ts`, atau `apiClient` di luar `services/` |
 | `npm run check:icons` | Gagal jika ada ikon di `public/icons` yang tidak dipakai |
 
 ## Struktur Folder
@@ -56,31 +57,78 @@ src/
   app/                         → routing (App Router): layout, page, error, not-found
     (auth)/  (main)/(store)/  (main)/checkout/  welcome/
   features/<fitur>/            → pemilik data: auth, catalog, journal, cart, checkout, transactions, account
-    api.ts                     → SATU-SATUNYA tempat memanggil apiClient (unwrapItem / unwrapList / unwrapPage)
     hooks.ts                   → TanStack Query (query & mutation)
+  services/                    → fetching yang bisa dipakai client dan Server Component
+    axios.ts                   → Axios + token + refresh sesi + ApiError + unwrap envelope
+    account.ts auth.ts cart.ts catalog.ts checkout.ts journal.ts transactions.ts
   components/
     QueryState.tsx             → loading, kosong, error — dipakai semua layar data
     layout/ ui/ product/ shop/ rent/ cart/ checkout/ transactions/ journal/ auth/ home/ shared/ brand/
   lib/                         → plumbing
-    api-client.ts              → Axios + token + ApiError + unwrap envelope
     error-messages.ts          → error.code → pesan untuk pengguna (messageFor / toastMessageFor)
     server-data.ts             → orNotFound(): 404 API → halaman not-found (Server Component)
   helpers/                     → fungsi murni: format tanggal/uang, cn(), pageRange()
-  hooks/                       → hook umum non-data (use-hydrated, use-url-filters)
+  hooks/                       → use-hydrated, use-url-filters, use-debounced-value, use-click-outside
   store/                       → Zustand: sesi, tanggal sewa, checkout, toast, UI
   styles/tokens.css            → satu-satunya file berisi nilai warna
-  types/                       → tipe data sesuai API
+  types/                       → kontrak response dan request, dikelompokkan berdasarkan domain
+    api.ts                     → Envelope, ErrorDetail, Page, Pagination (tanpa dependency HTTP)
+    account.ts auth.ts cart.ts catalog.ts checkout.ts journal.ts search.ts transactions.ts
+    index.ts                   → barrel ekspor tipe; kode fitur mengimpor langsung dari domain
 ```
 
 ## Pola Data
 
 1. Halaman di `app/` hanya menyusun komponen.
-2. Komponen memanggil hook dari `features/<fitur>/hooks.ts`; Server Component memanggil `features/<fitur>/api.ts`
+2. Komponen memanggil hook dari `features/<fitur>/hooks.ts`; Server Component memanggil `services/<fitur>.ts`
    langsung (dibungkus `orNotFound`).
-3. `api.ts` memanggil `apiClient` (Axios) dan membuka envelope dengan `unwrapItem` / `unwrapList` / `unwrapPage`.
+3. Service memanggil `apiClient` dari `services/axios.ts` dan membuka envelope dengan `unwrapItem` / `unwrapList` / `unwrapPage`.
 4. Gagal → `ApiError { status, code, message, requestId, details }`; `lib/error-messages` mengubah `code` menjadi pesan,
    dan `details` dipetakan ke field form (`card.number`, `shippingAddress.phone`, …).
 5. Loading, kosong, dan error ditampilkan oleh `<QueryState>`.
+
+Query meneruskan `AbortSignal` ke service agar request dibatalkan saat query tidak lagi dipakai.
+Pencarian memakai debounce 300 ms, minimal dua karakter, dan menyembunyikan hasil kata kunci lama.
+Hooks katalog mencakup produk, ulasan, pertanyaan, koleksi, dan data filter; hooks journal mencakup
+artikel, kategori, penulis, topik, dan trending. `useCurrentUser` mengambil profil terbaru setelah sesi siap.
+Mutation cart, wishlist, transaksi, dan checkout menunggu invalidasi cache terkait.
+Checkout memperbarui cart, stok, transaksi, dan notifikasi.
+
+Animasi memakai `LazyMotion` dan `MotionConfig reducedMotion="user"` di provider. Preset sendiri
+ada di `src/styles/animations.ts`: `fadeIn`, `fadeOut`, `scrollTop`, `scrollDown`, `scrollRight`,
+`scrollLeft`, dan `zoomIn`. Arah menunjukkan arah gerakan elemen, bukan posisi scroll halaman.
+Setiap preset mempunyai state `hidden`, `visible`, dan `exit`.
+
+```tsx
+<m.div variants={animationStyles.fadeIn} initial="hidden" animate="visible" exit="exit" />
+<CardReveal animation="scrollDown">...</CardReveal>
+```
+
+`CardReveal` memakai preset `scrollDown` secara default dan
+menggeser card turun 10px selama 220 ms, sekali saat terlihat, dengan jeda urutan maksimal 150 ms.
+Produk, rental, journal, kategori, dan koleksi memakai pola yang sama. Toast memakai `AnimatePresence`
+untuk animasi masuk/keluar. Konten card tetap terlihat pada HTML awal.
+
+`SplashScreen` mengikuti mockup `assets/mockups/splash screen image.png` dan muncul setiap dokumen
+baru/refresh, tanpa mengulang saat navigasi internal. Klik Explore Gear, Scroll to explore, atau Escape
+untuk melanjutkan ke halaman yang sedang dibuka; Discover Stories membuka journal.
+Saat ditutup, splash bergerak naik keluar layar (`scrollTop`) sambil fade out selama 400 ms.
+Dialog ditutup dan navigasi dijalankan setelah animasi selesai; posisi scroll halaman tidak diubah.
+Dialog native menjaga fokus dan menonaktifkan interaksi halaman belakang. `/welcome` tetap bisa dibuka langsung.
+
+Banner atas Home, Shop, Rent, Collections/detail koleksi, About, Journal/detail artikel memakai
+`BannerReveal`, `BannerContent`, dan `BannerMedia`. Animasi masuk berupa fade ringan + gerak 14px,
+diikuti teks dan foto yang merapat 2.5%. `useBannerEntrance` menunggu splash selesai dan banner
+terlihat sebelum memulai animasi sekali; halaman tetap berupa Server Component.
+
+Optimasi render menggunakan `useMemo` untuk Set ID wishlist dan chip kategori journal.
+Callback penutup popover memakai `useCallback` agar listener pointer/keyboard tidak dipasang ulang
+setiap ketikan. `usePageVisible` memakai event browser tanpa polling; carousel dijeda saat tab
+tersembunyi, splash terbuka, atau preferensi reduced motion aktif.
+
+Layout auth mengikuti `100dvh`. Form login memakai jarak ringkas; trust bar disembunyikan pada
+layar mobile/pendek. Form tetap dapat digulir di panelnya ketika keyboard, zoom, atau validasi
+membutuhkan ruang tambahan, tanpa memotong field atau tombol.
 
 Semua harga, diskon, ongkir, dan pajak **dihitung backend**; frontend hanya menampilkan.
 Halaman yang butuh login dibungkus `<RequireAuth>` → `/login?next=…`.

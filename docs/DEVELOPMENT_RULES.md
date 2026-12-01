@@ -40,8 +40,9 @@ Kolom "Di mana" menunjukkan file yang menerapkan aturan tersebut.
 
 | Aturan | Di mana |
 |--------|---------|
-| Hanya `lib/api-client.ts` yang memakai Axios | `nomad-frontend/src/lib/api-client.ts` |
-| Hanya `features/<fitur>/api.ts` yang memanggil client | `src/features/*/api.ts` |
+| Hanya `services/axios.ts` yang memakai Axios | `nomad-frontend/src/services/axios.ts` |
+| Hanya `services/<fitur>.ts` yang memanggil client | `src/services/*.ts` |
+| Tipe request/response dikelompokkan berdasarkan domain, tanpa dependency runtime | `src/types/*.ts` |
 | Kode error → pesan lewat `error-messages.ts` | `src/lib/error-messages.ts` |
 | Loading, kosong, error lewat `QueryState` | `src/components/QueryState.tsx` |
 | Warna hanya dari `tokens.css` (4 lapis: brand, semantik, tipografi, bentuk); dark mode `data-theme`; tanpa hex mentah di komponen | `src/styles/tokens.css`, `tailwind.config.ts` |

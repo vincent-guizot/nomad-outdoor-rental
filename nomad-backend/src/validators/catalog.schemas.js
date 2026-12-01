@@ -1,4 +1,4 @@
-const { bool, csv, listQuery, optionalNumber, id, z } = require("../../common/validation/validate");
+const { bool, csv, listQuery, optionalNumber, id, z } = require("../common/validation/validate");
 
 const PRODUCT_SORTS = ["createdAt", "-createdAt", "featured", "popular", "rentPopular", "rating", "newest", "price-asc", "price-desc", "rent-asc", "rent-desc", "name"];
 

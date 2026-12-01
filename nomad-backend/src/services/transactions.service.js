@@ -1,9 +1,9 @@
-const pricing = require("../pricing/pricing.config");
-const { rentalCancellation } = require("../pricing/pricing.service");
-const { NotFoundError, UnprocessableError } = require("../../common/errors");
-const { paginate } = require("../../common/pagination/pagination");
-const { toCents, fromCents } = require("../../helpers");
-const { findOrder, findOrders, insertOrder, notify } = require("./orders.repository");
+const pricing = require("../config/pricing.config");
+const { rentalCancellation } = require("./pricing.service");
+const { NotFoundError, UnprocessableError } = require("../common/errors");
+const { paginate } = require("../common/pagination/pagination");
+const { toCents, fromCents } = require("../helpers");
+const { findOrder, findOrders, insertOrder, notify } = require("../repositories/orders.repository");
 
 const DAY = 24 * 60 * 60 * 1000;
 const PERIODS = { "30d": 30, "90d": 90, "6m": 183, "12m": 365 };

@@ -1,4 +1,4 @@
-const { z, listQuery: paginationQuery } = require("../../common/validation/validate");
+const { z, listQuery: paginationQuery } = require("../common/validation/validate");
 
 const period = z.enum(["all", "30d", "90d", "6m", "12m"]).default("all");
 const listQuery = paginationQuery(["createdAt", "-createdAt"]).extend({

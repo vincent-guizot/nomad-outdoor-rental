@@ -1,5 +1,5 @@
-const { toOrder } = require("../../common/db/mappers");
-const { toCents } = require("../../helpers");
+const { toOrder } = require("../common/db/mappers");
+const { toCents } = require("../helpers");
 
 /**
  * Akses tabel orders + order_items. Dipakai checkout, transactions, observability, dan seeder

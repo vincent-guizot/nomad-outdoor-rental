@@ -6,7 +6,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { toast } from "@/store/toast-store";
 import type { Cart, RentalCart } from "@/types/cart";
 import type { ShippingMethodId } from "@/types/checkout";
-import { cartApi, rentalCartApi } from "./api";
+import { cartApi, rentalCartApi } from "@/services/cart";
 
 export const CART_KEY = ["cart"] as const;
 export const RENTAL_CART_KEY = ["rental-cart"] as const;
@@ -16,7 +16,7 @@ const onError = (e: unknown) => toast.error(messageFor(e));
 // ---------------------------------------------------------------- purchase cart
 export function useCart(shippingMethod?: ShippingMethodId) {
   const token = useAuthStore((s) => s.token);
-  return useQuery({ queryKey: [...CART_KEY, shippingMethod ?? "standard"], queryFn: () => cartApi.get(shippingMethod), enabled: !!token });
+  return useQuery({ queryKey: [...CART_KEY, shippingMethod ?? "standard"], queryFn: ({ signal }) => cartApi.get(shippingMethod, signal), enabled: !!token });
 }
 
 /** Jumlah unit di cart — untuk badge di header & sidebar. */
@@ -28,9 +28,10 @@ function useCartMutation<V>(fn: (v: V) => Promise<Cart>, success?: (v: V) => voi
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: (cart, v) => {
+    onSuccess: async (cart, v) => {
+      await qc.cancelQueries({ queryKey: CART_KEY });
       qc.setQueryData([...CART_KEY, "standard"], cart);
-      qc.invalidateQueries({ queryKey: CART_KEY });
+      await qc.invalidateQueries({ queryKey: CART_KEY });
       success?.(v);
     },
     onError,
@@ -53,8 +54,8 @@ export function useApplyDiscount() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: cartApi.applyDiscount,
-    onSuccess: (cart) => {
-      qc.invalidateQueries({ queryKey: CART_KEY });
+    onSuccess: async (cart) => {
+      await qc.invalidateQueries({ queryKey: CART_KEY });
       toast.success(`Code ${cart.summary.discountCode} applied`);
     },
   });
@@ -67,7 +68,7 @@ export function useRentalCart(pickupDate?: string, returnDate?: string) {
   const token = useAuthStore((s) => s.token);
   return useQuery({
     queryKey: [...RENTAL_CART_KEY, pickupDate, returnDate],
-    queryFn: () => rentalCartApi.get({ pickupDate, returnDate }),
+    queryFn: ({ signal }) => rentalCartApi.get({ pickupDate, returnDate }, signal),
     enabled: !!token,
     placeholderData: (prev) => prev,
   });
@@ -77,8 +78,8 @@ function useRentalMutation<V>(fn: (v: V) => Promise<RentalCart>, success?: (v: V
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: (_d, v) => {
-      qc.invalidateQueries({ queryKey: RENTAL_CART_KEY });
+    onSuccess: async (_d, v) => {
+      await qc.invalidateQueries({ queryKey: RENTAL_CART_KEY });
       success?.(v);
     },
     onError,

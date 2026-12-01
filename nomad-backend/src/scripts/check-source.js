@@ -14,5 +14,5 @@ function check(directory) {
   }
 }
 
-check(join(__dirname, "../src"));
+check(join(__dirname, ".."));
 console.log("Backend JavaScript syntax checked");

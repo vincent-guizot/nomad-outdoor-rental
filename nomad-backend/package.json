@@ -2,7 +2,7 @@
   "name": "nomad-backend",
   "version": "2.0.0",
   "private": true,
-  "description": "REST API for Nomad \u2014 Outdoor Gear Shop & Rental (Express + PostgreSQL, Contract Kit envelope)",
+  "description": "REST API for Nomad — Outdoor Gear Shop & Rental (Express + PostgreSQL, Contract Kit envelope)",
   "main": "src/server.js",
   "type": "commonjs",
   "engines": {
@@ -13,15 +13,17 @@
     "start": "node --env-file-if-exists=.env src/server.js",
     "lint": "eslint .",
     "test": "node --env-file-if-exists=.env.test --test --test-concurrency=1 test/*.test.js",
+    "db:create": "node --env-file-if-exists=.env src/scripts/db.js create",
     "db:migrate": "node --env-file-if-exists=.env src/scripts/db.js migrate",
     "db:rollback": "node --env-file-if-exists=.env src/scripts/db.js rollback",
     "db:status": "node --env-file-if-exists=.env src/scripts/db.js status",
     "db:seed": "node --env-file-if-exists=.env src/scripts/db.js seed",
-    "db:setup": "node --env-file-if-exists=.env src/scripts/db.js migrate && node --env-file-if-exists=.env src/scripts/db.js seed",
+    "db:seed:undo": "node --env-file-if-exists=.env src/scripts/db.js seed-undo",
+    "db:setup": "node --env-file-if-exists=.env src/scripts/db.js setup",
     "db:reset": "node --env-file-if-exists=.env src/scripts/db.js reset",
     "db:seed:generate": "node src/scripts/db.js generate",
-    "build": "node scripts/check-source.js",
-    "typecheck": "node scripts/check-source.js"
+    "build": "node src/scripts/check-source.js",
+    "typecheck": "node src/scripts/check-source.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -29,6 +31,7 @@
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
+    "pg-connection-string": "^2.14.1",
     "sequelize": "^6.37.8",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
@@ -36,6 +39,8 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
-    "globals": "^17.14.0"
+    "globals": "^17.14.0",
+    "sequelize-cli": "^6.6.5",
+    "umzug": "^2.3.0"
   }
 }

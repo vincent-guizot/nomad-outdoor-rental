@@ -11,15 +11,15 @@ const { NotFoundError } = require("./common/errors");
 const { errorFilter } = require("./common/filters/error-filter");
 const { requestId } = require("./common/middlewares/request-id");
 
-const { createAuthService } = require("./modules/auth/auth.service");
-const { createCatalogService } = require("./modules/catalog/catalog.service");
-const { createJournalService } = require("./modules/journal/journal.service");
-const { createCartService } = require("./modules/cart/cart.service");
-const { createCheckoutService } = require("./modules/checkout/checkout.service");
-const { createTransactionsService } = require("./modules/transactions/transactions.service");
-const { createAccountService } = require("./modules/account/account.service");
-const { publicObservability, staffObservability } = require("./observability/observability.controller");
-const { createObservabilityService } = require("./observability/observability.service");
+const { createAuthService } = require("./services/auth.service");
+const { createCatalogService } = require("./services/catalog.service");
+const { createJournalService } = require("./services/journal.service");
+const { createCartService } = require("./services/cart.service");
+const { createCheckoutService } = require("./services/checkout.service");
+const { createTransactionsService } = require("./services/transactions.service");
+const { createAccountService } = require("./services/account.service");
+const { publicObservability, staffObservability } = require("./routes/observability.routes");
+const { createObservabilityService } = require("./services/observability.service");
 
 /**
  * Merakit aplikasi: middleware global (request id → auth) → route /api → 404 → filter error.
@@ -58,13 +58,13 @@ function createApp({ env = loadEnv(), logger = console, db = createDb(env.DATABA
   api.use(publicObservability(observability));
   api.use(authenticate(db, tokens));
   api.use(staffObservability(observability));
-  api.use(require("./modules/auth/auth.controller")(createAuthService(db, tokens)));
-  api.use(require("./modules/catalog/catalog.controller")(createCatalogService(db)));
-  api.use(require("./modules/journal/journal.controller")(createJournalService(db)));
-  api.use(require("./modules/cart/cart.controller")(createCartService(db)));
-  api.use(require("./modules/checkout/checkout.controller")(createCheckoutService(db)));
-  api.use(require("./modules/transactions/transactions.controller")(createTransactionsService(db)));
-  api.use(require("./modules/account/account.controller")(createAccountService(db)));
+  api.use(require("./routes/auth.routes")(createAuthService(db, tokens)));
+  api.use(require("./routes/catalog.routes")(createCatalogService(db)));
+  api.use(require("./routes/journal.routes")(createJournalService(db)));
+  api.use(require("./routes/cart.routes")(createCartService(db)));
+  api.use(require("./routes/checkout.routes")(createCheckoutService(db)));
+  api.use(require("./routes/transactions.routes")(createTransactionsService(db)));
+  api.use(require("./routes/account.routes")(createAccountService(db)));
   app.use("/api", api);
 
   app.use((req, _res, next) => next(new NotFoundError(`Route ${req.method} ${req.path}`)));

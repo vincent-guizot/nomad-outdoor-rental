@@ -1,12 +1,12 @@
 const { collectionQuery } = require("./handler");
 const { z } = require("zod");
-const account = require("../../modules/account/account.schemas");
-const auth = require("../../modules/auth/auth.schemas");
-const cart = require("../../modules/cart/cart.schemas");
-const catalog = require("../../modules/catalog/catalog.schemas");
-const checkout = require("../../modules/checkout/checkout.schemas");
-const journal = require("../../modules/journal/journal.schemas");
-const transactions = require("../../modules/transactions/transactions.schemas");
+const account = require("../../validators/account.schemas");
+const auth = require("../../validators/auth.schemas");
+const cart = require("../../validators/cart.schemas");
+const catalog = require("../../validators/catalog.schemas");
+const checkout = require("../../validators/checkout.schemas");
+const journal = require("../../validators/journal.schemas");
+const transactions = require("../../validators/transactions.schemas");
 
 function input(schema) {
   const json = z.toJSONSchema(schema, { io: "input", target: "draft-2020-12", unrepresentable: "any" });

@@ -1,6 +1,6 @@
 /**
  * Fungsi murni kecil — tanpa I/O, tanpa Express, tanpa request.
- * Logika bisnis TIDAK di sini (ada di modules/).
+ * Logika bisnis ada di services/.
  */
 
 /** "Jake M." → "J*** M." — untuk nama pengguna di endpoint publik. */

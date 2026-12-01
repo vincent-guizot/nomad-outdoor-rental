@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/misc";
-import { catalogApi } from "@/features/catalog/api";
+import { catalogApi } from "@/services/catalog";
 import { orNotFound } from "@/lib/server-data";
 
 export const metadata: Metadata = {

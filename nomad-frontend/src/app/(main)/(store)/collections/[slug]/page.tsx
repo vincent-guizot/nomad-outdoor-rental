@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/ui/misc";
-import { catalogApi } from "@/features/catalog/api";
+import { catalogApi } from "@/services/catalog";
 import { orNotFound } from "@/lib/server-data";
 
 type Props = { params: Promise<{ slug: string }> };

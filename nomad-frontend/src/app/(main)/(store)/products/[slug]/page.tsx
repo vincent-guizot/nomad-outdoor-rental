@@ -8,7 +8,7 @@ import { ProductInfo, PurchaseOptions, PurchaseProvider } from "@/components/pro
 import { ProductTabs } from "@/components/product/product-tabs";
 import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/misc";
-import { catalogApi } from "@/features/catalog/api";
+import { catalogApi } from "@/services/catalog";
 import { orNotFound } from "@/lib/server-data";
 import Image from "next/image";
 

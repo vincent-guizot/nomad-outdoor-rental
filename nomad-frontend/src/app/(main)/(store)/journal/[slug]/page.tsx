@@ -9,7 +9,7 @@ import { NewsletterForm } from "@/components/shared/newsletter-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Breadcrumb } from "@/components/ui/misc";
 import { formatDate, formatMoney } from "@/helpers/format";
-import { journalApi } from "@/features/journal/api";
+import { journalApi } from "@/services/journal";
 import { orNotFound } from "@/lib/server-data";
 
 type Props = { params: Promise<{ slug: string }> };

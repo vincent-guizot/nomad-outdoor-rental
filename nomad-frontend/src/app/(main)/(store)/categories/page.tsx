@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { NomadIcon } from "@/components/ui/icon";
 import { CategoryQuizBanner } from "@/components/shop/category-quiz-banner";
 import { ButtonLink } from "@/components/ui/button";
-import { catalogApi } from "@/features/catalog/api";
+import { catalogApi } from "@/services/catalog";
 import { orNotFound } from "@/lib/server-data";
 import { cn } from "@/helpers/cn";
 

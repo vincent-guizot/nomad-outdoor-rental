@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight, TrendingUp } from "lucide-react";
 import { FeaturedCarousel, LatestStories } from "@/components/journal/journal-client";
 import { NewsletterForm } from "@/components/shared/newsletter-form";
-import { journalApi } from "@/features/journal/api";
+import { journalApi } from "@/services/journal";
 import { orNotFound } from "@/lib/server-data";
 
 export const metadata: Metadata = {

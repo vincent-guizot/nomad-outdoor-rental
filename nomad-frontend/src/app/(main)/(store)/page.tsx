@@ -6,7 +6,7 @@ import { MountainMark } from "@/components/brand/logo";
 import { CategoryScroller } from "@/components/home/category-scroller";
 import { ProductRow } from "@/components/product/product-card";
 import { ButtonLink } from "@/components/ui/button";
-import { catalogApi } from "@/features/catalog/api";
+import { catalogApi } from "@/services/catalog";
 import { orNotFound } from "@/lib/server-data";
 
 const QUICK_LINKS = [

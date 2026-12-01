@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useDeferredValue, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { Bell, Heart, Menu, Search, ShoppingCart, X } from "lucide-react";
 import { ProductImage } from "@/components/product/product-image";
 import { useMarkAllRead, useNotifications, useWishlist } from "@/features/account/hooks";
@@ -14,31 +14,16 @@ import { formatMoney, formatRelative } from "@/helpers/format";
 import { cn } from "@/helpers/cn";
 import { useUiStore } from "@/store/ui-store";
 import { MountainMark } from "@/components/brand/logo";
-
-function useClickOutside(open: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && onClose();
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("mousedown", handler);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("mousedown", handler);
-      document.removeEventListener("keydown", esc);
-    };
-  }, [open, onClose]);
-  return ref;
-}
+import { useClickOutside } from "@/hooks/use-click-outside";
 
 function SearchBox() {
   const router = useRouter();
   const params = useSearchParams();
   const [value, setValue] = useState(params.get("q") ?? "");
   const [open, setOpen] = useState(false);
-  const deferred = useDeferredValue(value);
-  const { data, isFetching } = useQuickSearch(deferred);
-  const ref = useClickOutside(open, () => setOpen(false));
+  const { data, isFetching, isDebouncing, isError } = useQuickSearch(value);
+  const closeSearch = useCallback(() => setOpen(false), []);
+  const ref = useClickOutside(open, closeSearch);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,10 +56,16 @@ function SearchBox() {
         )}
       </form>
 
-      {open && deferred.trim().length >= 2 && (
+      {open && value.trim().length >= 2 && (
         <div className="absolute left-0 right-0 top-full z-40 mt-2 animate-fade-up overflow-hidden rounded-xl border border-line bg-card shadow-lift">
           {!hasResults ? (
-            <p className="px-4 py-5 text-sm text-muted">{isFetching ? "Searching…" : `No results for “${deferred}”`}</p>
+            <p className="px-4 py-5 text-sm text-muted">
+              {isFetching || isDebouncing
+                ? "Searching…"
+                : isError
+                  ? "Could not load search results. Please try again."
+                  : `No results for “${value.trim()}”`}
+            </p>
           ) : (
             <div className="max-h-[420px] overflow-y-auto py-2">
               {!!data?.categories.length && (
@@ -109,7 +100,7 @@ function SearchBox() {
                 </Link>
               ))}
               <button onClick={submit} className="mt-1 w-full border-t border-line px-4 py-2.5 text-left text-sm font-medium text-brand-600 hover:bg-surface dark:text-brand-300">
-                See all gear for “{deferred}”
+                See all gear for “{value.trim()}”
               </button>
             </div>
           )}
@@ -152,7 +143,8 @@ function NotificationsMenu({ showLabel }: { showLabel?: boolean }) {
   const { data } = useNotifications();
   const markAll = useMarkAllRead();
   const [open, setOpen] = useState(false);
-  const ref = useClickOutside(open, () => setOpen(false));
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const ref = useClickOutside(open, closeMenu);
   const unread = data?.unread ?? 0;
 
   if (!isLoggedIn)

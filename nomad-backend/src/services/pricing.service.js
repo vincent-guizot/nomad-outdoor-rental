@@ -1,6 +1,6 @@
-const pricing = require("./pricing.config");
-const { ValidationError } = require("../../common/errors");
-const { toCents, fromCents } = require("../../helpers");
+const pricing = require("../config/pricing.config");
+const { ValidationError } = require("../common/errors");
+const { toCents, fromCents } = require("../helpers");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const R = pricing.rental;

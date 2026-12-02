@@ -54,7 +54,7 @@ export interface Product {
   featureTags: string[];
   image: string | null;
   fallbackIcon: string | null;
-  overview?: string[];
+  overview?: string[] | null;
   featureHighlights?: { title: string; text: string }[];
   createdAt: string;
 }
@@ -62,7 +62,7 @@ export interface Product {
 export interface ProductDetail extends Product {
   images: ProductImage[];
   category: string;
-  categoryInfo?: Category | null;
+  categoryInfo?: Omit<Category, "productCount"> | null;
   ratingBreakdown: { stars: number; count: number }[];
   activityInfo: Activity[];
   featureInfo: OutdoorFeature[];

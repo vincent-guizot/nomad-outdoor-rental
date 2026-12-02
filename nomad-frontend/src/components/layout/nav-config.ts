@@ -51,7 +51,7 @@ export function promoFor(pathname: string) {
       text: "Write, inspire, and connect with fellow explorers.",
       cta: "Write a Story",
       href: "/help#write-for-us",
-      image: "/images/journal/dolomites.jpg",
+      image: "/images/journal/trekking-the-dolomites-5-day-itinerary.jpg",
     };
   if (pathname.startsWith("/transactions"))
     return {

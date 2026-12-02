@@ -1,6 +1,6 @@
 import type { RentalPolicy, RentalSummary } from "./cart";
 
-export interface Availability {
+export type Availability = {
   productId: string;
   available: boolean;
   remaining: number;
@@ -8,7 +8,7 @@ export interface Availability {
   days: number;
   nights: number;
   estimate: RentalSummary;
-}
+} | { productId: string; available: false; remaining: 0; reason: "NOT_RENTABLE" };
 
 export type ShippingMethodId = "standard" | "express" | "pickup";
 
@@ -32,7 +32,7 @@ export interface CheckoutOptions {
 }
 
 export interface CheckoutPayload {
-  shippingAddress: Address | null;
+  shippingAddress: Address;
   shippingMethod: ShippingMethodId;
   paymentMethod: PaymentMethodId;
   card?: { number: string; name: string; expiry: string; cvv: string };
@@ -41,7 +41,8 @@ export interface CheckoutPayload {
   notes?: string;
 }
 
-export type RentalCheckoutPayload = Omit<CheckoutPayload, "shippingMethod" | "billingSameAsShipping" | "billingAddress" | "notes"> & {
+export type RentalCheckoutPayload = Omit<CheckoutPayload, "shippingMethod" | "shippingAddress" | "billingSameAsShipping" | "billingAddress" | "notes"> & {
+  shippingAddress: Address | null;
   pickupDate: string;
   returnDate: string;
   deliveryMethod: "delivery" | "pickup";

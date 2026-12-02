@@ -13,7 +13,7 @@ export interface OrderLine {
   size?: string | null;
 }
 
-export interface Transaction {
+export interface Order {
   id: string;
   userId: string;
   type: TransactionType;
@@ -21,7 +21,6 @@ export interface Transaction {
   status: string;
   paymentStatus: string;
   items: OrderLine[];
-  itemCount: number;
   subtotal: number;
   discount: number;
   shipping: number;
@@ -48,6 +47,10 @@ export interface Transaction {
   refundedAt?: string | null;
   cancelledAt?: string | null;
   reason?: string | null;
+}
+
+export interface Transaction extends Order {
+  itemCount: number;
   display: { label: string; tone: "success" | "warning" | "info" | "neutral"; note: string; noteDate: string | null };
 }
 

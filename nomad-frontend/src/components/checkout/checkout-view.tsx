@@ -35,7 +35,7 @@ import { useCheckoutStore, type CardDraft } from "@/store/checkout-store";
 import { useRentalStore } from "@/store/rental-store";
 import { toast } from "@/store/toast-store";
 import type { Address, PaymentMethodId } from "@/types/checkout";
-import type { Transaction } from "@/types/transactions";
+import type { Order } from "@/types/transactions";
 import type { CheckoutStep } from "./checkout-header";
 
 type Errors = Record<string, string>;
@@ -323,7 +323,7 @@ export function CheckoutView() {
   const placeOrder = usePlaceOrder();
   const placeRental = usePlaceRental();
   const [errors, setErrors] = useState<Errors>({});
-  const [placed, setPlaced] = useState<Transaction | null>(null);
+  const [placed, setPlaced] = useState<Order | null>(null);
 
   const needsAddress = !rental || store.deliveryMethod === "delivery";
 
@@ -372,7 +372,7 @@ export function CheckoutView() {
       if (Object.keys(fields).length) setErrors(fields);
       toast.error(messageFor(e));
     };
-    const onSuccess = (t: Transaction) => {
+    const onSuccess = (t: Order) => {
       setPlaced(t);
       store.set({ card: { number: "", name: "", expiry: "", cvv: "" }, notes: "" });
       go("done", `&order=${t.id}`);

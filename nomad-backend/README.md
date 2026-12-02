@@ -11,6 +11,24 @@ Backend menggunakan JavaScript CommonJS sesuai arahan proyek, Sequelize 6, dan U
 Swagger UI berada di http://localhost:3210/api/docs.
 Spesifikasi JSON berada di http://localhost:3210/api/openapi.json.
 
+Swagger mencakup 58 operasi dengan model respons per domain, pagination, contoh body, field kartu,
+Bearer authentication, akses ADMIN/STAFF, dan respons error. Login terlebih dahulu lalu masukkan
+`accessToken` ke **Authorize**. Pembayaran tetap berupa simulasi.
+
+Tes API memvalidasi respons HTTP terhadap schema yang juga menghasilkan OpenAPI. Tes alur mencakup
+semua operasi, penolakan akses anonim, kepemilikan resource, tanggal tidak valid, checkout dan cart
+bersamaan, nomor order unik, pembatalan, retur, serta pencegahan overbooking sewa.
+
+Untuk instalasi database yang belum mempunyai database tes, jalankan dari direktori backend:
+
+```bash
+node --env-file-if-exists=.env.test src/scripts/db.js create
+npm test
+```
+
+Pastikan database di `.env.test` berakhiran `_test`. Tes mengosongkan dan mengisi ulang database ini.
+Jalankan tes backend dan tes integrasi frontend secara bergantian karena keduanya memakai database tes yang sama.
+
 Jalankan npm run db:migrate pada database yang sudah ada sebelum menjalankan versi ini.
 Migrasi 0002 menambahkan penyimpanan hash refresh token. Migrasi 0003 memetakan ID integer
 menjadi UUIDv8 sambil mempertahankan legacy_id dan relasi. Migrasi 0004 menambahkan timestamp.
@@ -198,6 +216,10 @@ Semua aturan ada di [`src/config/pricing.config.js`](src/config/pricing.config.j
 | Pickup di toko | Gratis |
 | Pajak | 7.5%, dihitung dari subtotal setelah diskon |
 | Retur | Maks. 30 hari setelah barang diterima |
+
+Retur hanya untuk order yang sudah dibayar dan diterima. Nilainya mengembalikan harga barang setelah
+diskon beserta pajaknya, tanpa ongkir. Permintaan retur yang belum diproses belum mengurangi total belanja;
+pengurangan terjadi ketika status pembayarannya menjadi `refunded`.
 
 ### Sewa
 

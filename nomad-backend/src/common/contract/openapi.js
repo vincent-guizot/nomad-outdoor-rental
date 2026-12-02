@@ -7,6 +7,7 @@ const catalog = require("../../validators/catalog.schemas");
 const checkout = require("../../validators/checkout.schemas");
 const journal = require("../../validators/journal.schemas");
 const transactions = require("../../validators/transactions.schemas");
+const { openApiSchemas, responseNames } = require("./response-schemas");
 
 function input(schema) {
   const json = z.toJSONSchema(schema, { io: "input", target: "draft-2020-12", unrepresentable: "any" });
@@ -15,34 +16,93 @@ function input(schema) {
 }
 
 const jsonContent = (schema) => ({ "application/json": { schema } });
-const envelope = {
-  type: "object",
-  required: ["success", "message", "data", "meta", "error", "requestId"],
-  properties: {
-    success: { type: "boolean" }, message: { type: "string" }, data: {}, meta: { type: ["object", "null"] },
-    error: { type: ["object", "null"], properties: { code: { type: "string" }, details: { type: "array", items: { type: "object" } } } },
-    requestId: { type: "string" },
-  },
+const addressExample = { name: "Alex Explorer", phone: "+628123456789", address: "10 Trail Street", city: "Jakarta", postalCode: "12345", country: "Indonesia" };
+const examples = {
+  "/auth/register": { name: "Alex Explorer", email: "alex@example.com", password: "example-password-123", confirmPassword: "example-password-123", acceptTerms: true },
+  "/auth/login": { email: "alex@example.com", password: "example-password-123" },
+  "/auth/refresh": { refreshToken: "paste-the-refreshToken-from-login" },
+  "/auth/me": { name: "Alex Explorer", avatar: "/images/avatars/vincent.jpg" },
+  "/wishlist": { productId: 1 }, "/newsletter": { email: "alex@example.com", source: "site" },
+  "/cart": { productId: 1, qty: 1 }, "/cart/{id}": { qty: 2 }, "/cart/discount": { code: "NOMAD10" },
+  "/rental-cart": { productId: 1, qty: 1 }, "/rental-cart/{id}": { qty: 2 },
+  "/checkout": { shippingAddress: addressExample, shippingMethod: "standard", paymentMethod: "paypal", billingSameAsShipping: true },
+  "/rentals/checkout": { pickupDate: "2030-06-10", returnDate: "2030-06-14", deliveryMethod: "pickup", paymentMethod: "paypal" },
+  "/transactions/{id}/return": { reason: "The item does not fit" },
+};
+const errorDescriptions = {
+  400: ["VALIDATION_ERROR", "Invalid field, date, identifier, query or malformed JSON"],
+  401: ["UNAUTHORIZED", "Missing, invalid or expired credentials"],
+  403: ["FORBIDDEN", "Requires ADMIN or STAFF"],
+  404: ["NOT_FOUND", "Resource missing or belongs to another user"],
+  409: ["CONFLICT", "Email already registered, insufficient stock or unavailable rental"],
+  413: ["BAD_REQUEST", "JSON body exceeds 100kb"],
+  422: ["CART_EMPTY", "Empty cart, invalid discount or forbidden transaction transition"],
+  500: ["INTERNAL_ERROR", "Unexpected server error; use requestId when reporting it"],
+};
+const errorResponse = (status) => {
+  const [code, description] = errorDescriptions[status];
+  return { description, headers: { "X-Request-Id": { schema: { type: "string" } } }, content: {
+    "application/json": { schema: { $ref: "#/components/schemas/ErrorEnvelope" }, example: {
+      success: false, message: description, data: null, meta: null, error: { code, details: status === 400 ? [{ path: "limit", message: "Must be at most 100" }] : [] }, requestId: "req_example",
+    } },
+  } };
+};
+const domainErrors = {
+  "POST /auth/register": [409],
+  "POST /wishlist": [404],
+  "POST /cart": [404, 409], "PATCH /cart/{id}": [409], "POST /cart/discount": [422],
+  "POST /rental-cart": [404, 409, 422], "PATCH /rental-cart/{id}": [409],
+  "POST /checkout": [409, 422], "POST /rentals/checkout": [409, 422],
+  "POST /transactions/{id}/cancel": [422], "POST /transactions/{id}/return": [422],
 };
 
 function route(tag, method, path, summary, { query, body, status = 200, auth, staff } = {}) {
-  const parameters = Array.from(path.matchAll(/\{(\w+)\}/g), ([, name]) => ({ name, in: "path", required: true, schema: { type: "string" } }));
+  const key = `${method.toUpperCase()} ${path}`;
+  if (!responseNames[key]) throw new Error(`Missing response contract: ${key}`);
+  const parameters = Array.from(path.matchAll(/\{(\w+)\}/g), ([, name]) => ({
+    name, in: "path", required: true, schema: { type: "string", minLength: 1 },
+    description: name === "idOrSlug" || (tag === "Journal" && name === "slug") ? "UUID, legacy positive numeric ID, or slug" : name === "slug" ? "Resource slug" : "UUID or legacy positive numeric ID",
+    example: name === "slug" ? (tag === "Journal" ? "use-a-slug-from-journal-posts" : "tents") : "1",
+  }));
+  parameters.push({ name: "X-Request-Id", in: "header", required: false, description: "Optional correlation ID echoed in the response", schema: { type: "string", maxLength: 100 } });
   if (query) {
     const { properties, required } = input(query);
     for (const [name, schema] of Object.entries(properties)) {
-      parameters.push({ name, in: "query", required: required?.includes(name) ?? false, schema });
+      parameters.push({ name, in: "query", required: required?.includes(name) ?? false, schema,
+        ...(["category", "brand", "activity", "feature", "ids"].includes(name) && tag === "Catalog" ? { description: "Comma-separated values", style: "form", explode: false } : {}),
+      });
     }
   }
   const operation = {
-    tags: [tag], summary, parameters,
+    tags: [tag], summary, parameters, operationId: `${method}_${path.replace(/[{}]/g, "").replace(/[^a-zA-Z0-9]+/g, "_")}`,
+    security: [],
     responses: {
-      [status]: { description: "Success", content: jsonContent({ $ref: "#/components/schemas/Envelope" }) },
-      default: { description: "Error with machine-readable code and request ID", content: jsonContent({ $ref: "#/components/schemas/Envelope" }) },
+      [status]: { description: status === 201 ? "Created" : "Success", headers: { "X-Request-Id": { schema: { type: "string" } } }, content: jsonContent({ $ref: `#/components/schemas/${responseNames[key]}` }) },
+      500: errorResponse(500),
     },
   };
-  if (body) operation.requestBody = { required: true, content: jsonContent(input(body)) };
+  if (query || body || path.includes("{")) operation.responses[400] = errorResponse(400);
+  if (path.includes("{")) operation.responses[404] = errorResponse(404);
+  if (body) {
+    const schema = input(body);
+    if (path === "/checkout" || path === "/rentals/checkout") {
+      schema.properties.card = { ...input(checkout.card), description: "Required only for paymentMethod=card. Simulated payment; only brand and last4 are stored. Never send a real card." };
+      schema.allOf = [{ if: { properties: { paymentMethod: { const: "card" } }, required: ["paymentMethod"] }, then: { required: ["card"] } }];
+      schema.allOf.push(path === "/checkout"
+        ? { if: { properties: { billingSameAsShipping: { const: false } }, required: ["billingSameAsShipping"] }, then: { required: ["billingAddress"] } }
+        : { if: { properties: { deliveryMethod: { const: "delivery" } } }, then: { required: ["shippingAddress"], properties: { shippingAddress: { $ref: "#/components/schemas/Address" } } } });
+    }
+    operation.requestBody = { required: true, content: { "application/json": { schema, example: examples[path] } } };
+    operation.responses[413] = errorResponse(413);
+  }
+  if (!["API", "Observability"].includes(tag) || auth || staff) operation.responses[401] = errorResponse(401);
+  for (const code of domainErrors[key] ?? []) operation.responses[code] = errorResponse(code);
   if (auth || staff) operation.security = [{ bearerAuth: [] }];
-  if (staff) operation.description = "Requires the ADMIN or STAFF role.";
+  if (staff) { operation.description = "Requires the ADMIN or STAFF role."; operation.responses[403] = errorResponse(403); }
+  if (path.includes("rental") || path.startsWith("/availability")) operation.description = "Dates must be real YYYY-MM-DD calendar dates, with return after pickup (1–60 nights). Send both dates for cart quotes. Rental checkout requires pickup today or later. Overlapping bookings reserve rental stock.";
+  if (path === "/health") operation.description = "Returns HTTP 200 even when database status is DOWN. Inspect data.status.";
+  if (path.endsWith("/return")) operation.description = "Only a paid, delivered purchase within 30 days can be returned, once. Refund amount includes merchandise after discounts and its tax, excluding shipping. Negative totals represent refunds.";
+  if (path.endsWith("/cancel")) operation.description = "Only processing purchases or upcoming rentals can be cancelled. Rental cancellation after noon UTC the day before pickup incurs the first-night fee. Concurrent requests cannot restore stock twice.";
   return { method, path, operation };
 }
 
@@ -112,10 +172,11 @@ function openApiDocument(env) {
   for (const { path, method, operation } of operations) (paths[path] ??= {})[method] = operation;
   return {
     openapi: "3.1.0",
-    info: { title: env.APP_NAME, version: env.APP_VERSION, description: "Nomad outdoor gear shop and rentals. Prices are in USD." },
+    info: { title: `${env.APP_NAME} API`, version: env.APP_VERSION, description: "Nomad outdoor gear shop and rentals. All amounts are USD. Payments are simulated; no gateway charges are made.\n\nRegister or log in, then paste accessToken in Authorize. Access tokens expire after 15 minutes; exchange refreshToken at /auth/refresh for up to seven days. Protected resources belong to the authenticated user. Monitoring requires ADMIN or STAFF.\n\nAll JSON operations return success, message, data, meta, error and requestId. Lists put pagination in meta.pagination (page, limit, total, totalPages); limit defaults to 20 and is at most 100 where pagination parameters are exposed. Out-of-range pages clamp to the last page. IDs in responses are UUIDs; legacy positive numeric IDs remain accepted on identifier inputs. Dates use YYYY-MM-DD and timestamps use ISO 8601 UTC." },
     servers: [{ url: "/api" }],
+    tags: ["API", "Auth", "Account", "Catalog", "Journal", "Cart", "Checkout", "Transactions", "Observability"].map((name) => ({ name })),
     paths,
-    components: { schemas: { Envelope: envelope }, securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } } },
+    components: { schemas: openApiSchemas(), securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT", description: "accessToken returned by login/register/refresh" } } },
   };
 }
 

@@ -20,12 +20,12 @@ Seven frontend avatar profiles. All seven are fictional portraits generated with
 
 ## Existing image URLs
 
-The existing Journal author image URLs remain available as copies, so current API responses keep working:
+The existing Journal author image URLs are served by internal rewrites in `next.config.mjs`, so existing API responses keep working without duplicate image files:
 
-- [alex-morgan.jpg](./alex-morgan.jpg) uses [adrian-cheung.jpg](./adrian-cheung.jpg).
-- [emma-wilson.jpg](./emma-wilson.jpg) uses [saoirse-oconnell.jpg](./saoirse-oconnell.jpg).
-- [liam-anderson.jpg](./liam-anderson.jpg) uses [cian-orourke.jpg](./cian-orourke.jpg).
-- [ethan-brooks.jpg](./ethan-brooks.jpg) uses [daniel-pratama.jpg](./daniel-pratama.jpg).
+- `alex-morgan.jpg` uses [adrian-cheung.jpg](./adrian-cheung.jpg).
+- `emma-wilson.jpg` uses [saoirse-oconnell.jpg](./saoirse-oconnell.jpg).
+- `liam-anderson.jpg` uses [cian-orourke.jpg](./cian-orourke.jpg).
+- `ethan-brooks.jpg` uses [daniel-pratama.jpg](./daniel-pratama.jpg).
 
 ## Generation prompts
 

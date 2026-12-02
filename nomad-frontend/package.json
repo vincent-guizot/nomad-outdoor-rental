@@ -10,7 +10,8 @@
     "check:icons": "node scripts/check-icons.mjs",
     "check:rules": "node scripts/check-rules.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:integration": "node --env-file-if-exists=../nomad-backend/.env.test --test test/integration/*.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

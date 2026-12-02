@@ -47,6 +47,8 @@ Backend harus jalan dulu (`cd ../nomad-backend && npm run dev`, port 3210; datab
 | `npm start` | Jalankan hasil build |
 | `npm run lint` | ESLint (flat config `eslint-config-next`) |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Tes client Axios, pembatalan query, hooks animasi, splash, dan referensi aset lokal |
+| `npm run test:integration` | Service frontend → HTTP backend → PostgreSQL dengan database `_test` |
 | `npm run check:rules` | Gagal jika ada warna mentah di luar `styles/`, Axios di luar `services/axios.ts`, atau `apiClient` di luar `services/` |
 | `npm run check:icons` | Gagal jika ada ikon di `public/icons` yang tidak dipakai |
 
@@ -175,6 +177,13 @@ Daftar lengkap (file, dipakai di mana, ukuran disarankan, status) ada di
 Saat ini foto berupa potongan mockup, dan 12 produk tanpa foto memakai placeholder ilustrasi ikon.
 Kalau file gagal dimuat, `ProductImage` otomatis menampilkan ikon jenis gear.
 Untuk sumber gambar remote, tambahkan domain-nya di `next.config.mjs` → `images.remotePatterns`.
+
+## Tes integrasi
+
+Tes integrasi memerlukan dependency backend/frontend terpasang dan database dari `../nomad-backend/.env.test`.
+Tes menyalakan server backend sementara pada port bebas, mengisi ulang database tes, lalu mengujinya melalui
+service Axios asli. Jangan jalankan bersamaan dengan tes backend karena memakai database tes yang sama.
+Pengujian mencakup katalog, journal, akun, refresh token, cart, rental, transaksi, dan seluruh metode pembayaran simulasi.
 
 ## Belum Termasuk
 

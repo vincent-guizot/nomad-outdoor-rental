@@ -9,7 +9,7 @@ const icons = readdirSync(join(root, "public/icons")).filter((f) => f.endsWith("
 const source = [...sourceFiles()]
   .filter((file) => file !== join(root, "src", "lib", "icons.ts"))
   .map((file) => readFileSync(file, "utf8"));
-const haystack = source.join("\n") + readFileSync(join(root, "../nomad-backend/db/seeds/catalog.json"), "utf8");
+const haystack = source.join("\n") + readFileSync(join(root, "../nomad-backend/src/seeders/data/catalog.json"), "utf8");
 const unused = icons.filter((name) => !haystack.includes(`"${name}"`) && !haystack.includes(`/${name}.png`));
 
 if (unused.length) {

@@ -154,6 +154,9 @@ Tailwind tidak tersedia, dan `npm run check:rules` menjaganya.
 53 ikon ilustrasi di `public/icons`, dipakai lewat komponen `<NomadIcon name="..." />`
 (`src/components/ui/icon.tsx`). Pengelompokan & tempat pemakaiannya ada di `src/lib/icons.ts`:
 
+File runtime HD memakai nama `<name>.png`; nilai `name` dan nama ikon pada katalog tetap sama.
+Sumber asli dan prompt restorasi tersedia di [assets/icons/README.md](../assets/icons/README.md).
+
 | Grup | Ikon | Dipakai di |
 | ---- | ---- | ---------- |
 | Jenis gear (20) | `tents_and_shelters`, `fishing_gear`, `navigation`, … | Kategori, chip sub-kategori di Product Detail, placeholder foto produk |
@@ -173,6 +176,8 @@ Daftar lengkap (file, dipakai di mana, ukuran disarankan, status) ada di
 - Journal: `public/images/journal/<slug-artikel>.jpg`
 - Kategori / koleksi: `categories/<slug>.jpg`, `collections/<slug>.jpg`
 - Hero & banner: `public/images/hero/*.jpg`
+
+File HD memakai nama asli sehingga URL gambar pada katalog dan riwayat pesanan tetap dapat diakses langsung.
 
 Saat ini foto berupa potongan mockup, dan 12 produk tanpa foto memakai placeholder ilustrasi ikon.
 Kalau file gagal dimuat, `ProductImage` otomatis menampilkan ikon jenis gear.

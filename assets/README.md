@@ -6,7 +6,7 @@ Folder ini menyimpan bahan visual sumber untuk pengembangan Nomad.
 | Folder | Isi |
 |---|---|
 | [icons/source](./icons/source/) | 53 ikon ilustrasi sumber |
-| [icons/previews](./icons/previews/) | Tiga lembar ringkasan ikon |
+| [icons/previews](./icons/previews/) | Lembar ringkasan ikon asli dan HD |
 | [mockups](./mockups/) | 15 gambar acuan halaman dan banner |
 | [brand](./brand/) | Lima konsep logo |
 | [archives](./archives/) | Paket ZIP ikon dengan label |
@@ -38,7 +38,9 @@ dipakai sebagai placeholder sampai foto asli tersedia. Daftar nama file yang per
 
 ## Ikon
 
-Ke-53 ikon sumber memiliki salinan dengan nama yang sama di public/icons.
+Ke-53 ikon sumber tetap disimpan di `icons/source`. Versi HD hasil restorasi memakai
+nama asli di `public/icons`, dengan gaya ilustrasi dan transparansi dipertahankan.
+Prompt restorasi dicatat di [icons/README.md](./icons/README.md).
 Penggunaan ikon runtime diperiksa melalui npm run check:icons di folder frontend.
 Rincian penggunaan ada di [README frontend](../nomad-frontend/README.md#ikon).
 

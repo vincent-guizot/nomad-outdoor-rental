@@ -76,14 +76,14 @@ function createTransactionsService(db) {
   const sinceFor = (period) => (PERIODS[period] ? new Date(Date.now() - PERIODS[period] * DAY).toISOString() : null);
   const mine = (userId, period) =>
     findOrders(db, "o.user_id = $1 AND ($2::timestamptz IS NULL OR o.created_at >= $2)", [userId, sinceFor(period)]);
-  const findMine = async (userId, id) => {
-    const o = await findOrder(db, "o.user_id = $1 AND o.id = $2", [userId, id]);
+  const findMine = async (userId, id, connection = db) => {
+    const o = await findOrder(connection, "o.user_id = $1 AND o.id = $2", [userId, id]);
     if (!o) throw new NotFoundError("Transaction");
     return o;
   };
   const cancellable = (o) => (o.type === "order" && o.status === "processing") || (o.type === "rental" && o.status === "upcoming");
   const withinReturnWindow = (o) => o.deliveredAt && Date.now() - Date.parse(o.deliveredAt) <= pricing.returnWindowDays * DAY;
-  const hasReturn = async (o) => Boolean(await db.one("SELECT 1 FROM orders WHERE related_order_id = $1 AND type = 'return'", [o.id]));
+  const hasReturn = async (o, connection = db) => Boolean(await connection.one("SELECT 1 FROM orders WHERE related_order_id = $1 AND type = 'return'", [o.id]));
   const perNightCents = (o) => o.items.reduce((s, i) => s + toCents(i.price) * i.qty, 0);
 
   /** Pratinjau pembatalan sewa (biaya malam pertama kalau lewat batas waktu). */
@@ -109,7 +109,7 @@ function createTransactionsService(db) {
     async summary(userId, period) {
       const rows = await mine(userId, period);
       const live = rows.filter((o) => o.status !== "cancelled");
-      const spent = live.filter((o) => o.type === "return" || o.paymentStatus === "paid").reduce((s, o) => s + toCents(o.total), 0);
+      const spent = live.filter((o) => o.type === "return" ? o.paymentStatus === "refunded" : o.paymentStatus === "paid").reduce((s, o) => s + toCents(o.total), 0);
       // Pembatalan sewa yang terlambat tetap dikenai biaya malam pertama → ikut dihitung.
       const fees = rows.reduce((s, o) => s + toCents(o.cancellationFee ?? 0), 0);
       return {
@@ -150,20 +150,22 @@ function createTransactionsService(db) {
         cancellation: preview && { free: preview.free, deadline: preview.deadline, fee: fromCents(preview.feeCents), refund: fromCents(preview.refundCents) },
         actions: {
           cancel: cancellable(o),
-          return: o.type === "order" && o.status === "delivered" && Boolean(withinReturnWindow(o)) && !(await hasReturn(o)),
+          return: o.type === "order" && o.status === "delivered" && o.paymentStatus === "paid" && Boolean(withinReturnWindow(o)) && !(await hasReturn(o)),
         },
       };
     },
 
     async cancel(userId, id) {
-      const o = await findMine(userId, id);
-      if (!cancellable(o)) throw new UnprocessableError("This transaction can no longer be cancelled", "NOT_CANCELLABLE");
-      const preview = cancellationPreview(o);
-      const feeCents = preview?.feeCents ?? 0;
-      const paid = o.paymentStatus === "paid";
       return db.tx(async (t) => {
+        await t.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
+        await t.query("SELECT id FROM orders WHERE id = $1 AND user_id = $2 FOR UPDATE", [id, userId]);
+        const o = await findMine(userId, id, t);
+        if (!cancellable(o)) throw new UnprocessableError("This transaction can no longer be cancelled", "NOT_CANCELLABLE");
+        const preview = cancellationPreview(o);
+        const feeCents = preview?.feeCents ?? 0;
+        const paid = o.paymentStatus === "paid";
         if (o.type === "order") {
-          for (const item of o.items) {
+          for (const item of [...o.items].sort((a, b) => (a.productId ?? "").localeCompare(b.productId ?? ""))) {
             if (item.productId) await t.query("UPDATE products SET stock = stock + $2 WHERE id = $1", [item.productId, item.qty]);
           }
         }
@@ -186,14 +188,17 @@ function createTransactionsService(db) {
     },
 
     async requestReturn(userId, id, reason) {
-      const o = await findMine(userId, id);
-      if (o.type !== "order" || o.status !== "delivered") throw new UnprocessableError("Only delivered orders can be returned", "RETURN_NOT_ALLOWED");
-      if (!withinReturnWindow(o)) throw new UnprocessableError(`Returns are accepted within ${pricing.returnWindowDays} days of delivery`, "RETURN_NOT_ALLOWED");
-      if (await hasReturn(o)) throw new UnprocessableError("A return has already been requested for this order", "RETURN_NOT_ALLOWED");
-      const items = o.items.map((i) => ({ ...i, price: -i.price }));
-      const total = fromCents(items.reduce((s, i) => s + toCents(i.price) * i.qty, 0));
-      return db.tx(async (t) =>
-        decorate(
+      return db.tx(async (t) => {
+        await t.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
+        await t.query("SELECT id FROM orders WHERE id = $1 AND user_id = $2 FOR UPDATE", [id, userId]);
+        const o = await findMine(userId, id, t);
+        if (o.type !== "order" || o.status !== "delivered" || o.paymentStatus !== "paid") throw new UnprocessableError("Only paid, delivered orders can be returned", "RETURN_NOT_ALLOWED");
+        if (!withinReturnWindow(o)) throw new UnprocessableError(`Returns are accepted within ${pricing.returnWindowDays} days of delivery`, "RETURN_NOT_ALLOWED");
+        if (await hasReturn(o, t)) throw new UnprocessableError("A return has already been requested for this order", "RETURN_NOT_ALLOWED");
+        const items = o.items.map((i) => ({ ...i, price: -i.price }));
+        // Refund the paid merchandise and its tax; delivery is not refunded.
+        const total = fromCents(-toCents(o.subtotal) + toCents(o.discount) - toCents(o.tax));
+        return decorate(
           await insertOrder(t, {
             userId,
             type: "return",
@@ -201,14 +206,16 @@ function createTransactionsService(db) {
             status: "requested",
             paymentStatus: "pending",
             items,
-            subtotal: total,
+            subtotal: -o.subtotal,
+            discount: -o.discount,
+            tax: -o.tax,
             total,
             paymentMethod: o.paymentMethod,
             reason,
             relatedOrderId: o.id,
           }),
-        ),
-      );
+        );
+      });
     },
   };
 }

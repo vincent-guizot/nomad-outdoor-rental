@@ -66,6 +66,8 @@ async function findOrder(db, where, params) {
 /** Nomor order unik per hari: NM-2026-1124, NM-2026-1124-2, … */
 async function nextOrderNumber(t, prefix, date = new Date()) {
   const stem = `${prefix}-${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}${String(date.getUTCDate()).padStart(2, "0")}`;
+  // Held until commit so different users cannot reserve the same daily number.
+  await t.query("SELECT pg_advisory_xact_lock(hashtext($1))", [stem]);
   const taken = new Set((await t.many("SELECT number FROM orders WHERE number LIKE $1", [`${stem}%`])).map((r) => r.number));
   let n = stem;
   for (let i = 2; taken.has(n); i += 1) n = `${stem}-${i}`;

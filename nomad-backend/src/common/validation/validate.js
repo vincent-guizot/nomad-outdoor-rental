@@ -29,7 +29,7 @@ const bool = z.enum(["true", "false"]).optional().transform((v) => v === "true")
 const optionalNumber = z.coerce.number().finite().optional();
 const id = (table) => z.union([z.uuid(), z.coerce.number().int().positive().max(2147483647)])
   .transform((value) => entityId(table, value));
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Use the YYYY-MM-DD format" });
+const isoDate = z.iso.date({ error: "Enter a valid date in YYYY-MM-DD format" });
 
 /** ?page=&limit=&q= — limit 1–100 (101 → 400 VALIDATION_ERROR), q maks. 100 karakter. */
 const listQuery = (sortKeys) =>

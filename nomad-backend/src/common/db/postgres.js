@@ -21,7 +21,7 @@ function wrapDb(sequelize) {
     const query = async (sql, bind) => {
       try {
         const [rows, metadata] = await sequelize.query(sql, { bind, transaction });
-        return { rows, rowCount: metadata.rowCount };
+        return { rows, rowCount: typeof metadata === "number" ? metadata : metadata.rowCount };
       } catch (error) {
         throw error.original ?? error;
       }

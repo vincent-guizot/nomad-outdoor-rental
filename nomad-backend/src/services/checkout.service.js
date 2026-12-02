@@ -72,11 +72,13 @@ function createCheckoutService(db) {
 
     placeOrder(userId, body) {
       return db.tx(async (t) => {
+        // Serialize checkout for this user before reading the cart it consumes.
+        await t.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
         const rows = await purchaseItems(t, userId);
         if (!rows.length) throw new UnprocessableError("Your cart is empty", "CART_EMPTY");
 
         // Kurangi stok secara atomik — kalau ada yang tidak cukup, seluruh transaksi di-rollback.
-        for (const r of rows) {
+        for (const r of [...rows].sort((a, b) => a.productId.localeCompare(b.productId))) {
           const ok = await t.one("UPDATE products SET stock = stock - $2 WHERE id = $1 AND stock >= $2 RETURNING id", [r.productId, r.qty]);
           if (!ok) throw new ConflictError(`${r.product.name} no longer has enough stock`, "OUT_OF_STOCK");
         }
@@ -131,9 +133,10 @@ function createCheckoutService(db) {
       if (pickupDate < todayIso()) throw new ValidationError("Pick-up date cannot be in the past", { pickupDate: "In the past" });
 
       return db.tx(async (t) => {
+        await t.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
         const rows = await rentalItems(t, userId);
         if (!rows.length) throw new UnprocessableError("Your rental list is empty", "CART_EMPTY");
-        for (const r of rows) {
+        for (const r of [...rows].sort((a, b) => a.productId.localeCompare(b.productId))) {
           // Kunci baris produk supaya dua booking bersamaan tidak melebihi stok sewa.
           await t.query("SELECT id FROM products WHERE id = $1 FOR UPDATE", [r.productId]);
           const remaining = r.product.rentalStock - (await rentedUnits(t, r.productId, pickupDate, returnDate));

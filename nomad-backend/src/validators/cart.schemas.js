@@ -1,4 +1,5 @@
 const { id, isoDate, z } = require("../common/validation/validate");
+const { rentalDays } = require("../services/pricing.service");
 
 const qty = z.coerce.number().int().min(1, { error: "Quantity must be at least 1" }).max(99);
 
@@ -14,7 +15,15 @@ const shippingQuery = z.object({ shippingMethod: z.enum(["standard", "express", 
 
 const rentalDatesQuery = z
   .object({ pickupDate: isoDate.optional(), returnDate: isoDate.optional() })
-  .refine((v) => !v.pickupDate === !v.returnDate, { path: ["returnDate"], error: "Send both pickupDate and returnDate" });
+  .refine((v) => !v.pickupDate === !v.returnDate, { path: ["returnDate"], error: "Send both pickupDate and returnDate" })
+  .superRefine((v, ctx) => {
+    if (!v.pickupDate || !v.returnDate) return;
+    try {
+      rentalDays(v.pickupDate, v.returnDate);
+    } catch (error) {
+      ctx.addIssue({ code: "custom", path: ["returnDate"], message: error.message });
+    }
+  });
 const addRentalBody = z.object({ productId: id("products"), qty: qty.default(1) });
 
 module.exports = { addCartBody, qtyBody, discountBody, shippingQuery, rentalDatesQuery, addRentalBody };

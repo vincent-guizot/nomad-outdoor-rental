@@ -5,7 +5,7 @@ const { orderSummary, rentalDays, rentalSummary } = require("./pricing.service")
 const { purchaseItems, rentalItems, discountCodes } = require("../repositories/cart.repository");
 
 /** Keranjang beli & keranjang sewa. Selalu mengembalikan item + ringkasan harga dari server. */
-function createCartService(db) {
+function createCartService(db, { locked = false } = {}) {
   async function requireProduct(id) {
     const row = await db.one("SELECT * FROM product_view WHERE id = $1", [id]);
     if (!row) throw new NotFoundError("Product");
@@ -14,11 +14,10 @@ function createCartService(db) {
 
   // ---------------------------------------------------------------- purchase cart
   async function getCart(userId, shippingMethod) {
-    const [items, codes, settings] = await Promise.all([
-      purchaseItems(db, userId),
-      discountCodes(db),
-      db.one("SELECT discount_code FROM cart_settings WHERE user_id = $1", [userId]),
-    ]);
+    // A transaction uses one PostgreSQL connection, so query it sequentially.
+    const items = await purchaseItems(db, userId);
+    const codes = await discountCodes(db);
+    const settings = await db.one("SELECT discount_code FROM cart_settings WHERE user_id = $1", [userId]);
     const summary = orderSummary(
       items.map((i) => ({ price: i.product.price, qty: i.qty })),
       { discountCodes: codes, discountCode: settings?.discount_code, shippingMethod },
@@ -41,6 +40,7 @@ function createCartService(db) {
       [userId, productId, variantColor, variantSize],
     );
     const newQty = (existing?.qty || 0) + qty;
+    if (newQty > 99) throw new ValidationError("Quantity must be at most 99", { qty: "At most 99" });
     if (newQty > p.stock) throw new ConflictError(`Only ${p.stock} left in stock`, "OUT_OF_STOCK");
     if (existing) await db.query("UPDATE cart_items SET qty = $2 WHERE id = $1", [existing.id, newQty]);
     else await db.query("INSERT INTO cart_items (user_id, product_id, qty, color, size) VALUES ($1, $2, $3, $4, $5)", [userId, productId, qty, variantColor, variantSize]);
@@ -106,6 +106,7 @@ function createCartService(db) {
     if (!p.isRentable) throw new UnprocessableError(`${p.name} is not available for rent`, "NOT_RENTABLE");
     const existing = await db.one("SELECT id, qty FROM rental_cart_items WHERE user_id = $1 AND product_id = $2", [userId, productId]);
     const newQty = (existing?.qty || 0) + qty;
+    if (newQty > 99) throw new ValidationError("Quantity must be at most 99", { qty: "At most 99" });
     if (newQty > p.rentalStock) throw new ConflictError(`Only ${p.rentalStock} units of ${p.name} can be rented at once`, "RENTAL_UNAVAILABLE");
     if (existing) await db.query("UPDATE rental_cart_items SET qty = $2 WHERE id = $1", [existing.id, newQty]);
     else await db.query("INSERT INTO rental_cart_items (user_id, product_id, qty) VALUES ($1, $2, $3)", [userId, productId, qty]);
@@ -129,7 +130,7 @@ function createCartService(db) {
     return getRentalCart(userId, dates);
   }
 
-  return {
+  const service = {
     getCart,
     addToCart,
     updateCartItem,
@@ -142,6 +143,16 @@ function createCartService(db) {
     updateRentalItem,
     removeRentalItem,
   };
+  if (!locked) {
+    for (const name of ["addToCart", "updateCartItem", "removeCartItem", "clearCart", "applyDiscount", "removeDiscount", "addToRental", "updateRentalItem", "removeRentalItem"]) {
+      service[name] = (userId, ...args) => db.tx(async (transaction) => {
+        // Shared with checkout: cart changes cannot race its snapshot and deletion.
+        await transaction.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
+        return createCartService(transaction, { locked: true })[name](userId, ...args);
+      });
+    }
+  }
+  return service;
 }
 
 module.exports = { createCartService, discountCodes };

@@ -1,5 +1,6 @@
 const { test, before, after, describe } = require("node:test");
 const assert = require("node:assert/strict");
+const { verifyContract } = require("./helpers/contract");
 const { createApp } = require("../src/app");
 const { loadEnv } = require("../src/common/config/env");
 const { createDb } = require("../src/common/db/postgres");
@@ -40,7 +41,7 @@ before(async () => {
 });
 
 after(async () => {
-  await new Promise((resolve) => server.close(resolve));
+  if (server) await new Promise((resolve) => server.close(resolve));
   await db.close();
 });
 
@@ -50,7 +51,9 @@ async function api(pathname, { method = "GET", body, as, headers = {} } = {}) {
     headers: { "Content-Type": "application/json", ...(as ? { Authorization: `Bearer ${tokens[as]}` } : {}), ...headers },
     body: body ? JSON.stringify(body) : undefined,
   });
-  return { status: res.status, headers: res.headers, body: await res.json() };
+  const json = await res.json();
+  verifyContract(method, pathname, res.status, json);
+  return { status: res.status, headers: res.headers, body: json };
 }
 
 const isEnvelope = (b) =>
@@ -475,7 +478,7 @@ describe("Contract Kit integration", () => {
     assert.equal(spec.openapi, "3.1.0");
     assert.ok(spec.paths["/auth/refresh"].post.requestBody);
     assert.ok(spec.paths["/monitoring"].get.security);
-    assert.equal(spec.paths["/health"].get.security, undefined);
+    assert.deepEqual(spec.paths["/health"].get.security, []);
     const app = createApp({ env, logger, db });
     const router = app.router.stack.find((layer) => layer.name === "router").handle;
     const operations = [];

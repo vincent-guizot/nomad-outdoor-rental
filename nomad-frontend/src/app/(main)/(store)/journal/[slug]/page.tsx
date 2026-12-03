@@ -166,7 +166,7 @@ export default async function StoryPage({ params }: Props) {
                   meta={
                     <>
                       <p className="text-xs text-muted">{g.subcategory}</p>
-                      <p className="text-sm font-semibold">{formatMoney(g.price)}</p>
+                      <p className="text-sm font-semibold tabular-nums text-brand-600 dark:text-brand-300">{formatMoney(g.price)}</p>
                     </>
                   }
                 />

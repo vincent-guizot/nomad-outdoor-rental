@@ -13,6 +13,7 @@ export function ProductCard({
   showWishlist = true,
   showCart = true,
   imageClass = "aspect-[4/3]",
+  priceClassName,
   className,
   index = 0,
 }: {
@@ -20,6 +21,7 @@ export function ProductCard({
   showWishlist?: boolean;
   showCart?: boolean;
   imageClass?: string;
+  priceClassName?: string;
   className?: string;
   index?: number;
 }) {
@@ -37,7 +39,7 @@ export function ProductCard({
             alt={product.name}
             category={product.category}
             fallbackIcon={product.fallbackIcon}
-            className="transition duration-500 group-hover:scale-[1.04]"
+            className="object-contain transition duration-500 group-hover:scale-[1.04]"
           />
           {showWishlist && <WishlistButton product={product} className="absolute right-2.5 top-2.5 z-10" />}
           {!product.inStock && (
@@ -45,25 +47,27 @@ export function ProductCard({
               Sold out
             </Badge>
           )}
+          {product.inStock && product.badge && (
+            <Badge tone="sand" className="absolute left-2.5 top-2.5 normal-case tracking-normal">
+              {product.badge}
+            </Badge>
+          )}
         </div>
-        <div className="flex flex-1 items-end justify-between gap-2 p-3">
-          <div className="min-w-0">
-            <h3 className="line-clamp-2 text-[14.5px] font-medium leading-snug text-ink">
-              <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
-                {product.name}
-              </Link>
-            </h3>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span className="text-[15px] font-semibold tabular-nums">{formatMoney(product.price)}</span>
-              <Rating value={product.rating} count={product.reviewCount} />
+        <div className="flex flex-1 flex-col p-3">
+          {product.brand && <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted">{product.brand}</p>}
+          <h3 className="mt-1 line-clamp-2 text-[14.5px] font-medium leading-snug text-ink">
+            <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
+              {product.name}
+            </Link>
+          </h3>
+          {product.subtitle && <p className="mt-1 line-clamp-1 text-xs text-muted">{product.subtitle}</p>}
+          <div className="mt-auto pt-3">
+            <p className={cn("text-[15px] font-semibold tabular-nums text-brand-600 dark:text-brand-300", priceClassName)}>{formatMoney(product.price)}</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <Rating value={product.rating} count={product.reviewCount} className="whitespace-nowrap" />
+              {showCart && <QuickAddButton product={product} className="relative z-10 shrink-0" />}
             </div>
-            {product.badge && (
-              <Badge tone="sand" className="mt-1.5 normal-case tracking-normal">
-                {product.badge}
-              </Badge>
-            )}
           </div>
-          {showCart && <QuickAddButton product={product} className="relative z-10" />}
         </div>
       </div>
     </CardReveal>
@@ -93,7 +97,7 @@ export function RentalCard({ product, index = 0 }: { product: Product; index?: n
               </Link>
             </h3>
             <p className="truncate text-xs text-muted">{product.subtitle}</p>
-            <p className="mt-1.5 text-[15px] font-semibold tabular-nums">
+            <p className="mt-1.5 text-[15px] font-semibold tabular-nums text-brand-600 dark:text-brand-300">
               {formatMoney(product.rentPricePerDay ?? 0)}
               <span className="text-xs font-normal text-muted"> / night</span>
             </p>
@@ -126,7 +130,7 @@ export function ProductRow({ product, meta }: { product: Product; meta?: React.R
         </p>
         {meta ?? (
           <>
-            <p className="text-sm font-semibold tabular-nums">{formatMoney(product.price)}</p>
+            <p className="text-sm font-semibold tabular-nums text-brand-600 dark:text-brand-300">{formatMoney(product.price)}</p>
             <Rating value={product.rating} count={product.reviewCount} />
           </>
         )}

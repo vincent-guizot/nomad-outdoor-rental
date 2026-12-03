@@ -2,14 +2,42 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Category } from "@/types/catalog";
 
 /** "Shop by Category" — baris ikon kategori yang bisa digeser. */
 export function CategoryScroller({ categories }: { categories: Category[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const scroll = (dir: number) => ref.current?.scrollBy({ left: dir * 240, behavior: "smooth" });
+  const trackId = useId();
+  const [canScroll, setCanScroll] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const track = ref.current;
+    if (!track) return;
+    const update = () => {
+      const left = track.scrollLeft > 1;
+      const right = track.scrollLeft < track.scrollWidth - track.clientWidth - 1;
+      setCanScroll((previous) => previous.left === left && previous.right === right ? previous : { left, right });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(track);
+    track.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      track.removeEventListener("scroll", update);
+    };
+  }, [categories.length]);
+
+  const scroll = (direction: number) => {
+    const track = ref.current;
+    if (!track) return;
+    track.scrollBy({
+      left: direction * track.clientWidth,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
 
   return (
     <section aria-labelledby="shop-by-category">
@@ -18,15 +46,15 @@ export function CategoryScroller({ categories }: { categories: Category[] }) {
           Shop by Category
         </h2>
         <div className="flex gap-2">
-          <button onClick={() => scroll(-1)} aria-label="Scroll categories left" className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-ink transition hover:border-brand-400">
+          <button type="button" onClick={() => scroll(-1)} disabled={!canScroll.left} aria-controls={trackId} aria-label="Scroll categories left" className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-ink transition hover:border-brand-400 disabled:cursor-not-allowed disabled:opacity-40">
             <ChevronLeft size={15} />
           </button>
-          <button onClick={() => scroll(1)} aria-label="Scroll categories right" className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-ink transition hover:border-brand-400">
+          <button type="button" onClick={() => scroll(1)} disabled={!canScroll.right} aria-controls={trackId} aria-label="Scroll categories right" className="grid h-7 w-7 place-items-center rounded-full border border-line bg-card text-ink transition hover:border-brand-400 disabled:cursor-not-allowed disabled:opacity-40">
             <ChevronRight size={15} />
           </button>
         </div>
       </div>
-      <div ref={ref} className="scrollbar-none -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
+      <div id={trackId} ref={ref} tabIndex={0} aria-label="Product categories" className="scrollbar-none -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
         {categories.map((c) => (
           <Link
             key={c.id}

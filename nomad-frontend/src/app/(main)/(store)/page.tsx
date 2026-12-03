@@ -104,12 +104,12 @@ export default async function HomePage() {
               View all
             </Link>
           </div>
-          <ProductGrid products={recommended.items} showWishlist={false} />
+          <ProductGrid products={recommended.items} showWishlist={false} priceClassName="text-xl font-bold" />
         </section>
       </div>
 
       {/* ------------------------------------------------ Best sellers */}
-      <aside aria-labelledby="best-seller" className="card self-start p-5">
+      <aside aria-labelledby="best-seller" className="card flex flex-col p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 id="best-seller" className="section-title">
             Best Seller
@@ -118,7 +118,7 @@ export default async function HomePage() {
             View All
           </Link>
         </div>
-        <div className="space-y-4">
+        <div className="grid flex-1 auto-rows-fr gap-4">
           {bestSellers.items.map((p) => (
             <ProductRow key={p.id} product={p} />
           ))}

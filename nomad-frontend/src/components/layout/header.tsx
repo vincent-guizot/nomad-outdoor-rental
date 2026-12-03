@@ -15,6 +15,7 @@ import { cn } from "@/helpers/cn";
 import { useUiStore } from "@/store/ui-store";
 import { MountainMark } from "@/components/brand/logo";
 import { useClickOutside } from "@/hooks/use-click-outside";
+import { UserMenu } from "./user-menu";
 
 function SearchBox() {
   const router = useRouter();
@@ -34,7 +35,7 @@ function SearchBox() {
   const hasResults = !!data && (data.products.length + data.posts.length + data.categories.length > 0);
 
   return (
-    <div ref={ref} className="relative w-full max-w-[560px]">
+    <div ref={ref} className="relative min-w-0 flex-1 sm:max-w-[560px]">
       <form role="search" onSubmit={submit}>
         <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
         <input
@@ -87,7 +88,7 @@ function SearchBox() {
                     <span className="block truncate text-sm font-medium">{p.name}</span>
                     <span className="block text-xs text-muted">{p.brand}</span>
                   </span>
-                  <span className="text-sm font-semibold tabular-nums">{formatMoney(p.price)}</span>
+                  <span className="text-sm font-semibold tabular-nums text-brand-600 dark:text-brand-300">{formatMoney(p.price)}</span>
                 </Link>
               ))}
               {!!data?.posts.length && <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-subtle">Journal</p>}
@@ -174,7 +175,7 @@ function NotificationsMenu({ showLabel }: { showLabel?: boolean }) {
         {showLabel && <span className="hidden text-sm xl:inline">Notifications</span>}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-2 w-[340px] animate-fade-up overflow-hidden rounded-xl border border-line bg-card shadow-lift">
+        <div className="fixed inset-x-4 top-16 z-40 animate-fade-up overflow-hidden rounded-xl border border-line bg-card shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[340px]">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="font-heading font-semibold">Notifications</p>
             {!!unread && (
@@ -207,14 +208,14 @@ function NotificationsMenu({ showLabel }: { showLabel?: boolean }) {
   );
 }
 
-/** Header atas: tombol menu (mobile), pencarian, wishlist, notifikasi, cart. */
+/** Header atas: tombol menu (mobile), pencarian, wishlist, notifikasi, cart, profil. */
 export function Header({ showLabels = false }: { showLabels?: boolean }) {
   const cartCount = useCartCount();
   const { data: wishlist } = useWishlist();
   const setMobileNav = useUiStore((s) => s.setMobileNav);
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 bg-bg/85 px-4 py-4 backdrop-blur-md md:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-2 gap-y-3 bg-bg/85 px-4 py-4 backdrop-blur-md sm:flex-nowrap sm:gap-3 md:px-6 lg:px-8">
       <button
         type="button"
         onClick={() => setMobileNav(true)}
@@ -226,10 +227,12 @@ export function Header({ showLabels = false }: { showLabels?: boolean }) {
       <Link href="/" aria-label="Nomad home" className="hidden shrink-0 text-brand-800 sm:block lg:hidden dark:text-white">
         <MountainMark className="h-7 w-10" />
       </Link>
-      <Suspense fallback={<div className="h-11 w-full max-w-[560px] rounded-xl border border-line bg-card" />}>
-        <SearchBox />
-      </Suspense>
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+      <div className="order-last w-full sm:order-none sm:min-w-0 sm:flex-1">
+        <Suspense fallback={<div className="h-11 w-full max-w-[560px] rounded-xl border border-line bg-card" />}>
+          <SearchBox />
+        </Suspense>
+      </div>
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <IconLink href="/wishlist" label="Wishlist" count={wishlist?.length} showLabel={showLabels}>
           <Heart size={22} strokeWidth={1.7} />
         </IconLink>
@@ -237,6 +240,8 @@ export function Header({ showLabels = false }: { showLabels?: boolean }) {
         <IconLink href="/cart" label="Cart" count={cartCount} showLabel={showLabels}>
           <ShoppingCart size={22} strokeWidth={1.7} />
         </IconLink>
+        <span aria-hidden="true" className="mx-1 h-7 border-l border-line" />
+        <UserMenu />
       </div>
     </header>
   );

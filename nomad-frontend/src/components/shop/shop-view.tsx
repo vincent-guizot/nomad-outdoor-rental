@@ -58,7 +58,7 @@ export function ShopView() {
       >
         {(page) => (
           <div className={isFetching ? "opacity-60 transition-opacity" : "transition-opacity"}>
-            <ProductGrid products={page.items} className="md:grid-cols-3" imageClass="aspect-[1/0.92]" />
+            <ProductGrid products={page.items} className="md:grid-cols-3" priceClassName="text-lg font-bold" />
             <div className="mt-8">
               <Pagination
                 page={page.pagination.page}

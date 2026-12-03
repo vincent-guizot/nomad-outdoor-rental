@@ -37,13 +37,13 @@ export function CatalogLayout({ filterState, pagination, noun, sortOptions, pane
         onClearQuery={() => update({ q: "" })}
       />
       <div className={`flex ${gapClass}`}>
+        <div className="min-w-0 flex-1">{children}</div>
         <aside aria-label="Filters" className="hidden w-[200px] shrink-0 lg:block">
           {panel}
         </aside>
         <FilterDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
           {panel}
         </FilterDrawer>
-        <div className="min-w-0 flex-1">{children}</div>
       </div>
     </>
   );

@@ -11,8 +11,9 @@ const text = s.nullable();
 const object = z.looseObject;
 const strings = z.array(s);
 const timestamps = { createdAt: timestamp, updatedAt: timestamp };
+const roleEnum = z.enum(["ADMIN", "MEMBER"]);
 
-const User = object({ id, name: s, email: z.email(), avatar: text, role: z.enum(["ADMIN", "STAFF", "USER"]), title: text, ...timestamps });
+const User = object({ id, name: s, email: z.email(), avatar: text, role: roleEnum, title: text, ...timestamps });
 const Category = object({ id, name: s, slug: s, icon: s, tagline: text, image: text, productCount: i.optional() });
 const Activity = object({ id, slug: s, name: s, icon: s, description: text, productCount: i.optional() });
 const Feature = object({ id, slug: s, name: s, icon: s, productCount: i.optional() });
@@ -78,8 +79,23 @@ const TransactionDetail = Transaction.extend({
   timeline: z.array(object({ label: s, date: text, done: b })), related: Transaction.nullable(),
   cancellation: object({ free: b, deadline: timestamp, fee: n, refund: n }).nullable(), actions: object({ cancel: b, return: b }),
 });
+const AdminCustomerBrief = object({ id, name: s, email: z.email(), role: roleEnum });
+const AdminTransaction = Transaction.extend({ customer: AdminCustomerBrief });
+const AdminTransactionDetail = TransactionDetail.extend({ customer: AdminCustomerBrief });
+const AdminUser = User.extend({ orderCount: i });
+const AdminOverview = object({
+  totalProducts: i,
+  lowStockProducts: i,
+  rentableProducts: i,
+  totalCategories: i,
+  totalUsers: i,
+  totalOrders: i,
+  totalRentals: i,
+  pendingReturns: i,
+  totalRevenue: n,
+});
 const Notification = object({ id, userId: id, type: s, title: s, body: s, link: text, read: b, ...timestamps });
-const Pagination = object({ page: i.min(1), limit: i.min(0), total: i.min(0), totalPages: i.min(1) });
+const Pagination = object({ page: i.min(1), limit: i.min(0), total: i.min(0), totalPages: i.min(1), hasNextPage: b, hasPrevPage: b });
 const ErrorEnvelope = object({
   success: z.literal(false), message: s, data: z.null(), meta: z.null(), requestId: s,
   error: object({ code: s, details: z.array(object({ path: s, message: s })) }),
@@ -88,7 +104,9 @@ const ErrorEnvelope = object({
 const schemas = {
   User, Category, Activity, Feature, Product, ProductDetail, Collection, Author, JournalCategory, PostSummary, PostBlock, Post,
   DiscountTier, RentalPolicy, OrderSummary, RentalSummary, CartItem, RentalCartItem, Address, Payment, OrderLine, Order, Transaction, TransactionDetail,
+  AdminCustomerBrief, AdminTransaction, AdminTransactionDetail, AdminUser, AdminOverview,
   Notification, Pagination, ErrorEnvelope,
+  Empty: z.null(),
   ApiInfo: object({ name: s, version: s, docs: s, endpoints: strings }),
   Session: object({ token: s, accessToken: s, refreshToken: s, expiresIn: i, user: User }),
   AccessToken: object({ accessToken: s, expiresIn: i }),
@@ -121,19 +139,78 @@ const schemas = {
 
 // Each operation names its actual data model. [] means a list with pagination metadata.
 const responseModels = {
-  "GET /": "ApiInfo", "GET /wishlist": "WishlistItem[]", "POST /wishlist": "WishlistState", "DELETE /wishlist/{productId}": "WishlistState",
-  "GET /notifications": "Notifications", "POST /notifications/read-all": "UnreadCount", "PATCH /notifications/{id}/read": "Notification", "POST /newsletter": "Subscription",
-  "POST /auth/register": "Session", "POST /auth/login": "Session", "POST /auth/refresh": "AccessToken", "GET /auth/me": "User", "PATCH /auth/me": "User",
-  "GET /cart": "Cart", "POST /cart": "Cart", "POST /cart/discount": "Cart", "DELETE /cart/discount": "Cart", "PATCH /cart/{id}": "Cart", "DELETE /cart/{id}": "Cart", "DELETE /cart": "Cart",
-  "GET /rental-cart": "RentalCart", "POST /rental-cart": "RentalCart", "PATCH /rental-cart/{id}": "RentalCart", "DELETE /rental-cart/{id}": "RentalCart",
-  "GET /categories": "Category[]", "GET /categories/{slug}": "Category", "GET /brands": "Brand[]", "GET /outdoor-activities": "Activity[]", "GET /outdoor-features": "Feature[]",
-  "GET /products": "Product[]", "GET /products/{idOrSlug}": "ProductDetail", "GET /products/{idOrSlug}/related": "Product[]", "GET /products/{idOrSlug}/reviews": "Review[]", "GET /products/{idOrSlug}/questions": "Question[]",
-  "GET /collections": "Collection[]", "GET /collections/{slug}": "CollectionDetail", "GET /search": "SearchResults",
-  "GET /checkout/options": "CheckoutOptions", "GET /availability/{productId}": "Availability", "POST /checkout": "Order", "POST /rentals/checkout": "Order",
-  "GET /journal/posts": "PostSummary[]", "GET /journal/posts/{slug}": "Post", "GET /journal/categories": "JournalCategory[]", "GET /journal/authors": "Author[]", "GET /journal/topics": "Topic[]", "GET /journal/trending": "PostSummary[]",
-  "GET /transactions": "Transaction[]", "GET /transactions/summary": "TransactionSummary", "GET /transactions/activity": "TransactionActivity[]", "GET /transactions/{id}": "TransactionDetail", "POST /transactions/{id}/cancel": "Transaction", "POST /transactions/{id}/return": "Transaction",
-  "GET /health": "Health", "GET /version": "Version", "GET /public": "PublicInfo", "GET /monitoring": "Monitoring", "GET /activities": "AuditActivity[]",
+  "GET /": "ApiInfo",
+  "GET /wishlist": "WishlistItem[]",
+  "POST /wishlist": "WishlistState",
+  "DELETE /wishlist/{productId}": "WishlistState",
+  "GET /notifications": "Notifications",
+  "POST /notifications/read-all": "UnreadCount",
+  "PATCH /notifications/{id}/read": "Notification",
+  "POST /newsletter": "Subscription",
+  "POST /auth/register": "Session",
+  "POST /auth/login": "Session",
+  "POST /auth/refresh": "AccessToken",
+  "POST /auth/logout": "Empty",
+  "GET /auth/me": "User",
+  "PATCH /auth/me": "User",
+  "GET /cart": "Cart",
+  "POST /cart": "Cart",
+  "POST /cart/discount": "Cart",
+  "DELETE /cart/discount": "Cart",
+  "PATCH /cart/{id}": "Cart",
+  "DELETE /cart/{id}": "Cart",
+  "DELETE /cart": "Cart",
+  "GET /rental-cart": "RentalCart",
+  "POST /rental-cart": "RentalCart",
+  "PATCH /rental-cart/{id}": "RentalCart",
+  "DELETE /rental-cart/{id}": "RentalCart",
+  "GET /categories": "Category[]",
+  "GET /categories/{slug}": "Category",
+  "GET /brands": "Brand[]",
+  "GET /outdoor-activities": "Activity[]",
+  "GET /outdoor-features": "Feature[]",
+  "GET /products": "Product[]",
+  "GET /products/{idOrSlug}": "ProductDetail",
+  "GET /products/{idOrSlug}/related": "Product[]",
+  "GET /products/{idOrSlug}/reviews": "Review[]",
+  "GET /products/{idOrSlug}/questions": "Question[]",
+  "GET /collections": "Collection[]",
+  "GET /collections/{slug}": "CollectionDetail",
+  "GET /search": "SearchResults",
+  "GET /checkout/options": "CheckoutOptions",
+  "GET /availability/{productId}": "Availability",
+  "POST /checkout": "Order",
+  "POST /rentals/checkout": "Order",
+  "GET /journal/posts": "PostSummary[]",
+  "GET /journal/posts/{slug}": "Post",
+  "GET /journal/categories": "JournalCategory[]",
+  "GET /journal/authors": "Author[]",
+  "GET /journal/topics": "Topic[]",
+  "GET /journal/trending": "PostSummary[]",
+  "GET /transactions": "Transaction[]",
+  "GET /transactions/summary": "TransactionSummary",
+  "GET /transactions/activity": "TransactionActivity[]",
+  "GET /transactions/{id}": "TransactionDetail",
+  "POST /transactions/{id}/cancel": "Transaction",
+  "POST /transactions/{id}/return": "Transaction",
+  "GET /admin/overview": "AdminOverview",
+  "POST /admin/products": "Product",
+  "PATCH /admin/products/{id}": "Product",
+  "DELETE /admin/products/{id}": "Empty",
+  "POST /admin/categories": "Category",
+  "PATCH /admin/categories/{slug}": "Category",
+  "DELETE /admin/categories/{slug}": "Empty",
+  "GET /admin/transactions": "AdminTransaction[]",
+  "GET /admin/transactions/{id}": "AdminTransactionDetail",
+  "PATCH /admin/transactions/{id}": "AdminTransaction",
+  "GET /admin/users": "AdminUser[]",
+  "GET /health": "Health",
+  "GET /version": "Version",
+  "GET /public": "PublicInfo",
+  "GET /monitoring": "Monitoring",
+  "GET /activities": "AuditActivity[]",
 };
+
 const responseNames = {};
 const responseSchemas = {};
 for (const [operation, model] of Object.entries(responseModels)) {

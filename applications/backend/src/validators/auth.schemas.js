@@ -25,5 +25,6 @@ const updateMeBody = z.object({
 });
 
 const refreshBody = z.object({ refreshToken: z.string().min(1).max(1024) });
+const logoutBody = z.object({ refreshToken: z.string().min(1).max(1024).optional() });
 
-module.exports = { refreshBody, registerBody, loginBody, updateMeBody };
+module.exports = { refreshBody, logoutBody, registerBody, loginBody, updateMeBody };

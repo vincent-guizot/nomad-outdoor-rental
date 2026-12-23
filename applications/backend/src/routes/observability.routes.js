@@ -15,8 +15,8 @@ function publicObservability(service) {
 function staffObservability(service) {
   const controller = new ObservabilityController(service);
   const r = Router();
-  r.get("/monitoring", requireRoles("ADMIN", "STAFF"), handle(controller.monitoring.bind(controller)));
-  r.get("/activities", requireRoles("ADMIN", "STAFF"), handle(controller.activities.bind(controller)));
+  r.get("/monitoring", requireRoles("ADMIN"), handle(controller.monitoring.bind(controller)));
+  r.get("/activities", requireRoles("ADMIN"), handle(controller.activities.bind(controller)));
   return r;
 }
 

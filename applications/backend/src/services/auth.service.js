@@ -25,7 +25,7 @@ function createAuthService(db, tokens) {
       }
       return db.tx(async (t) => {
         const row = await t.one(
-          "INSERT INTO users (name, email, password_hash, role, title) VALUES ($1, $2, $3, 'USER', 'Explorer') RETURNING *",
+          "INSERT INTO users (name, email, password_hash, role, title) VALUES ($1, $2, $3, 'MEMBER', 'Explorer') RETURNING *",
           [name, email, await hashPassword(password)],
         );
         await t.query(
@@ -58,6 +58,15 @@ function createAuthService(db, tokens) {
       );
       if (!user) throw new UnauthorizedError("Your session has expired. Please log in again");
       return { accessToken: tokens.issue(user), expiresIn: tokens.ttlSeconds };
+    },
+
+    async logout({ refreshToken } = {}, user = null) {
+      if (refreshToken) {
+        await db.query("DELETE FROM refresh_tokens WHERE token_hash = $1", [tokenHash(refreshToken)]);
+      } else if (user?.id) {
+        await db.query("DELETE FROM refresh_tokens WHERE user_id = $1", [user.id]);
+      }
+      return null;
     },
 
     me: (user) => publicUser(user),

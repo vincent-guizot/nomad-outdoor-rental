@@ -1,5 +1,5 @@
 const { parse } = require("../common/validation/validate");
-const { loginBody, refreshBody, registerBody, updateMeBody } = require("../validators/auth.schemas");
+const { loginBody, logoutBody, refreshBody, registerBody, updateMeBody } = require("../validators/auth.schemas");
 
 class AuthController {
   constructor(service) {
@@ -16,6 +16,10 @@ class AuthController {
 
   refresh(req) {
     return this.service.refresh(parse(refreshBody, req.body));
+  }
+
+  logout(req) {
+    return this.service.logout(parse(logoutBody, req.body ?? {}), req.user ?? null);
   }
 
   me(req) {

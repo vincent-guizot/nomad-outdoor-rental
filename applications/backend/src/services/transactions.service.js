@@ -220,4 +220,4 @@ function createTransactionsService(db) {
   };
 }
 
-module.exports = { createTransactionsService, display, timeline };
+module.exports = { createTransactionsService, display, timeline, decorate };

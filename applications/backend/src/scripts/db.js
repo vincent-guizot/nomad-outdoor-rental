@@ -8,9 +8,10 @@ const { assertDestructiveAllowed } = require("../config/database-guards");
 const { generateSeedFiles } = require("../seeders/lib/seeder");
 
 function runCli(command, env, args = []) {
+  const targetUrl = env.DIRECT_DATABASE_URL || env.DATABASE_URL;
   const result = spawnSync(process.execPath, [require.resolve("sequelize-cli/lib/sequelize"), command, ...args], {
     cwd: require("node:path").resolve(__dirname, "../.."),
-    env: { ...process.env, DATABASE_URL: env.DATABASE_URL, NODE_ENV: env.NODE_ENV },
+    env: { ...process.env, DATABASE_URL: targetUrl, DIRECT_DATABASE_URL: targetUrl, NODE_ENV: env.NODE_ENV },
     stdio: "inherit",
   });
   if (result.error) throw result.error;
@@ -18,14 +19,22 @@ function runCli(command, env, args = []) {
 }
 
 async function createDatabase(env, args) {
-  const connection = new URL(env.DATABASE_URL);
+  if (env.DB_PROVIDER === "neon") {
+    console.log("Skipping db:create because Neon managed database is active");
+    return;
+  }
+  const connection = new URL(env.DIRECT_DATABASE_URL || env.DATABASE_URL);
   const name = decodeURIComponent(connection.pathname.slice(1));
   if (!name || name.includes("\0") || Buffer.byteLength(name, "utf8") > 63) {
     throw new Error("DATABASE_URL must contain a database name of 1–63 bytes without null characters");
   }
   connection.pathname = "/postgres";
   connection.searchParams.delete("database");
-  const client = new Client({ connectionString: connection.toString(), connectionTimeoutMillis: 3000 });
+  const client = new Client({
+    connectionString: connection.toString(),
+    connectionTimeoutMillis: 3000,
+    ...(env.DB_SSL ? { ssl: { require: true, rejectUnauthorized: false } } : {}),
+  });
   let exists;
   try {
     await client.connect();
@@ -58,7 +67,7 @@ async function main() {
   if (command === "rollback" && steps !== Infinity && (!Number.isInteger(steps) || steps < 1)) {
     throw new Error("Rollback steps must be a positive integer or all");
   }
-  const db = createDb(env.DATABASE_URL, { max: 1 });
+  const db = createDb(env.DIRECT_DATABASE_URL || env.DATABASE_URL, { max: 1, ssl: env.DB_SSL });
   try {
     await adoptLegacyMigrations(db);
   } finally {
@@ -80,6 +89,6 @@ async function main() {
 
 main().catch((err) => {
   console.error(`✖ ${err.message}`);
-  if (err.code === "ECONNREFUSED") console.error("PostgreSQL is not reachable. Start it with: docker compose up -d db");
+  if (err.code === "ECONNREFUSED") console.error("PostgreSQL is not reachable. Start PostgreSQL 17 on localhost:1000 or run: docker compose up -d db");
   process.exitCode = 1;
 });

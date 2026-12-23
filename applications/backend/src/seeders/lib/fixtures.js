@@ -5,11 +5,11 @@
  */
 
 const DEMO_USERS = [
-  { name: "Vincent G.", email: "vincent@nomad.com", role: "ADMIN", title: "Explorer", avatar: "/images/avatars/vincent.jpg", city: 0 },
-  { name: "Dino P.", email: "dino@nomad.com", role: "STAFF", title: "Trail Guide", avatar: "https://picsum.photos/seed/dino/200/200", city: 0 },
-  { name: "Dina P.", email: "dina@nomad.com", role: "STAFF", title: "Rental Desk Lead", avatar: "https://picsum.photos/seed/dina/200/200", city: 0 },
-  { name: "Jake M.", email: "jake@example.com", role: "USER", title: "Explorer", avatar: "https://picsum.photos/seed/jake/200/200", city: 3 },
-  { name: "Olivia R.", email: "olivia@example.com", role: "USER", title: "Explorer", avatar: "https://picsum.photos/seed/olivia/200/200", city: 6 },
+  { name: "Vincent G.", email: "vincent@owner.com", role: "ADMIN", title: "Founder & Owner", avatar: "/images/avatars/vincent.jpg", city: 0 },
+  { name: "Admin Nomad", email: "admin@mail.com", role: "ADMIN", title: "Store Administrator", avatar: "/images/avatars/daniel-pratama.jpg", city: 0 },
+  { name: "QA Test Admin", email: "tests@mail.com", role: "ADMIN", title: "QA Administrator", avatar: "/images/avatars/emily-wijaya.jpg", city: 0 },
+  { name: "Dino P.", email: "dino@mail.com", role: "MEMBER", title: "Trail Guide", avatar: "/images/avatars/adrian-cheung.jpg", city: 3 },
+  { name: "Dina P.", email: "dina@mail.com", role: "MEMBER", title: "Explorer", avatar: "/images/avatars/aiko-tanaka.jpg", city: 6 },
 ];
 
 const FIRST_NAMES = [

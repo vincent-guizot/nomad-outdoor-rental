@@ -9,7 +9,7 @@ const F = require("./fixtures");
  * oleh `npm run db:seed:generate`; `npm run db:seed` lalu membaca file JSON tersebut.
  */
 const DAY = 24 * 60 * 60 * 1000;
-const DEMO_PASSWORD = "password123";
+const DEMO_PASSWORD = "123";
 
 const at = (base, days, hour = 10) => {
   const d = new Date(base.getTime() + days * DAY);
@@ -19,7 +19,7 @@ const at = (base, days, hour = 10) => {
 
 // ------------------------------------------------------------------------------------ pengguna
 function buildUsers(r, anchor, generatedCount) {
-  const users = F.DEMO_USERS.map((u, i) => ({ ...u, createdAt: at(anchor, -720 + i, 8), cityRef: F.CITIES[u.city], profile: u.role === "ADMIN" ? "power" : "regular" }));
+  const users = F.DEMO_USERS.map((u, i) => ({ ...u, createdAt: at(anchor, -720 + i, 8), cityRef: F.CITIES[u.city], profile: i === 0 ? "power" : "regular" }));
   const used = new Set(users.map((u) => u.email));
   while (users.length < F.DEMO_USERS.length + generatedCount) {
     const first = r.pick(F.FIRST_NAMES);
@@ -31,7 +31,7 @@ function buildUsers(r, anchor, generatedCount) {
     users.push({
       name: `${first} ${last[0]}.`,
       email,
-      role: "USER",
+      role: "MEMBER",
       title: r.weighted([["Explorer", 6], ["Weekend Warrior", 2], ["Thru-Hiker", 1], ["Peak Bagger", 1]]),
       avatar: r.chance(0.6) ? `https://picsum.photos/seed/${ascii(first)}${ascii(last)}/200/200` : null,
       createdAt: at(anchor, -r.int(5, 700), r.int(7, 22)),
@@ -188,7 +188,7 @@ function generateDummy(catalog, { anchor = new Date(), seed = 20261124, users: g
   // Riwayat ~12 bulan per pengguna; urut waktu supaya stok sewa yang sedang dipakai terhitung benar.
   const plan = [];
   for (const u of people) {
-    if (u.role === "STAFF") continue;
+    if (u.email === "admin@mail.com" || u.email === "tests@mail.com") continue;
     const { orders: nOrders, rentals } = {
       casual: { orders: r.int(0, 2), rentals: r.int(0, 1) },
       regular: { orders: r.int(1, 5), rentals: r.int(0, 3) },
@@ -269,7 +269,7 @@ function generateDummy(catalog, { anchor = new Date(), seed = 20261124, users: g
   notifications.push({ userId: vincent.id, orderId: null, type: "promo", title: "Member perk unlocked", body: "Use code NOMAD10 for 10% off your next order.", link: "/shop", read: false, createdAt: at(anchorDay, -4, 8).toISOString() });
 
   // Newsletter: sebagian pelanggan + pengunjung tanpa akun.
-  const subscribers = people.filter((u) => u.role === "USER" && r.chance(0.5)).map((u) => ({ email: u.email, source: r.pick(["footer", "checkout", "journal"]), createdAt: at(u.createdAt, 1).toISOString() }));
+  const subscribers = people.filter((u) => u.role === "MEMBER" && r.chance(0.5)).map((u) => ({ email: u.email, source: r.pick(["footer", "checkout", "journal"]), createdAt: at(u.createdAt, 1).toISOString() }));
   for (let i = 1; i <= 30; i += 1) subscribers.push({ email: `trailfan${i}@example.com`, source: r.pick(["footer", "journal", "popup"]), createdAt: at(anchorDay, -r.int(1, 300), r.int(6, 23)).toISOString() });
 
   const users = people.map((u) => ({

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "@/services/admin";
-import type { CategoryUpsertInput, ProductUpsertInput } from "@/types/admin";
+import type { CategoryUpsertInput, CouponUpdateInput, CouponUpsertInput, ProductUpsertInput } from "@/types/admin";
 
 export function useAdminOverview(enabled = true) {
   return useQuery({
@@ -120,6 +120,48 @@ export function useUpdateAdminTransaction() {
       qc.invalidateQueries({ queryKey: ["admin", "transactions"] });
       qc.invalidateQueries({ queryKey: ["admin", "overview"] });
       qc.invalidateQueries({ queryKey: ["transactions"] });
+    },
+  });
+}
+
+export function useAdminCoupons(enabled = true) {
+  return useQuery({
+    queryKey: ["admin", "coupons"],
+    queryFn: ({ signal }) => adminApi.listCoupons(signal),
+    enabled,
+  });
+}
+
+export function useCreateCoupon() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CouponUpsertInput) => adminApi.createCoupon(body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "coupons"] });
+      qc.invalidateQueries({ queryKey: ["checkout"] });
+    },
+  });
+}
+
+export function useUpdateCoupon() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ code, body }: { code: string; body: CouponUpdateInput }) =>
+      adminApi.updateCoupon(code, body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "coupons"] });
+      qc.invalidateQueries({ queryKey: ["checkout"] });
+    },
+  });
+}
+
+export function useDeleteCoupon() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => adminApi.deleteCoupon(code),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "coupons"] });
+      qc.invalidateQueries({ queryKey: ["checkout"] });
     },
   });
 }

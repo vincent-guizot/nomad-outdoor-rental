@@ -60,7 +60,7 @@ npm run dev:frontend
 
 Selain 5 akun wajib di atas, seeder membuat 60 akun pelanggan dummy tambahan (`@example.com`, password `123`).
 
-Kode diskon untuk dicoba di Cart: `NOMAD10` (10%), `WELCOME15` (15%), `TRAIL5` (\$5).
+Kode diskon untuk dicoba di Cart: `NOMAD10` (10%), `WELCOME15` (15%), `TRAIL5` (\$5), `CAMP20` (20%), `SAVE25` (\$25).
 Kartu uji di Checkout: `4242 4242 4242 4242`, tanggal kedaluwarsa di masa depan, CVV 3 digit.
 Pembayaran **disimulasikan** — tidak ada transaksi uang sungguhan.
 

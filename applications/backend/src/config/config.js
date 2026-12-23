@@ -3,9 +3,16 @@ const path = require("node:path");
 const { parse } = require("pg-connection-string");
 const { loadEnv } = require("../common/config/env");
 
-const envFile = path.resolve(__dirname, "../../.env");
+const isTest = process.env.NODE_ENV === "test";
+const envFile = path.resolve(__dirname, isTest ? "../../.env.test" : "../../.env");
 if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
-const connection = parse(loadEnv().DATABASE_URL);
+
+const env = loadEnv();
+const connection = parse(env.DIRECT_DATABASE_URL || env.DATABASE_URL);
+const sslOption = env.DB_SSL || Boolean(connection.ssl)
+  ? { require: true, rejectUnauthorized: false }
+  : false;
+
 const config = {
   username: connection.user,
   password: connection.password,
@@ -13,11 +20,15 @@ const config = {
   host: connection.host,
   port: Number(connection.port || 5432),
   dialect: "postgres",
-  dialectOptions: { ssl: connection.ssl, connectionTimeoutMillis: 3000 },
+  dialectOptions: {
+    ...(sslOption ? { ssl: sslOption } : {}),
+    connectionTimeoutMillis: 5000,
+  },
   logging: false,
   seederStorage: "none",
 };
 
 module.exports = Object.fromEntries(["development", "test", "production"].map((environment) => [
-  environment, { ...config, nomadEnvironment: environment },
+  environment,
+  { ...config, nomadEnvironment: environment },
 ]));

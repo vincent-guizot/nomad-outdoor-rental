@@ -1,6 +1,6 @@
 /**
  * Aturan harga & sewa bisnis Nomad. Frontend hanya MENAMPILKAN angka yang dihitung di sini.
- * Aturan sewa mengikuti praktik rental outdoor nyata — lihat docs/RENTAL_RESEARCH.md.
+ * Aturan sewa mengikuti praktik rental outdoor nyata — lihat docs/research/RENTAL_RESEARCH.md.
  */
 module.exports = {
   currency: "USD",

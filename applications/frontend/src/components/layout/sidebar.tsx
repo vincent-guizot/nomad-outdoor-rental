@@ -6,12 +6,16 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { useSession } from "@/features/auth/hooks";
 import { cn } from "@/helpers/cn";
 import { useUiStore } from "@/store/ui-store";
 import { isActive, NAV_ITEMS, promoFor } from "./nav-config";
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { user } = useSession();
+  const isAdmin = user?.role === "ADMIN";
+  const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
   const promo = promoFor(pathname);
 
   return (
@@ -21,7 +25,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav aria-label="Main" className="mt-7 space-y-1">
-        {NAV_ITEMS.map((item) => {
+        {visibleItems.map((item) => {
           const active = isActive(pathname, item);
           return (
             <Link

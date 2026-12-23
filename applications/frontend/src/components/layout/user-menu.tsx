@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useId, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import { ChevronDown, CircleHelp, LogIn, LogOut, Moon, ReceiptText, Sun, UserRound } from "lucide-react";
+import { ChevronDown, CircleHelp, LayoutDashboard, LogIn, LogOut, Moon, ReceiptText, Sun, UserRound } from "lucide-react";
 import { useLogout, useSession } from "@/features/auth/hooks";
 import { useClickOutside } from "@/hooks/use-click-outside";
 import { cn } from "@/helpers/cn";
@@ -30,6 +30,7 @@ export function UserMenu() {
   }
 
   const links = [
+    ...(user.role === "ADMIN" ? [{ label: "Admin Console", href: "/admin", icon: LayoutDashboard }] : []),
     { label: "Account", href: "/account", icon: UserRound },
     { label: "Help Center", href: "/help", icon: CircleHelp },
     { label: "Transactions", href: "/transactions", icon: ReceiptText },

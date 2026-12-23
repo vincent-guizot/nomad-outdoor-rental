@@ -2,6 +2,7 @@ import {
   BookOpenText,
   House,
   Layers,
+  LayoutDashboard,
   LayoutGrid,
   ReceiptText,
   ShieldCheck,
@@ -17,6 +18,7 @@ export interface NavItem {
   icon: LucideIcon;
   /** Prefix path lain yang membuat item ini aktif. */
   match?: string[];
+  adminOnly?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -28,6 +30,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Journal", desc: "Stories & guides", href: "/journal", icon: BookOpenText },
   { label: "Transactions", desc: "Orders, rentals & history", href: "/transactions", icon: ReceiptText },
   { label: "About Nomad", desc: "Our mission & values", href: "/about", icon: ShieldCheck },
+  { label: "Admin Console", desc: "Manage gear & orders", href: "/admin", icon: LayoutDashboard, adminOnly: true },
 ];
 
 export function isActive(pathname: string, item: NavItem) {

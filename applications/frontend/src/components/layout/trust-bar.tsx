@@ -1,8 +1,9 @@
 import { NomadIcon } from "@/components/ui/icon";
 import { cn } from "@/helpers/cn";
 
-/** Batas gratis ongkir — samakan dengan nomad-backend/src/config.js (freeShippingThreshold). */
-export const FREE_SHIPPING_THRESHOLD = 50;
+import { FREE_SHIPPING_THRESHOLD } from "@/constants";
+
+export { FREE_SHIPPING_THRESHOLD };
 
 export const TRUST_ITEMS = [
   { icon: "free_shipping", label: "Free Shipping", desc: `On orders over $${FREE_SHIPPING_THRESHOLD}` },

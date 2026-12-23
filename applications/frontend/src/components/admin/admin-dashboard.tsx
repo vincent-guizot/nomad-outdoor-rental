@@ -4,32 +4,49 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  Ban,
   Box,
+  CalendarDays,
+  CheckCircle2,
+  CreditCard,
   DollarSign,
   Edit3,
   ExternalLink,
+  Eye,
   Layers,
+  MapPin,
+  Package,
   PackagePlus,
   ReceiptText,
+  RotateCcw,
   Search,
+  StickyNote,
+  Store,
+  Ticket,
   Trash2,
+  Truck,
   Users,
   X,
 } from "lucide-react";
+import { ProductImage } from "@/components/product/product-image";
 import { QueryState } from "@/components/QueryState";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { Badge, Breadcrumb, PageHeader, Pagination } from "@/components/ui/misc";
 import {
+  useAdminCoupons,
   useAdminOverview,
   useAdminTransactions,
   useAdminUsers,
   useCreateCategory,
+  useCreateCoupon,
   useCreateProduct,
   useDeleteCategory,
+  useDeleteCoupon,
   useDeleteProduct,
   useUpdateAdminTransaction,
   useUpdateCategory,
+  useUpdateCoupon,
   useUpdateProduct,
 } from "@/features/admin/hooks";
 import { useCategories, useProducts } from "@/features/catalog/hooks";
@@ -40,13 +57,47 @@ import { messageFor } from "@/lib/error-messages";
 import { toast } from "@/store/toast-store";
 import type { AdminTransaction, CategoryUpsertInput, ProductUpsertInput } from "@/types/admin";
 import type { Category, Product } from "@/types/catalog";
+import type { DiscountCoupon } from "@/types/checkout";
 
-type AdminTab = "products" | "transactions" | "categories" | "users";
+type AdminTab = "products" | "transactions" | "categories" | "coupons" | "users";
 
 const STATUS_OPTIONS: Record<AdminTransaction["type"], string[]> = {
   order: ["processing", "shipped", "delivered", "returned", "cancelled"],
   rental: ["upcoming", "active", "completed", "cancelled"],
   return: ["requested", "refunded", "cancelled"],
+};
+
+const PAYMENT_STATUS_OPTIONS = ["paid", "pending", "refunded", "void"] as const;
+
+interface QuickAction {
+  status: string;
+  label: string;
+  variant: "dark" | "outline";
+  icon: typeof Truck;
+}
+
+const NEXT_STATUS_ACTIONS: Record<AdminTransaction["type"], Record<string, QuickAction[]>> = {
+  order: {
+    processing: [
+      { status: "shipped", label: "Ship Order", variant: "dark", icon: Truck },
+      { status: "cancelled", label: "Cancel", variant: "outline", icon: Ban },
+    ],
+    shipped: [{ status: "delivered", label: "Mark Delivered", variant: "dark", icon: CheckCircle2 }],
+    delivered: [{ status: "returned", label: "Mark Returned", variant: "outline", icon: RotateCcw }],
+  },
+  rental: {
+    upcoming: [
+      { status: "active", label: "Start Rental", variant: "dark", icon: CheckCircle2 },
+      { status: "cancelled", label: "Cancel", variant: "outline", icon: Ban },
+    ],
+    active: [{ status: "completed", label: "Complete Rental", variant: "dark", icon: CheckCircle2 }],
+  },
+  return: {
+    requested: [
+      { status: "refunded", label: "Issue Refund", variant: "dark", icon: RotateCcw },
+      { status: "cancelled", label: "Cancel", variant: "outline", icon: Ban },
+    ],
+  },
 };
 
 interface ProductFormState {
@@ -122,10 +173,23 @@ export function AdminDashboard() {
   const debouncedTxSearch = useDebouncedValue(txSearch.trim(), 250);
   const [txType, setTxType] = useState("all");
   const [txPage, setTxPage] = useState(1);
+  const [selectedTx, setSelectedTx] = useState<AdminTransaction | null>(null);
+  const [txPaymentDraft, setTxPaymentDraft] = useState("paid");
+  const [txNotesDraft, setTxNotesDraft] = useState("");
 
   // Categories tab state
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
+
+  // Coupons tab state
+  const [editingCoupon, setEditingCoupon] = useState<DiscountCoupon | null>(null);
+  const [couponModalOpen, setCouponModalOpen] = useState(false);
+  const [couponForm, setCouponForm] = useState<{ code: string; type: "percent" | "fixed"; value: string; description: string }>({
+    code: "",
+    type: "percent",
+    value: "10",
+    description: "",
+  });
 
   // Users tab state
   const [userSearch, setUserSearch] = useState("");
@@ -160,6 +224,7 @@ export function AdminDashboard() {
     },
     tab === "users",
   );
+  const couponsQuery = useAdminCoupons(tab === "coupons");
 
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
@@ -168,6 +233,9 @@ export function AdminDashboard() {
   const updateCategory = useUpdateCategory();
   const deleteCategory = useDeleteCategory();
   const updateTransaction = useUpdateAdminTransaction();
+  const createCoupon = useCreateCoupon();
+  const updateCoupon = useUpdateCoupon();
+  const deleteCoupon = useDeleteCoupon();
 
   const categories = categoriesQuery.data ?? [];
   const defaultCategory = categories[0]?.slug ?? "tents";
@@ -315,15 +383,112 @@ export function AdminDashboard() {
     });
   }
 
-  function handleStatusChange(tx: AdminTransaction, nextStatus: string) {
-    if (nextStatus === tx.status) return;
+  function openCreateCoupon() {
+    setEditingCoupon(null);
+    setCouponForm({ code: "", type: "percent", value: "10", description: "" });
+    setCouponModalOpen(true);
+  }
+
+  function openEditCoupon(coupon: DiscountCoupon) {
+    setEditingCoupon(coupon);
+    setCouponForm({
+      code: coupon.code,
+      type: coupon.type,
+      value: String(coupon.value),
+      description: coupon.description ?? "",
+    });
+    setCouponModalOpen(true);
+  }
+
+  function submitCouponForm(e: React.FormEvent) {
+    e.preventDefault();
+    const code = couponForm.code.trim().toUpperCase();
+    const value = Number(couponForm.value);
+    if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+      toast.error("Coupon code must be 3-32 letters, numbers, - or _.");
+      return;
+    }
+    if (Number.isNaN(value) || value <= 0) {
+      toast.error("Enter a discount value greater than 0.");
+      return;
+    }
+    if (couponForm.type === "percent" && value > 100) {
+      toast.error("Percentage discount cannot exceed 100%.");
+      return;
+    }
+    if (editingCoupon) {
+      updateCoupon.mutate(
+        {
+          code: editingCoupon.code,
+          body: {
+            type: couponForm.type,
+            value,
+            description: couponForm.description.trim() || null,
+          },
+        },
+        {
+          onSuccess: (saved) => {
+            toast.success(`Updated coupon ${saved.code}`);
+            setCouponModalOpen(false);
+          },
+          onError: (err) => toast.error(messageFor(err)),
+        },
+      );
+    } else {
+      createCoupon.mutate(
+        {
+          code,
+          type: couponForm.type,
+          value,
+          description: couponForm.description.trim() || null,
+        },
+        {
+          onSuccess: (saved) => {
+            toast.success(`Created coupon ${saved.code}`);
+            setCouponModalOpen(false);
+          },
+          onError: (err) => toast.error(messageFor(err)),
+        },
+      );
+    }
+  }
+
+  function handleDeleteCoupon(coupon: DiscountCoupon) {
+    if (!window.confirm(`Delete coupon "${coupon.code}"?`)) return;
+    deleteCoupon.mutate(coupon.code, {
+      onSuccess: () => toast.success(`Deleted coupon ${coupon.code}`),
+      onError: (err) => toast.error(messageFor(err)),
+    });
+  }
+
+  function openTransactionModal(tx: AdminTransaction) {
+    setSelectedTx(tx);
+    setTxPaymentDraft(tx.paymentStatus);
+    setTxNotesDraft(tx.notes ?? "");
+  }
+
+  function applyTransactionUpdate(
+    tx: AdminTransaction,
+    body: { status?: string; paymentStatus?: string; notes?: string | null },
+    successMessage?: string,
+  ) {
     updateTransaction.mutate(
-      { id: tx.id, body: { status: nextStatus } },
+      { id: tx.id, body },
       {
-        onSuccess: (updated) => toast.success(`Updated ${updated.number} to ${updated.status}`),
+        onSuccess: (updated) => {
+          toast.success(successMessage ?? `Updated ${updated.number} to ${updated.status}`);
+          setSelectedTx((curr) => (curr && curr.id === updated.id ? updated : curr));
+          setTxPaymentDraft(updated.paymentStatus);
+          setTxNotesDraft(updated.notes ?? "");
+        },
         onError: (err) => toast.error(messageFor(err)),
       },
     );
+  }
+
+  function handleStatusChange(tx: AdminTransaction, nextStatus: string) {
+    if (nextStatus === tx.status) return;
+    applyTransactionUpdate(tx, { status: nextStatus });
   }
 
   const overview = overviewQuery.data;
@@ -395,6 +560,7 @@ export function AdminDashboard() {
           { id: "products" as const, label: "Gear & Inventory", icon: Box },
           { id: "transactions" as const, label: "All Transactions", icon: ReceiptText },
           { id: "categories" as const, label: "Categories", icon: Layers },
+          { id: "coupons" as const, label: "Coupons", icon: Ticket },
           { id: "users" as const, label: "Accounts", icon: Users },
         ].map((item) => (
           <button
@@ -578,13 +744,20 @@ export function AdminDashboard() {
                         <th className="px-4 py-3 font-semibold">Total</th>
                         <th className="px-4 py-3 font-semibold">Payment</th>
                         <th className="px-4 py-3 font-semibold">Fulfillment Status</th>
+                        <th className="px-4 py-3 text-right font-semibold">Manage</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
                       {page.items.map((tx) => (
                         <tr key={tx.id} className="transition hover:bg-surface/60">
                           <td className="px-4 py-3">
-                            <div className="font-semibold text-ink">{tx.number}</div>
+                            <button
+                              type="button"
+                              onClick={() => openTransactionModal(tx)}
+                              className="text-left font-semibold text-ink hover:text-brand-700 hover:underline dark:hover:text-brand-300"
+                            >
+                              {tx.number}
+                            </button>
                             <div className="text-xs text-muted">{formatDate(tx.createdAt)}</div>
                           </td>
                           <td className="px-4 py-3">
@@ -637,6 +810,16 @@ export function AdminDashboard() {
                                 </option>
                               ))}
                             </Select>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => openTransactionModal(tx)}
+                              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-xs font-medium text-ink transition hover:border-brand-400 hover:bg-surface"
+                              aria-label={`Manage ${tx.number}`}
+                            >
+                              <Eye size={14} /> Manage
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -705,7 +888,76 @@ export function AdminDashboard() {
         </section>
       )}
 
-      {/* TAB 4: ACCOUNTS */}
+      {/* TAB 4: COUPONS CRUD */}
+      {tab === "coupons" && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">Manage promotional discount vouchers stored in the database and shown in the Cart.</p>
+            <Button onClick={openCreateCoupon} size="sm" variant="primary">
+              <Ticket size={16} /> Add Coupon
+            </Button>
+          </div>
+          <QueryState query={couponsQuery} isEmpty={(list) => list.length === 0} empty={{ title: "No coupons configured" }}>
+            {(list) => (
+              <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-card">
+                <table className="w-full min-w-[640px] text-left text-sm">
+                  <thead className="border-b border-line bg-surface text-xs uppercase tracking-wider text-muted">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Code</th>
+                      <th className="px-4 py-3 font-semibold">Type</th>
+                      <th className="px-4 py-3 font-semibold">Value</th>
+                      <th className="px-4 py-3 font-semibold">Description</th>
+                      <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {list.map((coupon) => (
+                      <tr key={coupon.code} className="transition hover:bg-surface/60">
+                        <td className="px-4 py-3">
+                          <span className="rounded bg-surface px-2.5 py-1 font-mono text-xs font-bold text-ink ring-1 ring-line">
+                            {coupon.code}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge tone={coupon.type === "percent" ? "brand" : "info"}>
+                            {coupon.type === "percent" ? "Percent" : "Fixed USD"}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 font-semibold tabular-nums text-ink">
+                          {coupon.type === "percent" ? `${coupon.value}%` : formatMoney(coupon.value)}
+                        </td>
+                        <td className="px-4 py-3 text-muted">{coupon.description ?? "—"}</td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditCoupon(coupon)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-card text-ink transition hover:border-brand-400"
+                              aria-label={`Edit ${coupon.code}`}
+                            >
+                              <Edit3 size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCoupon(coupon)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-card text-destructive transition hover:bg-destructive-light"
+                              aria-label={`Delete ${coupon.code}`}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </QueryState>
+        </section>
+      )}
+
+      {/* TAB 5: ACCOUNTS */}
       {tab === "users" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -1034,6 +1286,362 @@ export function AdminDashboard() {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* COUPON CREATE / EDIT MODAL */}
+      {couponModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={editingCoupon ? "Edit coupon" : "Add coupon"}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-lift">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h2 className="text-lg font-bold text-ink">
+                {editingCoupon ? `Edit "${editingCoupon.code}"` : "New Discount Coupon"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCouponModalOpen(false)}
+                aria-label="Close modal"
+                className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={submitCouponForm} className="mt-4 space-y-3.5">
+              <Field label="Coupon code *" htmlFor="coupon-code">
+                <Input
+                  id="coupon-code"
+                  required
+                  disabled={!!editingCoupon}
+                  value={couponForm.code}
+                  onChange={(e) => setCouponForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
+                  placeholder="CAMP20"
+                  className="font-mono uppercase"
+                />
+              </Field>
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <Field label="Discount type *" htmlFor="coupon-type">
+                  <Select
+                    id="coupon-type"
+                    className="w-full"
+                    value={couponForm.type}
+                    onChange={(e) => setCouponForm((f) => ({ ...f, type: e.target.value as "percent" | "fixed" }))}
+                  >
+                    <option value="percent">Percent (%)</option>
+                    <option value="fixed">Fixed (USD)</option>
+                  </Select>
+                </Field>
+                <Field label={couponForm.type === "percent" ? "Percent (1–100) *" : "Amount (USD) *"} htmlFor="coupon-value">
+                  <Input
+                    id="coupon-value"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    max={couponForm.type === "percent" ? "100" : "10000"}
+                    required
+                    value={couponForm.value}
+                    onChange={(e) => setCouponForm((f) => ({ ...f, value: e.target.value }))}
+                  />
+                </Field>
+              </div>
+              <Field label="Description" htmlFor="coupon-desc">
+                <Input
+                  id="coupon-desc"
+                  value={couponForm.description}
+                  onChange={(e) => setCouponForm((f) => ({ ...f, description: e.target.value }))}
+                  placeholder="20% off camping & expedition gear"
+                />
+              </Field>
+              <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
+                <Button type="button" variant="outline" onClick={() => setCouponModalOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="dark"
+                  loading={createCoupon.isPending || updateCoupon.isPending}
+                >
+                  {editingCoupon ? "Save Coupon" : "Create Coupon"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TRANSACTION DETAIL & STATUS ACTION MODAL */}
+      {selectedTx && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Manage transaction ${selectedTx.number}`}
+        >
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-card p-6 shadow-lift">
+            <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-bold text-ink">{selectedTx.number}</h2>
+                  <Badge
+                    tone={
+                      selectedTx.type === "rental"
+                        ? "info"
+                        : selectedTx.type === "return"
+                          ? "warning"
+                          : "brand"
+                    }
+                  >
+                    {selectedTx.type}
+                  </Badge>
+                  <Badge tone={selectedTx.display.tone}>{selectedTx.display.label}</Badge>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Placed on {formatDate(selectedTx.createdAt)} · Current status:{" "}
+                  <span className="font-semibold capitalize text-ink">{selectedTx.status}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedTx(null)}
+                aria-label="Close transaction modal"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* One-click next-status action bar */}
+            {(NEXT_STATUS_ACTIONS[selectedTx.type]?.[selectedTx.status] ?? []).length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3.5">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted">Quick Actions</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {(NEXT_STATUS_ACTIONS[selectedTx.type]?.[selectedTx.status] ?? []).map((action) => (
+                    <Button
+                      key={action.status}
+                      type="button"
+                      size="sm"
+                      variant={action.variant}
+                      loading={updateTransaction.isPending}
+                      onClick={() => applyTransactionUpdate(selectedTx, { status: action.status })}
+                    >
+                      <action.icon size={15} /> {action.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Customer & Delivery / Payment */}
+            <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
+              <div className="rounded-xl border border-line bg-surface/50 p-4 text-sm">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                  {selectedTx.shippingAddress ? <MapPin size={13} /> : <Store size={13} />}
+                  Customer & {selectedTx.shippingAddress ? "Shipping" : "Pickup"}
+                </p>
+                <p className="font-semibold text-ink">{selectedTx.customer.name}</p>
+                <p className="text-xs text-muted">
+                  {selectedTx.customer.email} · {selectedTx.customer.role}
+                </p>
+                {selectedTx.shippingAddress ? (
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
+                    {selectedTx.shippingAddress.name} ({selectedTx.shippingAddress.phone})
+                    <br />
+                    {selectedTx.shippingAddress.address}
+                    <br />
+                    {selectedTx.shippingAddress.city} {selectedTx.shippingAddress.postalCode},{" "}
+                    {selectedTx.shippingAddress.country}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-xs text-muted">Store Pick-up · Nomad Denver Flagship</p>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-line bg-surface/50 p-4 text-sm">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                  <CreditCard size={13} /> Payment & Totals
+                </p>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="capitalize text-muted">{selectedTx.paymentMethod.replace("_", " ")}</span>
+                  <Badge
+                    tone={
+                      selectedTx.paymentStatus === "paid"
+                        ? "success"
+                        : selectedTx.paymentStatus === "pending"
+                          ? "warning"
+                          : "neutral"
+                    }
+                  >
+                    {selectedTx.paymentStatus}
+                  </Badge>
+                </div>
+                {selectedTx.payment?.last4 && (
+                  <p className="mt-1 font-mono text-xs text-muted">•••• {selectedTx.payment.last4}</p>
+                )}
+                <dl className="mt-2.5 space-y-1 border-t border-line pt-2 text-xs">
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Subtotal</dt>
+                    <dd className="tabular-nums text-ink">{formatMoney(selectedTx.subtotal)}</dd>
+                  </div>
+                  {selectedTx.discount !== 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted">Discount {selectedTx.discountCode ? `(${selectedTx.discountCode})` : ""}</dt>
+                      <dd className="tabular-nums text-ink">-{formatMoney(Math.abs(selectedTx.discount))}</dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Shipping</dt>
+                    <dd className="tabular-nums text-ink">{selectedTx.shipping ? formatMoney(selectedTx.shipping) : "Free"}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Tax</dt>
+                    <dd className="tabular-nums text-ink">{formatMoney(selectedTx.tax)}</dd>
+                  </div>
+                  <div className="flex justify-between border-t border-line pt-1.5 text-sm font-bold">
+                    <dt className="text-ink">Total</dt>
+                    <dd className="tabular-nums text-ink">{formatSignedMoney(selectedTx.total)}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            {/* Rental details */}
+            {selectedTx.rental && (
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface/60 px-4 py-3 text-xs">
+                <div className="flex items-center gap-2">
+                  <CalendarDays size={15} className="text-brand-600" />
+                  <span className="font-semibold text-ink">
+                    {formatDate(selectedTx.rental.pickupDate)} → {formatDate(selectedTx.rental.returnDate)}
+                  </span>
+                  <span className="text-muted">({selectedTx.rental.days} nights)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge tone="neutral">{selectedTx.rental.deliveryMethod ?? "pickup"}</Badge>
+                  {selectedTx.rental.depositWaived ? (
+                    <Badge tone="success">Deposit waived</Badge>
+                  ) : selectedTx.rental.deposit ? (
+                    <Badge tone="warning">Deposit {formatMoney(selectedTx.rental.deposit)}</Badge>
+                  ) : null}
+                </div>
+              </div>
+            )}
+
+            {/* Reason (return) */}
+            {selectedTx.reason && (
+              <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-line bg-surface/60 px-4 py-3 text-xs">
+                <StickyNote size={15} className="mt-0.5 shrink-0 text-muted" />
+                <div>
+                  <span className="font-semibold text-ink">Return reason: </span>
+                  <span className="text-muted">{selectedTx.reason}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Items list */}
+            <div className="mt-4 overflow-hidden rounded-xl border border-line">
+              <div className="flex items-center gap-2 border-b border-line bg-surface/60 px-4 py-2.5 text-xs font-semibold text-ink">
+                <Package size={14} className="text-brand-600" />
+                Items ({selectedTx.itemCount})
+              </div>
+              <ul className="divide-y divide-line">
+                {selectedTx.items.map((item, idx) => (
+                  <li key={`${item.productId}-${idx}`} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface ring-1 ring-line">
+                      <ProductImage
+                        src={item.image}
+                        alt={item.name}
+                        category="tents"
+                        sizes="48px"
+                      />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink">{item.name}</p>
+                      <p className="text-xs text-muted">
+                        Qty {item.qty} × {formatMoney(item.price)}
+                        {item.size ? ` · Size ${item.size}` : ""}
+                        {item.color ? ` · ${item.color}` : ""}
+                      </p>
+                    </div>
+                    <span className="text-sm font-semibold tabular-nums text-ink">
+                      {formatMoney(item.price * item.qty)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Manual status, payment status & admin notes */}
+            <div className="mt-4 space-y-3 rounded-xl border border-line bg-surface/40 p-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Fulfillment Status" htmlFor="tx-modal-status">
+                  <Select
+                    id="tx-modal-status"
+                    className="h-10 w-full text-sm capitalize"
+                    value={selectedTx.status}
+                    disabled={updateTransaction.isPending}
+                    onChange={(e) => handleStatusChange(selectedTx, e.target.value)}
+                  >
+                    {STATUS_OPTIONS[selectedTx.type].map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="Payment Status" htmlFor="tx-modal-payment">
+                  <Select
+                    id="tx-modal-payment"
+                    className="h-10 w-full text-sm capitalize"
+                    value={txPaymentDraft}
+                    disabled={updateTransaction.isPending}
+                    onChange={(e) => setTxPaymentDraft(e.target.value)}
+                  >
+                    {PAYMENT_STATUS_OPTIONS.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+              <Field label="Order / Admin Notes" htmlFor="tx-modal-notes">
+                <textarea
+                  id="tx-modal-notes"
+                  rows={2}
+                  className="field min-h-[68px] py-2 text-sm"
+                  value={txNotesDraft}
+                  onChange={(e) => setTxNotesDraft(e.target.value)}
+                  placeholder="Optional internal note or tracking detail…"
+                />
+              </Field>
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <Button type="button" variant="outline" size="sm" onClick={() => setSelectedTx(null)}>
+                  Close
+                </Button>
+                <Button
+                  type="button"
+                  variant="dark"
+                  size="sm"
+                  loading={updateTransaction.isPending}
+                  onClick={() =>
+                    applyTransactionUpdate(
+                      selectedTx,
+                      {
+                        paymentStatus: txPaymentDraft,
+                        notes: txNotesDraft.trim() || null,
+                      },
+                      `Saved updates for ${selectedTx.number}`,
+                    )
+                  }
+                >
+                  Save Payment & Notes
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       )}

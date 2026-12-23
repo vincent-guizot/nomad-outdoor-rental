@@ -30,7 +30,7 @@ function command(...args) {
 test("Sequelize CLI setup, repeat seed, legacy adoption, rollback, and seed undo", async () => {
   await migrateDown(db, { steps: Infinity });
   command("setup");
-  assert.equal((await db.one('SELECT count(*) AS count FROM "SequelizeMeta"')).count, 5);
+  assert.equal((await db.one('SELECT count(*) AS count FROM "SequelizeMeta"')).count, 6);
   const snapshot = await db.one("SELECT count(*) AS count, min(id::text) AS first_id FROM users");
   assert.ok(snapshot.count > 0);
   command("create");
@@ -41,12 +41,14 @@ test("Sequelize CLI setup, repeat seed, legacy adoption, rollback, and seed undo
   await db.query('DROP TABLE "SequelizeMeta"');
   await db.query("CREATE TABLE IF NOT EXISTS schema_migrations (version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
   await db.query("TRUNCATE schema_migrations");
-  for (const { version } of listMigrations()) await db.query("INSERT INTO schema_migrations (version) VALUES ($1)", [version]);
+  for (const { version } of listMigrations().filter((m) => m.version !== m.file)) {
+    await db.query("INSERT INTO schema_migrations (version) VALUES ($1)", [version]);
+  }
   command("migrate");
   assert.deepEqual(await db.one("SELECT count(*) AS count, min(id::text) AS first_id FROM users"), snapshot);
-  assert.equal((await db.one('SELECT count(*) AS count FROM "SequelizeMeta"')).count, 5);
+  assert.equal((await db.one('SELECT count(*) AS count FROM "SequelizeMeta"')).count, 6);
   command("status");
-  command("rollback", "3");
+  command("rollback", "4");
   assert.equal((await db.one("SELECT data_type FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'id'")).data_type, "integer");
   command("migrate");
   assert.deepEqual(await db.one("SELECT count(*) AS count, min(id::text) AS first_id FROM users"), snapshot);
@@ -54,6 +56,7 @@ test("Sequelize CLI setup, repeat seed, legacy adoption, rollback, and seed undo
   assert.deepEqual(await db.one("SELECT count(*) AS count, min(id::text) AS first_id FROM users"), snapshot);
   command("seed-undo");
   assert.equal((await db.one("SELECT count(*) AS count FROM users")).count, 0);
+  await db.query("DROP TABLE IF EXISTS schema_migrations");
 });
 
 test("CLI refuses invalid rollback counts and destructive production commands", () => {

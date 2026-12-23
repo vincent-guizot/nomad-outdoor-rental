@@ -114,6 +114,34 @@ const adminUsersQuery = listQuery(["-createdAt", "createdAt", "name", "-name"]).
   role: z.enum(["ADMIN", "MEMBER"]).optional(),
 });
 
+const couponCodePattern = /^[A-Z0-9_-]{3,32}$/;
+
+const couponParams = z.object({
+  code: z.string().trim().transform((v) => v.toUpperCase()).pipe(z.string().regex(couponCodePattern, { error: "Coupon code must be 3-32 uppercase letters, numbers, - or _" })),
+});
+
+const createCouponBody = z
+  .object({
+    code: z.string().trim().transform((v) => v.toUpperCase()).pipe(z.string().regex(couponCodePattern, { error: "Coupon code must be 3-32 uppercase letters, numbers, - or _" })),
+    type: z.enum(["percent", "fixed"]),
+    value: z.coerce.number().positive({ error: "Value must be greater than 0" }).max(10000),
+    description: z.string().trim().max(200).nullable().optional(),
+  })
+  .refine((data) => data.type !== "percent" || data.value <= 100, {
+    path: ["value"],
+    message: "Percentage discount cannot exceed 100%",
+  });
+
+const updateCouponBody = z
+  .object({
+    type: z.enum(["percent", "fixed"]).optional(),
+    value: z.coerce.number().positive({ error: "Value must be greater than 0" }).max(10000).optional(),
+    description: z.string().trim().max(200).nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update",
+  });
+
 module.exports = {
   createProductBody,
   updateProductBody,
@@ -123,4 +151,7 @@ module.exports = {
   adminTransactionsQuery,
   updateTransactionBody,
   adminUsersQuery,
+  couponParams,
+  createCouponBody,
+  updateCouponBody,
 };

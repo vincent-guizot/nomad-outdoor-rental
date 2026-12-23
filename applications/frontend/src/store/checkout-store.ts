@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Address, PaymentMethodId, ShippingMethodId } from "@/types/checkout";
 
-export const EMPTY_ADDRESS: Address = { name: "", phone: "", address: "", city: "", postalCode: "", country: "United States" };
+export const EMPTY_ADDRESS: Address = { name: "", phone: "", address: "", city: "", postalCode: "", country: "Indonesia" };
 
 export interface CardDraft {
   number: string;
@@ -13,6 +13,7 @@ export interface CardDraft {
 
 interface CheckoutState {
   address: Address;
+  saveAddress: boolean;
   shippingMethod: ShippingMethodId;
   deliveryMethod: "delivery" | "pickup";
   paymentMethod: PaymentMethodId;
@@ -27,6 +28,7 @@ interface CheckoutState {
 
 const initial = {
   address: EMPTY_ADDRESS,
+  saveAddress: true,
   shippingMethod: "standard" as ShippingMethodId,
   deliveryMethod: "delivery" as const,
   paymentMethod: "card" as PaymentMethodId,
@@ -36,7 +38,10 @@ const initial = {
   card: { number: "", name: "", expiry: "", cvv: "" },
 };
 
-/** Data checkout antar langkah (Shipping → Payment → Review), disimpan di sessionStorage. */
+/**
+ * Draft form checkout antar langkah dalam satu tab (sessionStorage).
+ * Alamat tersimpan disimpan dan diambil dari database via API `/addresses`.
+ */
 export const useCheckoutStore = create<CheckoutState>()(
   persist(
     (set) => ({
@@ -49,6 +54,7 @@ export const useCheckoutStore = create<CheckoutState>()(
       storage: createJSONStorage(() => sessionStorage),
       partialize: (s) => ({
         address: s.address,
+        saveAddress: s.saveAddress,
         shippingMethod: s.shippingMethod,
         deliveryMethod: s.deliveryMethod,
         paymentMethod: s.paymentMethod,

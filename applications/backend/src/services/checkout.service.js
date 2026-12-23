@@ -42,12 +42,13 @@ const lineFrom = (product, qty, price, extra = {}) => ({
 
 function createCheckoutService(db) {
   return {
-    options: () => ({
+    options: async () => ({
       paymentMethods: pricing.paymentMethods,
       shippingMethods: Object.entries(pricing.shippingMethods).map(([id, m]) => ({ id, ...m })),
       freeShippingThreshold: pricing.freeShippingThreshold,
       rentalDurationDiscounts: pricing.rental.durationDiscounts,
       rentalPolicy: rentalPolicy(),
+      discountCodes: await discountCodes(db),
     }),
 
     async availability(productId, { from, to }) {

@@ -58,6 +58,25 @@ class AdminController {
   listUsers(req) {
     return this.service.listUsers(parse(s.adminUsersQuery, req.query));
   }
+
+  listCoupons() {
+    return this.service.listCoupons();
+  }
+
+  createCoupon(req) {
+    return this.service.createCoupon(parse(s.createCouponBody, req.body));
+  }
+
+  updateCoupon(req) {
+    return this.service.updateCoupon(
+      parse(s.couponParams, req.params).code,
+      parse(s.updateCouponBody, req.body),
+    );
+  }
+
+  deleteCoupon(req) {
+    return this.service.deleteCoupon(parse(s.couponParams, req.params).code);
+  }
 }
 
 module.exports = { AdminController };

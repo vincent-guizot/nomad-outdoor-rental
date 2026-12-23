@@ -222,8 +222,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -354,8 +354,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -587,8 +587,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -962,8 +962,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -1120,8 +1120,348 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
+                      }
+                    ]
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 100kb",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "JSON body exceeds 100kb",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; use requestId when reporting it",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unexpected server error; use requestId when reporting it",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "source": {
+                    "default": "site",
+                    "type": "string",
+                    "maxLength": 30
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              },
+              "example": {
+                "email": "alex@example.com",
+                "source": "site"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/addresses": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "List saved addresses",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation ID echoed in the response",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "-name",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          }
+        ],
+        "operationId": "get__addresses",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAddressListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field, date, identifier, query or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid field, date, identifier, query or malformed JSON",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "path": "field",
+                        "message": "Invalid input value"
+                      }
+                    ]
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Missing, invalid or expired credentials",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; use requestId when reporting it",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unexpected server error; use requestId when reporting it",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Save address",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation ID echoed in the response",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "operationId": "post__addresses",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAddressResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field, date, identifier, query or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid field, date, identifier, query or malformed JSON",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -1222,24 +1562,501 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
-                  "source": {
-                    "default": "site",
+                  "name": {
                     "type": "string",
-                    "maxLength": 30
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "pattern": "^[+\\d][\\d\\s-]{6,}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 240
+                  },
+                  "city": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "postalCode": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9 -]{3,10}$"
+                  },
+                  "country": {
+                    "default": "Indonesia",
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "isDefault": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
-                  "email"
+                  "name",
+                  "phone",
+                  "address",
+                  "city",
+                  "postalCode"
                 ]
               },
               "example": {
-                "email": "alex@example.com",
-                "source": "site"
+                "label": "Home",
+                "name": "Alex Explorer",
+                "phone": "+628123456789",
+                "address": "10 Trail Street",
+                "city": "Jakarta",
+                "postalCode": "12345",
+                "country": "Indonesia",
+                "isDefault": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/addresses/{id}": {
+      "patch": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Update saved address",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Address UUID",
+            "example": "1"
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation ID echoed in the response",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "operationId": "patch__addresses_id",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAddressResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field, date, identifier, query or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid field, date, identifier, query or malformed JSON",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "path": "field",
+                        "message": "Invalid input value"
+                      }
+                    ]
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Missing, invalid or expired credentials",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource missing or belongs to another user",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Resource missing or belongs to another user",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 100kb",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "JSON body exceeds 100kb",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; use requestId when reporting it",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unexpected server error; use requestId when reporting it",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "pattern": "^[+\\d][\\d\\s-]{6,}$"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 240
+                  },
+                  "city": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "postalCode": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9 -]{3,10}$"
+                  },
+                  "country": {
+                    "default": "Indonesia",
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "isDefault": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "label": "Office",
+                "city": "Bandung",
+                "isDefault": true
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Delete saved address",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Address UUID",
+            "example": "1"
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation ID echoed in the response",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "operationId": "delete__addresses_id",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field, date, identifier, query or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid field, date, identifier, query or malformed JSON",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "path": "field",
+                        "message": "Invalid input value"
+                      }
+                    ]
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Missing, invalid or expired credentials",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource missing or belongs to another user",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Resource missing or belongs to another user",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; use requestId when reporting it",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unexpected server error; use requestId when reporting it",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
               }
             }
           }
@@ -1307,38 +2124,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -1538,8 +2327,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -1724,8 +2513,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -1850,6 +2639,7 @@
           "Auth"
         ],
         "summary": "Logout",
+        "description": "Revokes the supplied refreshToken, or all refresh tokens for the authenticated user when omitted. Always returns HTTP 200 with data: null.",
         "parameters": [
           {
             "name": "X-Request-Id",
@@ -1863,7 +2653,12 @@
           }
         ],
         "operationId": "post__auth_logout",
-        "security": [],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -1905,38 +2700,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -2186,8 +2953,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -2217,6 +2984,34 @@
                   "meta": null,
                   "error": {
                     "code": "UNAUTHORIZED",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource missing or belongs to another user",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Resource missing or belongs to another user",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "NOT_FOUND",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -2393,8 +3188,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -2525,8 +3320,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -2903,8 +3698,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -2989,7 +3784,7 @@
                   "data": null,
                   "meta": null,
                   "error": {
-                    "code": "CART_EMPTY",
+                    "code": "UNPROCESSABLE",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -3226,8 +4021,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -3476,8 +4271,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -3658,8 +4453,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -3811,8 +4606,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -3953,7 +4748,7 @@
                   "data": null,
                   "meta": null,
                   "error": {
-                    "code": "CART_EMPTY",
+                    "code": "UNPROCESSABLE",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -4128,8 +4923,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -4399,8 +5194,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -4603,38 +5398,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -4744,38 +5511,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -4959,38 +5698,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -5146,38 +5857,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -5321,38 +6004,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -5680,38 +6335,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -5821,38 +6448,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -6001,38 +6600,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -6213,38 +6784,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -6427,38 +6970,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -6630,38 +7145,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -6771,38 +7258,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -6939,38 +7398,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -7042,34 +7473,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckoutOptionsResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
-                  },
-                  "requestId": "req_example"
                 }
               }
             }
@@ -7197,38 +7600,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -7360,8 +7735,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -7474,7 +7849,7 @@
                   "data": null,
                   "meta": null,
                   "error": {
-                    "code": "CART_EMPTY",
+                    "code": "UNPROCESSABLE",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -7780,8 +8155,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -7894,7 +8269,7 @@
                   "data": null,
                   "meta": null,
                   "error": {
-                    "code": "CART_EMPTY",
+                    "code": "UNPROCESSABLE",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -8257,38 +8632,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -8398,38 +8745,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -8601,38 +8920,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -8776,38 +9067,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -8951,38 +9214,10 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
-                  },
-                  "requestId": "req_example"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
                   },
                   "requestId": "req_example"
                 }
@@ -9054,34 +9289,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PostSummaryListResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Missing, invalid or expired credentials",
-                  "data": null,
-                  "meta": null,
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "details": []
-                  },
-                  "requestId": "req_example"
                 }
               }
             }
@@ -9257,8 +9464,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -9407,8 +9614,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -9552,8 +9759,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -9697,8 +9904,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -9870,8 +10077,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -9956,7 +10163,7 @@
                   "data": null,
                   "meta": null,
                   "error": {
-                    "code": "CART_EMPTY",
+                    "code": "UNPROCESSABLE",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -10072,8 +10279,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -10186,7 +10393,7 @@
                   "data": null,
                   "meta": null,
                   "error": {
-                    "code": "CART_EMPTY",
+                    "code": "UNPROCESSABLE",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -10444,8 +10651,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -10771,9 +10978,6 @@
                   "specs": {
                     "default": {},
                     "type": "object",
-                    "propertyNames": {
-                      "type": "string"
-                    },
                     "additionalProperties": {
                       "anyOf": [
                         {
@@ -10927,8 +11131,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -11246,9 +11450,6 @@
                   },
                   "specs": {
                     "type": "object",
-                    "propertyNames": {
-                      "type": "string"
-                    },
                     "additionalProperties": {
                       "anyOf": [
                         {
@@ -11383,8 +11584,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -11574,8 +11775,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -11863,8 +12064,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -12138,8 +12339,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -12436,8 +12637,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -12610,8 +12811,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -12810,8 +13011,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -12952,7 +13153,7 @@
                   "data": null,
                   "meta": null,
                   "error": {
-                    "code": "CART_EMPTY",
+                    "code": "UNPROCESSABLE",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -13165,8 +13366,8 @@
                     "code": "VALIDATION_ERROR",
                     "details": [
                       {
-                        "path": "limit",
-                        "message": "Must be at most 100"
+                        "path": "field",
+                        "message": "Invalid input value"
                       }
                     ]
                   },
@@ -13224,6 +13425,977 @@
                   "meta": null,
                   "error": {
                     "code": "FORBIDDEN",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; use requestId when reporting it",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unexpected server error; use requestId when reporting it",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          }
+        },
+        "description": "Requires the ADMIN role."
+      }
+    },
+    "/admin/coupons": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List discount coupons",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation ID echoed in the response",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "-name",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          }
+        ],
+        "operationId": "get__admin_coupons",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field, date, identifier, query or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid field, date, identifier, query or malformed JSON",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "path": "field",
+                        "message": "Invalid input value"
+                      }
+                    ]
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Missing, invalid or expired credentials",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires ADMIN role",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Requires ADMIN role",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; use requestId when reporting it",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unexpected server error; use requestId when reporting it",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          }
+        },
+        "description": "Requires the ADMIN role."
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Create discount coupon",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation ID echoed in the response",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "operationId": "post__admin_coupons",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field, date, identifier, query or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid field, date, identifier, query or malformed JSON",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "path": "field",
+                        "message": "Invalid input value"
+                      }
+                    ]
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Missing, invalid or expired credentials",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires ADMIN role",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Requires ADMIN role",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate email/slug, category in use, insufficient stock or unavailable rental",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Duplicate email/slug, category in use, insufficient stock or unavailable rental",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "CONFLICT",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 100kb",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "JSON body exceeds 100kb",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; use requestId when reporting it",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unexpected server error; use requestId when reporting it",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "percent",
+                      "fixed"
+                    ]
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10000
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "type",
+                  "value"
+                ]
+              },
+              "example": {
+                "code": "SUMMER10",
+                "type": "percent",
+                "value": 10,
+                "description": "10% off summer gear"
+              }
+            }
+          }
+        },
+        "description": "Requires the ADMIN role."
+      }
+    },
+    "/admin/coupons/{code}": {
+      "patch": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Update discount coupon",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Uppercase coupon code",
+            "example": "NOMAD10"
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation ID echoed in the response",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "operationId": "patch__admin_coupons_code",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field, date, identifier, query or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid field, date, identifier, query or malformed JSON",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "path": "field",
+                        "message": "Invalid input value"
+                      }
+                    ]
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Missing, invalid or expired credentials",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires ADMIN role",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Requires ADMIN role",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource missing or belongs to another user",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Resource missing or belongs to another user",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body exceeds 100kb",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "JSON body exceeds 100kb",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "BAD_REQUEST",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Empty cart, invalid discount or forbidden transaction transition",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Empty cart, invalid discount or forbidden transaction transition",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "UNPROCESSABLE",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error; use requestId when reporting it",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unexpected server error; use requestId when reporting it",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "percent",
+                      "fixed"
+                    ]
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10000
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "value": 15,
+                "description": "15% off summer gear"
+              }
+            }
+          }
+        },
+        "description": "Requires the ADMIN role."
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Delete discount coupon",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Uppercase coupon code",
+            "example": "NOMAD10"
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation ID echoed in the response",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "operationId": "delete__admin_coupons_code",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field, date, identifier, query or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid field, date, identifier, query or malformed JSON",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "details": [
+                      {
+                        "path": "field",
+                        "message": "Invalid input value"
+                      }
+                    ]
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Missing, invalid or expired credentials",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires ADMIN role",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Requires ADMIN role",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "details": []
+                  },
+                  "requestId": "req_example"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource missing or belongs to another user",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Resource missing or belongs to another user",
+                  "data": null,
+                  "meta": null,
+                  "error": {
+                    "code": "NOT_FOUND",
                     "details": []
                   },
                   "requestId": "req_example"
@@ -13792,7 +14964,7 @@
           "createdAt",
           "updatedAt"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Category": {
         "type": "object",
@@ -13809,7 +14981,10 @@
             "type": "string"
           },
           "icon": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "tagline": {
             "type": [
@@ -13837,7 +15012,7 @@
           "tagline",
           "image"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Activity": {
         "type": "object",
@@ -13854,7 +15029,10 @@
             "type": "string"
           },
           "icon": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "description": {
             "type": [
@@ -13875,7 +15053,7 @@
           "icon",
           "description"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Feature": {
         "type": "object",
@@ -13892,7 +15070,10 @@
             "type": "string"
           },
           "icon": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "productCount": {
             "type": "integer",
@@ -13906,7 +15087,7 @@
           "name",
           "icon"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Product": {
         "type": "object",
@@ -13941,10 +15122,7 @@
             ]
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "price": {
             "type": "number"
@@ -14038,9 +15216,6 @@
           },
           "specs": {
             "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
             "additionalProperties": {
               "type": [
                 "string",
@@ -14070,7 +15245,7 @@
                 "title",
                 "text"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "included": {
@@ -14152,7 +15327,7 @@
           "createdAt",
           "updatedAt"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "ProductDetail": {
         "type": "object",
@@ -14187,10 +15362,7 @@
             ]
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "price": {
             "type": "number"
@@ -14284,9 +15456,6 @@
           },
           "specs": {
             "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
             "additionalProperties": {
               "type": [
                 "string",
@@ -14316,7 +15485,7 @@
                 "title",
                 "text"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "included": {
@@ -14403,7 +15572,7 @@
                 "order",
                 "isPrimary"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "categoryInfo": {
@@ -14436,7 +15605,7 @@
                 "stars",
                 "count"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "activityInfo": {
@@ -14492,7 +15661,7 @@
           "activityInfo",
           "featureInfo"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Collection": {
         "type": "object",
@@ -14541,7 +15710,7 @@
           "image",
           "productCount"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Author": {
         "type": "object",
@@ -14558,7 +15727,10 @@
             "type": "string"
           },
           "avatar": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bio": {
             "type": [
@@ -14579,7 +15751,7 @@
           "avatar",
           "bio"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "JournalCategory": {
         "type": "object",
@@ -14596,7 +15768,10 @@
             "type": "string"
           },
           "label": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "articleCount": {
             "type": "integer",
@@ -14610,7 +15785,7 @@
           "name",
           "label"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "PostSummary": {
         "type": "object",
@@ -14633,7 +15808,10 @@
             "type": "string"
           },
           "topic": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "authorId": {
             "anyOf": [
@@ -14659,7 +15837,10 @@
             "maximum": 9007199254740991
           },
           "cover": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "featured": {
             "type": "boolean"
@@ -14726,7 +15907,7 @@
           "author",
           "categoryInfo"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "PostBlock": {
         "oneOf": [
@@ -14749,7 +15930,7 @@
               "type",
               "text"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           {
             "type": "object",
@@ -14770,7 +15951,7 @@
               "src",
               "alt"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           {
             "type": "object",
@@ -14790,7 +15971,7 @@
               "type",
               "images"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           }
         ]
       },
@@ -14815,7 +15996,10 @@
             "type": "string"
           },
           "topic": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "authorId": {
             "anyOf": [
@@ -14841,7 +16025,10 @@
             "maximum": 9007199254740991
           },
           "cover": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "featured": {
             "type": "boolean"
@@ -14929,7 +16116,7 @@
           "related",
           "gear"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "DiscountTier": {
         "type": "object",
@@ -14947,7 +16134,7 @@
           "minDays",
           "percent"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "RentalPolicy": {
         "type": "object",
@@ -14994,7 +16181,7 @@
               "premiumFromRetail",
               "waivedForMembers"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "lateFee": {
             "type": "object",
@@ -15010,7 +16197,7 @@
               "flat",
               "plusNightlyRate"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "cleaningFeeMax": {
             "type": "number"
@@ -15039,7 +16226,7 @@
               "daysBefore",
               "feeNights"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "pickupWindow": {
             "type": "string"
@@ -15060,7 +16247,7 @@
           "pickupWindow",
           "earlyReturnRefund"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "OrderSummary": {
         "type": "object",
@@ -15132,7 +16319,7 @@
           "amountToFreeShipping",
           "eligibleForFreeShipping"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "RentalSummary": {
         "type": "object",
@@ -15209,7 +16396,7 @@
           "currency",
           "discountTiers"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CartItem": {
         "type": "object",
@@ -15259,7 +16446,7 @@
           "color",
           "size"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "RentalCartItem": {
         "type": "object",
@@ -15295,7 +16482,7 @@
           "qty",
           "product"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Address": {
         "type": "object",
@@ -15327,7 +16514,107 @@
           "postalCode",
           "country"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
+      },
+      "UserAddress": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "example": "2026-12-02T00:00:00Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+            "example": "2026-12-02T00:00:00Z"
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "address",
+          "city",
+          "postalCode",
+          "country",
+          "id",
+          "userId",
+          "label",
+          "isDefault",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Coupon": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "percent",
+              "fixed"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "type",
+          "value",
+          "description"
+        ],
+        "additionalProperties": false
       },
       "Payment": {
         "type": "object",
@@ -15339,7 +16626,13 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "refunded",
+              "void"
+            ]
           },
           "brand": {
             "type": "string"
@@ -15355,7 +16648,7 @@
           "method",
           "status"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "OrderLine": {
         "type": "object",
@@ -15418,7 +16711,7 @@
           "color",
           "size"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Order": {
         "type": "object",
@@ -15445,10 +16738,28 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "returned",
+              "upcoming",
+              "active",
+              "completed",
+              "requested",
+              "refunded",
+              "cancelled"
+            ]
           },
           "paymentStatus": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "refunded",
+              "void"
+            ]
           },
           "items": {
             "type": "array",
@@ -15472,9 +16783,19 @@
             "type": "number"
           },
           "shippingMethod": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "express",
+                  "pickup",
+                  "delivery"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tax": {
@@ -15532,9 +16853,17 @@
                     "maximum": 9007199254740991
                   },
                   "deliveryMethod": {
-                    "type": [
-                      "string",
-                      "null"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "pickup",
+                          "delivery"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "pickupWindow": {
@@ -15565,7 +16894,7 @@
                   "deposit",
                   "depositWaived"
                 ],
-                "additionalProperties": {}
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -15741,7 +17070,7 @@
           "refundedAt",
           "returnedAt"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Transaction": {
         "type": "object",
@@ -15768,10 +17097,28 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "returned",
+              "upcoming",
+              "active",
+              "completed",
+              "requested",
+              "refunded",
+              "cancelled"
+            ]
           },
           "paymentStatus": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "refunded",
+              "void"
+            ]
           },
           "items": {
             "type": "array",
@@ -15795,9 +17142,19 @@
             "type": "number"
           },
           "shippingMethod": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "express",
+                  "pickup",
+                  "delivery"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tax": {
@@ -15855,9 +17212,17 @@
                     "maximum": 9007199254740991
                   },
                   "deliveryMethod": {
-                    "type": [
-                      "string",
-                      "null"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "pickup",
+                          "delivery"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "pickupWindow": {
@@ -15888,7 +17253,7 @@
                   "deposit",
                   "depositWaived"
                 ],
-                "additionalProperties": {}
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -16065,7 +17430,7 @@
               "note",
               "noteDate"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           }
         },
         "required": [
@@ -16104,7 +17469,7 @@
           "itemCount",
           "display"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TransactionDetail": {
         "type": "object",
@@ -16131,10 +17496,28 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "returned",
+              "upcoming",
+              "active",
+              "completed",
+              "requested",
+              "refunded",
+              "cancelled"
+            ]
           },
           "paymentStatus": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "refunded",
+              "void"
+            ]
           },
           "items": {
             "type": "array",
@@ -16158,9 +17541,19 @@
             "type": "number"
           },
           "shippingMethod": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "express",
+                  "pickup",
+                  "delivery"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tax": {
@@ -16218,9 +17611,17 @@
                     "maximum": 9007199254740991
                   },
                   "deliveryMethod": {
-                    "type": [
-                      "string",
-                      "null"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "pickup",
+                          "delivery"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "pickupWindow": {
@@ -16251,7 +17652,7 @@
                   "deposit",
                   "depositWaived"
                 ],
-                "additionalProperties": {}
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -16428,7 +17829,7 @@
               "note",
               "noteDate"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "timeline": {
             "type": "array",
@@ -16453,7 +17854,7 @@
                 "date",
                 "done"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "related": {
@@ -16493,7 +17894,7 @@
                   "fee",
                   "refund"
                 ],
-                "additionalProperties": {}
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -16514,7 +17915,7 @@
               "cancel",
               "return"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           }
         },
         "required": [
@@ -16557,7 +17958,7 @@
           "cancellation",
           "actions"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminCustomerBrief": {
         "type": "object",
@@ -16589,7 +17990,7 @@
           "email",
           "role"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminTransaction": {
         "type": "object",
@@ -16616,10 +18017,28 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "returned",
+              "upcoming",
+              "active",
+              "completed",
+              "requested",
+              "refunded",
+              "cancelled"
+            ]
           },
           "paymentStatus": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "refunded",
+              "void"
+            ]
           },
           "items": {
             "type": "array",
@@ -16643,9 +18062,19 @@
             "type": "number"
           },
           "shippingMethod": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "express",
+                  "pickup",
+                  "delivery"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tax": {
@@ -16703,9 +18132,17 @@
                     "maximum": 9007199254740991
                   },
                   "deliveryMethod": {
-                    "type": [
-                      "string",
-                      "null"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "pickup",
+                          "delivery"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "pickupWindow": {
@@ -16736,7 +18173,7 @@
                   "deposit",
                   "depositWaived"
                 ],
-                "additionalProperties": {}
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -16913,7 +18350,7 @@
               "note",
               "noteDate"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "customer": {
             "$ref": "#/components/schemas/AdminCustomerBrief"
@@ -16956,7 +18393,7 @@
           "display",
           "customer"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminTransactionDetail": {
         "type": "object",
@@ -16983,10 +18420,28 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "returned",
+              "upcoming",
+              "active",
+              "completed",
+              "requested",
+              "refunded",
+              "cancelled"
+            ]
           },
           "paymentStatus": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "paid",
+              "pending",
+              "refunded",
+              "void"
+            ]
           },
           "items": {
             "type": "array",
@@ -17010,9 +18465,19 @@
             "type": "number"
           },
           "shippingMethod": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "express",
+                  "pickup",
+                  "delivery"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tax": {
@@ -17070,9 +18535,17 @@
                     "maximum": 9007199254740991
                   },
                   "deliveryMethod": {
-                    "type": [
-                      "string",
-                      "null"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "pickup",
+                          "delivery"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "pickupWindow": {
@@ -17103,7 +18576,7 @@
                   "deposit",
                   "depositWaived"
                 ],
-                "additionalProperties": {}
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -17280,7 +18753,7 @@
               "note",
               "noteDate"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "timeline": {
             "type": "array",
@@ -17305,7 +18778,7 @@
                 "date",
                 "done"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "related": {
@@ -17345,7 +18818,7 @@
                   "fee",
                   "refund"
                 ],
-                "additionalProperties": {}
+                "additionalProperties": false
               },
               {
                 "type": "null"
@@ -17366,7 +18839,7 @@
               "cancel",
               "return"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "customer": {
             "$ref": "#/components/schemas/AdminCustomerBrief"
@@ -17413,7 +18886,7 @@
           "actions",
           "customer"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminUser": {
         "type": "object",
@@ -17479,7 +18952,7 @@
           "updatedAt",
           "orderCount"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminOverview": {
         "type": "object",
@@ -17539,7 +19012,7 @@
           "pendingReturns",
           "totalRevenue"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Notification": {
         "type": "object",
@@ -17596,7 +19069,7 @@
           "createdAt",
           "updatedAt"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Pagination": {
         "type": "object",
@@ -17636,7 +19109,7 @@
           "hasNextPage",
           "hasPrevPage"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "ErrorEnvelope": {
         "type": "object",
@@ -17679,7 +19152,7 @@
                     "path",
                     "message"
                   ],
-                  "additionalProperties": {}
+                  "additionalProperties": false
                 }
               }
             },
@@ -17687,7 +19160,7 @@
               "code",
               "details"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           }
         },
         "required": [
@@ -17698,7 +19171,7 @@
           "requestId",
           "error"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Empty": {
         "type": "null"
@@ -17728,7 +19201,7 @@
           "docs",
           "endpoints"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Session": {
         "type": "object",
@@ -17758,7 +19231,7 @@
           "expiresIn",
           "user"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AccessToken": {
         "type": "object",
@@ -17776,7 +19249,7 @@
           "accessToken",
           "expiresIn"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "WishlistItem": {
         "type": "object",
@@ -17813,7 +19286,7 @@
           "createdAt",
           "product"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "WishlistState": {
         "type": "object",
@@ -17831,7 +19304,7 @@
           "productId",
           "saved"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Notifications": {
         "type": "object",
@@ -17852,7 +19325,7 @@
           "items",
           "unread"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "UnreadCount": {
         "type": "object",
@@ -17866,7 +19339,7 @@
         "required": [
           "unread"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Subscription": {
         "type": "object",
@@ -17882,7 +19355,7 @@
           "subscribed",
           "alreadySubscribed"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Cart": {
         "type": "object",
@@ -17901,7 +19374,7 @@
           "items",
           "summary"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "RentalCart": {
         "type": "object",
@@ -17946,7 +19419,7 @@
           "returnDate",
           "summary"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Brand": {
         "type": "object",
@@ -17964,7 +19437,7 @@
           "name",
           "productCount"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Review": {
         "type": "object",
@@ -18012,7 +19485,7 @@
           "body",
           "createdAt"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Question": {
         "type": "object",
@@ -18054,7 +19527,7 @@
           "answer",
           "createdAt"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CollectionDetail": {
         "type": "object",
@@ -18119,7 +19592,7 @@
           "productIds",
           "products"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "SearchResults": {
         "type": "object",
@@ -18156,7 +19629,10 @@
                   "type": "string"
                 },
                 "topic": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "authorId": {
                   "anyOf": [
@@ -18182,7 +19658,10 @@
                   "maximum": 9007199254740991
                 },
                 "cover": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "location": {
                   "type": [
@@ -18204,7 +19683,7 @@
                 "cover",
                 "location"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "categories": {
@@ -18220,7 +19699,7 @@
           "posts",
           "categories"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CheckoutOptions": {
         "type": "object",
@@ -18241,7 +19720,7 @@
                 "id",
                 "label"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "shippingMethods": {
@@ -18268,7 +19747,7 @@
                 "eta",
                 "price"
               ],
-              "additionalProperties": {}
+              "additionalProperties": false
             }
           },
           "freeShippingThreshold": {
@@ -18282,6 +19761,12 @@
           },
           "rentalPolicy": {
             "$ref": "#/components/schemas/RentalPolicy"
+          },
+          "discountCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coupon"
+            }
           }
         },
         "required": [
@@ -18289,9 +19774,10 @@
           "shippingMethods",
           "freeShippingThreshold",
           "rentalDurationDiscounts",
-          "rentalPolicy"
+          "rentalPolicy",
+          "discountCodes"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Availability": {
         "anyOf": [
@@ -18322,7 +19808,7 @@
               "remaining",
               "reason"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           {
             "type": "object",
@@ -18378,7 +19864,7 @@
               "pricePerDay",
               "estimate"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           }
         ]
       },
@@ -18392,7 +19878,10 @@
             "type": "string"
           },
           "icon": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "articleCount": {
             "type": "integer",
@@ -18406,7 +19895,7 @@
           "icon",
           "articleCount"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TransactionSummary": {
         "type": "object",
@@ -18452,7 +19941,7 @@
           "returns",
           "cancelled"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TransactionActivity": {
         "type": "object",
@@ -18486,7 +19975,7 @@
           "title",
           "date"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Health": {
         "type": "object",
@@ -18502,7 +19991,11 @@
             "type": "string"
           },
           "database": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "CONNECTED",
+              "DISCONNECTED"
+            ]
           },
           "version": {
             "type": "string"
@@ -18527,7 +20020,7 @@
           "timestamp",
           "uptime"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Version": {
         "type": "object",
@@ -18551,7 +20044,7 @@
           "version",
           "commit"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "PublicInfo": {
         "type": "object",
@@ -18578,7 +20071,7 @@
           "docsUrl",
           "serverTime"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "Monitoring": {
         "type": "object",
@@ -18610,7 +20103,7 @@
               "platform",
               "environment"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "memory": {
             "type": "object",
@@ -18634,13 +20127,17 @@
               "heapUsed",
               "external"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "database": {
             "type": "object",
             "properties": {
               "status": {
-                "type": "string"
+                "type": "string",
+                "enum": [
+                  "CONNECTED",
+                  "DISCONNECTED"
+                ]
               },
               "latency": {
                 "type": [
@@ -18653,7 +20150,7 @@
               "status",
               "latency"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "response": {
             "type": "object",
@@ -18668,7 +20165,7 @@
             "required": [
               "generatedAt"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           }
         },
         "required": [
@@ -18678,7 +20175,7 @@
           "database",
           "response"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AuditActivity": {
         "type": "object",
@@ -18687,7 +20184,15 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "ORDER_CREATED",
+              "RENTAL_CREATED",
+              "RETURN_REQUESTED",
+              "USER_REGISTERED",
+              "REVIEW_CREATED",
+              "NEWSLETTER_SUBSCRIBED"
+            ]
           },
           "entity": {
             "type": "string"
@@ -18717,7 +20222,7 @@
           "createdAt",
           "application"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "ApiInfoResponse": {
         "type": "object",
@@ -18750,7 +20255,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "WishlistItemListResponse": {
         "type": "object",
@@ -18778,7 +20283,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -18795,7 +20300,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "WishlistStateResponse": {
         "type": "object",
@@ -18828,7 +20333,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "NotificationsResponse": {
         "type": "object",
@@ -18861,7 +20366,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "UnreadCountResponse": {
         "type": "object",
@@ -18894,7 +20399,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "NotificationResponse": {
         "type": "object",
@@ -18927,7 +20432,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "SubscriptionResponse": {
         "type": "object",
@@ -18960,9 +20465,9 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
-      "SessionResponse": {
+      "UserAddressListResponse": {
         "type": "object",
         "properties": {
           "success": {
@@ -18973,7 +20478,52 @@
             "type": "string"
           },
           "data": {
-            "$ref": "#/components/schemas/Session"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserAddress"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "pagination": {
+                "$ref": "#/components/schemas/Pagination"
+              }
+            },
+            "required": [
+              "pagination"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data",
+          "meta",
+          "error",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "UserAddressResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UserAddress"
           },
           "meta": {
             "type": "null"
@@ -18993,40 +20543,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
-      },
-      "AccessTokenResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "const": true
-          },
-          "message": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/AccessToken"
-          },
-          "meta": {
-            "type": "null"
-          },
-          "error": {
-            "type": "null"
-          },
-          "requestId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "success",
-          "message",
-          "data",
-          "meta",
-          "error",
-          "requestId"
-        ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "EmptyResponse": {
         "type": "object",
@@ -19059,7 +20576,73 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
+      },
+      "SessionResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Session"
+          },
+          "meta": {
+            "type": "null"
+          },
+          "error": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data",
+          "meta",
+          "error",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "AccessTokenResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AccessToken"
+          },
+          "meta": {
+            "type": "null"
+          },
+          "error": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data",
+          "meta",
+          "error",
+          "requestId"
+        ],
+        "additionalProperties": false
       },
       "UserResponse": {
         "type": "object",
@@ -19092,7 +20675,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CartResponse": {
         "type": "object",
@@ -19125,7 +20708,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "RentalCartResponse": {
         "type": "object",
@@ -19158,7 +20741,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CategoryListResponse": {
         "type": "object",
@@ -19186,7 +20769,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19203,7 +20786,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CategoryResponse": {
         "type": "object",
@@ -19236,7 +20819,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "BrandListResponse": {
         "type": "object",
@@ -19264,7 +20847,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19281,7 +20864,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "ActivityListResponse": {
         "type": "object",
@@ -19309,7 +20892,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19326,7 +20909,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "FeatureListResponse": {
         "type": "object",
@@ -19354,7 +20937,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19371,7 +20954,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "ProductListResponse": {
         "type": "object",
@@ -19399,7 +20982,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19416,7 +20999,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "ProductDetailResponse": {
         "type": "object",
@@ -19449,7 +21032,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "ReviewListResponse": {
         "type": "object",
@@ -19477,7 +21060,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19494,7 +21077,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "QuestionListResponse": {
         "type": "object",
@@ -19522,7 +21105,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19539,7 +21122,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CollectionListResponse": {
         "type": "object",
@@ -19567,7 +21150,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19584,7 +21167,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CollectionDetailResponse": {
         "type": "object",
@@ -19617,7 +21200,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "SearchResultsResponse": {
         "type": "object",
@@ -19650,7 +21233,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "CheckoutOptionsResponse": {
         "type": "object",
@@ -19683,7 +21266,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AvailabilityResponse": {
         "type": "object",
@@ -19716,7 +21299,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "OrderResponse": {
         "type": "object",
@@ -19749,7 +21332,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "PostSummaryListResponse": {
         "type": "object",
@@ -19777,7 +21360,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19794,7 +21377,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "PostResponse": {
         "type": "object",
@@ -19827,7 +21410,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "JournalCategoryListResponse": {
         "type": "object",
@@ -19855,7 +21438,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19872,7 +21455,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AuthorListResponse": {
         "type": "object",
@@ -19900,7 +21483,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19917,7 +21500,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TopicListResponse": {
         "type": "object",
@@ -19945,7 +21528,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -19962,7 +21545,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TransactionListResponse": {
         "type": "object",
@@ -19990,7 +21573,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -20007,7 +21590,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TransactionSummaryResponse": {
         "type": "object",
@@ -20040,7 +21623,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TransactionActivityListResponse": {
         "type": "object",
@@ -20068,7 +21651,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -20085,7 +21668,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TransactionDetailResponse": {
         "type": "object",
@@ -20118,7 +21701,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "TransactionResponse": {
         "type": "object",
@@ -20151,7 +21734,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminOverviewResponse": {
         "type": "object",
@@ -20184,7 +21767,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "ProductResponse": {
         "type": "object",
@@ -20217,7 +21800,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminTransactionListResponse": {
         "type": "object",
@@ -20245,7 +21828,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -20262,7 +21845,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminTransactionDetailResponse": {
         "type": "object",
@@ -20295,7 +21878,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminTransactionResponse": {
         "type": "object",
@@ -20328,7 +21911,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AdminUserListResponse": {
         "type": "object",
@@ -20356,7 +21939,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -20373,7 +21956,85 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
+      },
+      "CouponListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coupon"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "pagination": {
+                "$ref": "#/components/schemas/Pagination"
+              }
+            },
+            "required": [
+              "pagination"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data",
+          "meta",
+          "error",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "CouponResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Coupon"
+          },
+          "meta": {
+            "type": "null"
+          },
+          "error": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data",
+          "meta",
+          "error",
+          "requestId"
+        ],
+        "additionalProperties": false
       },
       "HealthResponse": {
         "type": "object",
@@ -20406,7 +22067,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "VersionResponse": {
         "type": "object",
@@ -20439,7 +22100,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "PublicInfoResponse": {
         "type": "object",
@@ -20472,7 +22133,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "MonitoringResponse": {
         "type": "object",
@@ -20505,7 +22166,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "AuditActivityListResponse": {
         "type": "object",
@@ -20533,7 +22194,7 @@
             "required": [
               "pagination"
             ],
-            "additionalProperties": {}
+            "additionalProperties": false
           },
           "error": {
             "type": "null"
@@ -20550,7 +22211,7 @@
           "error",
           "requestId"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

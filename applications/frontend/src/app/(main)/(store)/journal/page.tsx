@@ -79,7 +79,7 @@ export default async function JournalPage({ searchParams }: Props) {
         </section>
       </div>
 
-      <aside className="space-y-5">
+      <aside className="space-y-5 xl:sticky xl:top-24 xl:self-start">
         <div className="rounded-xl bg-surface p-5">
           <p className="text-sm text-muted">Find inspiration for your next adventure.</p>
           <NewsletterForm source="journal" className="mt-3" note="No spam. Unsubscribe anytime." />

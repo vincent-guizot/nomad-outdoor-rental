@@ -1,5 +1,5 @@
 const { idParams, parse } = require("../common/validation/validate");
-const { productBody, productParams, newsletterBody } = require("../validators/account.schemas");
+const { productBody, productParams, newsletterBody, addressParams, createAddressBody, updateAddressBody } = require("../validators/account.schemas");
 
 class AccountController {
   constructor(service) {
@@ -33,6 +33,26 @@ class AccountController {
   subscribe(req) {
     const body = parse(newsletterBody, req.body);
     return this.service.subscribe(body.email, body.source);
+  }
+
+  listAddresses(req) {
+    return this.service.listAddresses(req.user.id);
+  }
+
+  createAddress(req) {
+    return this.service.createAddress(req.user.id, parse(createAddressBody, req.body));
+  }
+
+  updateAddress(req) {
+    return this.service.updateAddress(
+      req.user.id,
+      parse(addressParams, req.params).id,
+      parse(updateAddressBody, req.body),
+    );
+  }
+
+  deleteAddress(req) {
+    return this.service.deleteAddress(req.user.id, parse(addressParams, req.params).id);
   }
 }
 

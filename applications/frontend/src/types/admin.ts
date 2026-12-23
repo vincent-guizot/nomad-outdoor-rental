@@ -63,5 +63,18 @@ export interface CategoryUpsertInput {
   image?: string | null;
 }
 
+export interface CouponUpsertInput {
+  code: string;
+  type: "percent" | "fixed";
+  value: number;
+  description?: string | null;
+}
+
+export interface CouponUpdateInput {
+  type?: "percent" | "fixed";
+  value?: number;
+  description?: string | null;
+}
+
 export type AdminProductResult = Product;
 export type AdminCategoryResult = Category;

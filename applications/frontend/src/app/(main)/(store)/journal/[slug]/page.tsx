@@ -27,44 +27,45 @@ export default async function StoryPage({ params }: Props) {
   const topic = post.topic.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
-      <article className="min-w-0 max-w-[720px]">
-        <Breadcrumb
-          items={[
-            { label: "Journal", href: "/journal" },
-            { label: post.categoryInfo?.name ?? "Stories", href: `/journal?category=${post.category}#latest` },
-            { label: topic },
-            { label: post.title },
-          ]}
-        />
-        <BannerReveal key={slug} aria-label={post.title} className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-surface">
-          <BannerMedia className="absolute inset-0">
-            <Image src={post.cover} alt="" fill priority sizes="720px" className="object-cover" />
-          </BannerMedia>
-          {post.categoryInfo && (
-            <Badge tone="dark" className="absolute left-4 top-4">
-              {post.categoryInfo.label}
-            </Badge>
-          )}
-          <span className="absolute bottom-4 left-4 rounded-md bg-black/50 px-2.5 py-1 text-xs text-white backdrop-blur">{post.readTime} min read</span>
-        </BannerReveal>
+    <div>
+      <Breadcrumb
+        items={[
+          { label: "Journal", href: "/journal" },
+          { label: post.categoryInfo?.name ?? "Stories", href: `/journal?category=${post.category}#latest` },
+          { label: topic },
+          { label: post.title },
+        ]}
+      />
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <article className="min-w-0">
+          <BannerReveal key={slug} aria-label={post.title} className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-surface shadow-card">
+            <BannerMedia className="absolute inset-0">
+              <Image src={post.cover} alt="" fill priority sizes="(min-width:1280px) 820px, 100vw" className="object-cover" />
+            </BannerMedia>
+            {post.categoryInfo && (
+              <Badge tone="dark" className="absolute left-4 top-4">
+                {post.categoryInfo.label}
+              </Badge>
+            )}
+            <span className="absolute bottom-4 left-4 rounded-md bg-black/50 px-2.5 py-1 text-xs text-white backdrop-blur">{post.readTime} min read</span>
+          </BannerReveal>
 
-        <h1 className="mt-6 text-[34px] font-semibold leading-tight tracking-tight md:text-[40px]">{post.title}</h1>
-        <p className="mt-3 text-[17px] leading-relaxed text-muted">{post.excerpt}</p>
+          <h1 className="mt-6 text-[32px] font-bold leading-tight tracking-tight md:text-[38px]">{post.title}</h1>
+          <p className="mt-3 text-[16.5px] leading-relaxed text-muted">{post.excerpt}</p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-          <div className="flex items-center gap-3">
-            {post.author && <Image src={post.author.avatar} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover" />}
-            <div className="leading-tight">
-              <p className="text-sm font-medium">{post.author?.name}</p>
-              <p className="text-xs text-muted">
-                {formatDate(post.publishedAt)} · {topic}
-                {post.location && ` · ${post.location}`}
-              </p>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+            <div className="flex items-center gap-3">
+              {post.author && <Image src={post.author.avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover ring-1 ring-line" />}
+              <div className="leading-tight">
+                <p className="text-sm font-semibold">{post.author?.name}</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  {formatDate(post.publishedAt)} · {topic}
+                  {post.location && ` · ${post.location}`}
+                </p>
+              </div>
             </div>
+            <ShareButtons title={post.title} />
           </div>
-          <ShareButtons title={post.title} />
-        </div>
 
         <div className="mt-6 space-y-4 text-[15.5px] leading-[1.75] text-ink/85">
           {post.content.map((b, i) => {
@@ -122,13 +123,18 @@ export default async function StoryPage({ params }: Props) {
         </div>
       </article>
 
-      <aside className="space-y-5">
+      <aside className="space-y-5 xl:sticky xl:top-24">
         {post.author && (
           <div className="card p-5">
-            <p className="font-semibold">About the Author</p>
-            <Image src={post.author.avatar} alt="" width={80} height={80} className="mt-4 h-20 w-20 rounded-full object-cover" />
-            <p className="mt-3 text-lg font-medium">{post.author.name}</p>
-            <p className="mt-1 text-sm text-muted">{post.author.bio}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted">About the Author</p>
+            <div className="mt-3.5 flex items-center gap-3.5">
+              <Image src={post.author.avatar} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-line" />
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold text-ink">{post.author.name}</p>
+                <p className="text-xs text-muted">Nomad Editorial</p>
+              </div>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{post.author.bio}</p>
           </div>
         )}
 
@@ -184,6 +190,7 @@ export default async function StoryPage({ params }: Props) {
           <NewsletterForm source="story" className="mt-4" note="No spam. Unsubscribe anytime." />
         </div>
       </aside>
+      </div>
     </div>
   );
 }

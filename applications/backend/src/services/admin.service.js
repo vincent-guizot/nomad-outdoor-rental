@@ -1,5 +1,5 @@
 const { ConflictError, NotFoundError, UnprocessableError } = require("../common/errors");
-const { iso, toOrder, toProduct } = require("../common/db/mappers");
+const { iso, toDiscountCode, toOrder, toProduct } = require("../common/db/mappers");
 const { paginate } = require("../common/pagination/pagination");
 const { fromCents, toCents } = require("../helpers");
 const { findOrder, notify } = require("../repositories/orders.repository");
@@ -486,6 +486,46 @@ function createAdminService(db) {
         updatedAt: iso(r.updated_at ?? r.created_at),
       }));
       return paginate(items, { page, limit }, 20);
+    },
+
+    async listCoupons() {
+      const rows = await db.many("SELECT code, type, value, description FROM discount_codes ORDER BY code ASC");
+      return rows.map(toDiscountCode);
+    },
+
+    async createCoupon(input) {
+      const code = input.code.toUpperCase();
+      if (await db.one("SELECT 1 FROM discount_codes WHERE code = $1", [code])) {
+        throw new ConflictError("A coupon with this code already exists", "COUPON_EXISTS", { code: "Already in use" });
+      }
+      const row = await db.one(
+        "INSERT INTO discount_codes (code, type, value, description) VALUES ($1, $2, $3, $4) RETURNING code, type, value, description",
+        [code, input.type, input.value, input.description ?? null],
+      );
+      return toDiscountCode(row);
+    },
+
+    async updateCoupon(code, patch) {
+      const normalized = code.toUpperCase();
+      const current = await db.one("SELECT code, type, value, description FROM discount_codes WHERE code = $1", [normalized]);
+      if (!current) throw new NotFoundError("Coupon");
+      const nextType = patch.type ?? current.type;
+      const nextValue = patch.value ?? Number(current.value);
+      if (nextType === "percent" && nextValue > 100) {
+        throw new UnprocessableError("Percentage discount cannot exceed 100%", "INVALID_DISCOUNT_VALUE");
+      }
+      const row = await db.one(
+        "UPDATE discount_codes SET type = $2, value = $3, description = $4 WHERE code = $1 RETURNING code, type, value, description",
+        [normalized, nextType, nextValue, patch.description !== undefined ? patch.description : current.description],
+      );
+      return toDiscountCode(row);
+    },
+
+    async deleteCoupon(code) {
+      const normalized = code.toUpperCase();
+      const res = await db.query("DELETE FROM discount_codes WHERE code = $1", [normalized]);
+      if (!res.rowCount) throw new NotFoundError("Coupon");
+      return null;
     },
   };
 }

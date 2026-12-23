@@ -31,7 +31,7 @@ const DUMMY_FILES = {
 
 // Urutan TRUNCATE tidak penting karena CASCADE; RESTART IDENTITY → id mulai dari 1 lagi.
 const TABLES = [
-  "subscribers", "notifications", "order_items", "orders", "wishlist_items", "rental_cart_items", "cart_settings", "discount_codes",
+  "subscribers", "notifications", "order_items", "orders", "wishlist_items", "user_addresses", "rental_cart_items", "cart_settings", "discount_codes",
   "cart_items", "post_products", "posts", "topics", "authors", "journal_categories", "collection_products", "collections", "questions",
   "reviews", "product_images", "product_features", "product_activities", "products", "outdoor_features", "outdoor_activities",
   "categories", "users",

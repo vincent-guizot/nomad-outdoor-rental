@@ -1,13 +1,16 @@
-import { apiClient, params, unwrapItem, unwrapPage } from "@/services/axios";
+import { apiClient, params, unwrapItem, unwrapList, unwrapPage } from "@/services/axios";
 import type {
   AdminOverview,
   AdminTransaction,
   AdminTransactionDetail,
   AdminUserItem,
   CategoryUpsertInput,
+  CouponUpdateInput,
+  CouponUpsertInput,
   ProductUpsertInput,
 } from "@/types/admin";
 import type { Category, Product } from "@/types/catalog";
+import type { DiscountCoupon } from "@/types/checkout";
 
 export const adminApi = {
   overview: (signal?: AbortSignal) =>
@@ -54,4 +57,16 @@ export const adminApi = {
     unwrapPage<AdminUserItem>(
       apiClient.get("/admin/users", { params: params(filters), signal }),
     ),
+
+  listCoupons: (signal?: AbortSignal) =>
+    unwrapList<DiscountCoupon>(apiClient.get("/admin/coupons", { signal })),
+
+  createCoupon: (body: CouponUpsertInput) =>
+    unwrapItem<DiscountCoupon>(apiClient.post("/admin/coupons", body)),
+
+  updateCoupon: (code: string, body: CouponUpdateInput) =>
+    unwrapItem<DiscountCoupon>(apiClient.patch(`/admin/coupons/${encodeURIComponent(code)}`, body)),
+
+  deleteCoupon: (code: string) =>
+    unwrapItem<null>(apiClient.delete(`/admin/coupons/${encodeURIComponent(code)}`)),
 };

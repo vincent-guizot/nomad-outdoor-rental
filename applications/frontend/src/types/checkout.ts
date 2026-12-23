@@ -23,12 +23,34 @@ export interface Address {
   country: string;
 }
 
+export interface UserAddress extends Address {
+  id: string;
+  userId: string;
+  label: string | null;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserAddressInput extends Address {
+  label?: string | null;
+  isDefault?: boolean;
+}
+
+export interface DiscountCoupon {
+  code: string;
+  type: "percent" | "fixed";
+  value: number;
+  description: string | null;
+}
+
 export interface CheckoutOptions {
   paymentMethods: { id: PaymentMethodId; label: string }[];
   shippingMethods: { id: ShippingMethodId; label: string; eta: string; price: number }[];
   freeShippingThreshold: number;
   rentalDurationDiscounts: { minDays: number; percent: number }[];
   rentalPolicy: RentalPolicy;
+  discountCodes: DiscountCoupon[];
 }
 
 export interface CheckoutPayload {

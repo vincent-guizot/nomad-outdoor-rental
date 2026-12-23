@@ -11,9 +11,11 @@ import { Badge, QtyStepper, Skeleton } from "@/components/ui/misc";
 import type { Cart } from "@/types/cart";
 import { useApplyDiscount, useCart, useRemoveDiscount, useRemoveFromCart, useUpdateCartQty } from "@/features/cart/hooks";
 import { useRelatedProducts } from "@/features/catalog/hooks";
+import { useCheckoutOptions } from "@/features/checkout/hooks";
 import { messageFor } from "@/lib/error-messages";
 import { QueryState } from "@/components/QueryState";
 import { formatMoney } from "@/helpers/format";
+import { cn } from "@/helpers/cn";
 import { SummaryLines } from "./order-summary";
 import { PaymentLogos } from "./payment-logos";
 
@@ -22,47 +24,99 @@ function DiscountBox({ applied }: { applied: string | null }) {
   const [code, setCode] = useState("");
   const apply = useApplyDiscount();
   const remove = useRemoveDiscount();
+  const { data: options } = useCheckoutOptions();
+  const coupons = options?.discountCodes ?? [];
   const error = apply.error ? messageFor(apply.error) : null;
 
+  const handleApply = (value: string) => {
+    const trimmed = value.trim().toUpperCase();
+    if (!trimmed) return;
+    setCode(trimmed);
+    apply.mutate(trimmed, {
+      onSuccess: () => {
+        setOpen(false);
+        setCode("");
+      },
+    });
+  };
+
   return (
-    <div className="card p-4">
-      <div className="flex flex-wrap items-center gap-4">
-        <Tag size={20} strokeWidth={1.6} className="shrink-0" />
-        <div className="flex-1">
-          <p className="text-sm font-semibold">{applied ? `Code ${applied} applied` : "Add a discount code"}</p>
-          <p className="text-xs text-muted">{applied ? "Your discount is reflected in the order summary." : "Members get 10% off with NOMAD10."}</p>
+    <div className="card p-4 sm:p-5">
+      <div className="flex flex-wrap items-center gap-3.5">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface text-brand-700 dark:text-brand-300">
+          <Tag size={18} strokeWidth={1.7} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold">{applied ? `Coupon ${applied} applied` : "Discount & Coupons"}</p>
+          <p className="text-xs text-muted">
+            {applied
+              ? "Your coupon discount is already reflected in the order summary."
+              : coupons.length > 0
+                ? `${coupons.length} promo coupons available — click one to apply or enter your code.`
+                : "Enter a promo code to save on your order."}
+          </p>
         </div>
         {applied ? (
           <Button variant="outline" size="sm" onClick={() => remove.mutate(undefined)} loading={remove.isPending}>
             <X size={14} /> Remove
           </Button>
-        ) : !open ? (
-          <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-            Add Code
-          </Button>
         ) : (
+          <Button variant="outline" size="sm" onClick={() => setOpen((v) => !v)}>
+            {open ? "Hide Coupons" : "Choose Coupon"}
+          </Button>
+        )}
+      </div>
+
+      {!applied && (
+        <div className={cn("mt-4 space-y-3 border-t border-line pt-4", !open && "hidden sm:block")}>
           <form
-            className="flex w-full gap-2 sm:w-auto"
+            className="flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (code.trim()) apply.mutate(code.trim(), { onSuccess: () => setOpen(false) });
+              handleApply(code);
             }}
           >
             <input
-              autoFocus
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="Enter code"
+              placeholder="Enter coupon code (e.g. NOMAD10)"
               aria-label="Discount code"
-              className="field h-9 w-full sm:w-40"
+              className="field h-9 flex-1"
             />
-            <Button type="submit" size="sm" variant="dark" loading={apply.isPending}>
+            <Button type="submit" size="sm" variant="dark" loading={apply.isPending} disabled={!code.trim()}>
               Apply
             </Button>
           </form>
-        )}
-      </div>
-      {error && open && <p className="mt-2 text-xs text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+
+          {coupons.length > 0 && (
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {coupons.map((c) => {
+                const label = c.type === "percent" ? `${c.value}% OFF` : `${formatMoney(c.value)} OFF`;
+                return (
+                  <button
+                    key={c.code}
+                    type="button"
+                    disabled={apply.isPending}
+                    onClick={() => handleApply(c.code)}
+                    className="group flex flex-col justify-between rounded-xl border border-dashed border-brand-400/70 bg-surface/60 p-3 text-left transition hover:border-brand-700 hover:bg-surface disabled:opacity-60"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold tracking-wide text-brand-800 dark:text-brand-200">
+                        {c.code}
+                      </span>
+                      <Badge tone="brand" className="text-[10px]">
+                        {label}
+                      </Badge>
+                    </div>
+                    {c.description && <p className="mt-1.5 text-[11.5px] leading-snug text-muted">{c.description}</p>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -4772,6 +4772,18 @@
       "type": "fixed",
       "value": 5,
       "description": "$5 off any order"
+    },
+    {
+      "code": "CAMP20",
+      "type": "percent",
+      "value": 20,
+      "description": "20% off camping & expedition gear"
+    },
+    {
+      "code": "SAVE25",
+      "type": "fixed",
+      "value": 25,
+      "description": "$25 off your outdoor gear bundle"
     }
   ],
   "_about": "Konten kurasi Nomad (katalog, journal, kode diskon). Data transaksi & pengguna dibuat oleh seeder. Harga: docs/research/RENTAL_RESEARCH.md"

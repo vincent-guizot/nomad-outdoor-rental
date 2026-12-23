@@ -176,7 +176,7 @@ test("simultaneous cart additions retain every increment without duplicate lines
 test("every protected operation rejects anonymous requests before processing input", async () => {
   for (const [path, operations] of Object.entries(openApiDocument(env).paths)) {
     for (const [method, operation] of Object.entries(operations)) {
-      if (!operation.security.length) continue;
+      if (!operation.security.length || operation.security.some((entry) => Object.keys(entry).length === 0)) continue;
       await api(path.replace(/\{\w+\}/g, product.id), { method: method.toUpperCase(), as: "public", status: 401 });
     }
   }
@@ -238,5 +238,60 @@ test("every documented operation has a successful HTTP exercise", async () => {
   await api(`/admin/transactions/${orderTx.id}`, { as: "admin", method: "PATCH", body: { notes: "Checked by QA" } });
   const users = await api("/admin/users?limit=5", { as: "admin" });
   assert.ok(users.length > 0);
+
+  // User addresses CRUD (scoped to owner; hidden from other user)
+  const savedAddr = await api("/addresses", {
+    method: "POST",
+    status: 201,
+    body: {
+      label: "Home",
+      name: "Dino P.",
+      phone: "+628123456789",
+      address: "Jl. Jakarta No. 10",
+      city: "Jakarta",
+      postalCode: "11480",
+      country: "Indonesia",
+    },
+  });
+  assert.equal(savedAddr.isDefault, true);
+  const myAddresses = await api("/addresses");
+  assert.ok(myAddresses.some((a) => a.id === savedAddr.id));
+  await api(`/addresses/${savedAddr.id}`, { as: "other", method: "DELETE", status: 404 });
+  const updatedAddr = await api(`/addresses/${savedAddr.id}`, {
+    method: "PATCH",
+    body: { label: "Office", city: "Bandung" },
+  });
+  assert.equal(updatedAddr.label, "Office");
+  assert.equal(updatedAddr.city, "Bandung");
+  await api(`/addresses/${savedAddr.id}`, { method: "DELETE" });
+  assert.equal((await api("/addresses")).some((a) => a.id === savedAddr.id), false);
+
+  // Admin coupons CRUD (discount_codes table)
+  await api("/admin/coupons", { status: 403 });
+  const seededCoupons = await api("/admin/coupons", { as: "admin" });
+  assert.equal(seededCoupons.length, 5);
+  const newCoupon = await api("/admin/coupons", {
+    as: "admin",
+    method: "POST",
+    status: 201,
+    body: { code: "qa15", type: "percent", value: 15, description: "QA promo" },
+  });
+  assert.equal(newCoupon.code, "QA15");
+  await api("/admin/coupons", {
+    as: "admin",
+    method: "POST",
+    status: 409,
+    body: { code: "QA15", type: "percent", value: 10 },
+  });
+  const updatedCoupon = await api(`/admin/coupons/${newCoupon.code}`, {
+    as: "admin",
+    method: "PATCH",
+    body: { value: 20, description: "Updated QA promo" },
+  });
+  assert.equal(updatedCoupon.value, 20);
+  const opts = await api("/checkout/options", { as: "public" });
+  assert.ok(opts.discountCodes.some((c) => c.code === "QA15" && c.value === 20));
+  await api(`/admin/coupons/${newCoupon.code}`, { as: "admin", method: "DELETE" });
+
   assert.deepEqual(Object.keys(responseSchemas).filter((key) => !covered.has(key)), []);
 });

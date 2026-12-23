@@ -5,7 +5,7 @@ let env;
 try {
   env = loadEnv();
 } catch (err) {
-  // Env tidak valid → berhenti saat start, jangan jalan setengah-setengah.
+  // Env tidak valid -> berhenti saat start, jangan jalan setengah-setengah.
   console.error(err.message);
   process.exit(1);
 }
@@ -16,7 +16,12 @@ const server = app.listen(env.PORT, async () => {
   console.log(`${env.APP_NAME} API running on http://localhost:${env.PORT}/api (${env.NODE_ENV})`);
   // Host:port saja — URL lengkap berisi password tidak pernah dicetak.
   const { hostname, port, pathname } = new URL(env.DATABASE_URL);
-  console.log(`PostgreSQL ${hostname}:${port}${pathname} → ${db.ok ? "connected" : "NOT reachable (run: docker compose up -d db && npm run db:setup)"}`);
+  const hostPort = port ? `${hostname}:${port}` : hostname;
+  console.log(
+    `PostgreSQL [${env.DB_PROVIDER}] ${hostPort}${pathname} -> ${
+      db.ok ? "connected" : "NOT reachable (start PostgreSQL 17 on localhost:1000 && npm run db:setup)"
+    }`,
+  );
 });
 
 // Tutup koneksi dengan rapi saat proses dihentikan.

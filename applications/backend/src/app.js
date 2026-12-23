@@ -11,6 +11,7 @@ const { NotFoundError } = require("./common/errors");
 const { errorFilter } = require("./common/filters/error-filter");
 const { requestId } = require("./common/middlewares/request-id");
 
+const { createAdminService } = require("./services/admin.service");
 const { createAuthService } = require("./services/auth.service");
 const { createCatalogService } = require("./services/catalog.service");
 const { createJournalService } = require("./services/journal.service");
@@ -22,11 +23,14 @@ const { publicObservability, staffObservability } = require("./routes/observabil
 const { createObservabilityService } = require("./services/observability.service");
 
 /**
- * Merakit aplikasi: middleware global (request id → auth) → route /api → 404 → filter error.
+ * Merakit aplikasi: middleware global (request id -> auth) -> route /api -> 404 -> filter error.
  * Dipisah dari server.js supaya test bisa membuat app dengan env & database sendiri.
- * `db` boleh disuntikkan (test); kalau tidak, dibuat pool baru dari DATABASE_URL.
  */
-function createApp({ env = loadEnv(), logger = console, db = createDb(env.DATABASE_URL, { max: env.DB_POOL_MAX, logger }) } = {}) {
+function createApp({
+  env = loadEnv(),
+  logger = console,
+  db = createDb(env.DATABASE_URL, { max: env.DB_POOL_MAX, ssl: env.DB_SSL, logger }),
+} = {}) {
   const tokens = createTokenService(env.JWT_SECRET);
   const app = express();
 
@@ -40,10 +44,10 @@ function createApp({ env = loadEnv(), logger = console, db = createDb(env.DATABA
   );
   app.use(express.json({ limit: "100kb" }));
 
-
   const api = express.Router();
   const specification = openApiDocument(env);
   api.get("/openapi.json", (_req, res) => res.json(specification));
+  api.get("/docs.json", (_req, res) => res.json(specification));
   api.use("/docs", swaggerUi.serve, swaggerUi.setup(specification));
   api.get(
     "/",
@@ -51,7 +55,23 @@ function createApp({ env = loadEnv(), logger = console, db = createDb(env.DATABA
       name: env.APP_NAME,
       version: env.APP_VERSION,
       docs: "/api/docs",
-      endpoints: ["/health", "/version", "/public", "/auth/*", "/products", "/categories", "/collections", "/journal/*", "/cart", "/rental-cart", "/checkout", "/transactions", "/wishlist", "/notifications"],
+      endpoints: [
+        "/health",
+        "/version",
+        "/public",
+        "/auth/*",
+        "/products",
+        "/categories",
+        "/collections",
+        "/journal/*",
+        "/cart",
+        "/rental-cart",
+        "/checkout",
+        "/transactions",
+        "/wishlist",
+        "/notifications",
+        "/admin/*",
+      ],
     })),
   );
   const observability = createObservabilityService({ env, db });
@@ -65,6 +85,7 @@ function createApp({ env = loadEnv(), logger = console, db = createDb(env.DATABA
   api.use(require("./routes/checkout.routes")(createCheckoutService(db)));
   api.use(require("./routes/transactions.routes")(createTransactionsService(db)));
   api.use(require("./routes/account.routes")(createAccountService(db)));
+  api.use(require("./routes/admin.routes")(createAdminService(db)));
   app.use("/api", api);
 
   app.use((req, _res, next) => next(new NotFoundError(`Route ${req.method} ${req.path}`)));

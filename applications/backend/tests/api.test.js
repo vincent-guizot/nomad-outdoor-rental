@@ -539,7 +539,7 @@ describe("security, UUID & Swagger integration", () => {
 
   test("UUID migrations can roll back and reapply with populated relations", async () => {
     const before = await db.one("SELECT id, legacy_id FROM products ORDER BY legacy_id LIMIT 1");
-    await migrateDown(db, { steps: 3 });
+    await migrateDown(db, { steps: 4 });
     const numeric = await db.one("SELECT id FROM products ORDER BY id LIMIT 1");
     assert.equal(numeric.id, before.legacy_id);
     await migrateUp(db);

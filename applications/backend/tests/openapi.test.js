@@ -28,7 +28,7 @@ test("OpenAPI references resolve and every operation has a unique ID and concret
       if (operation.requestBody) assert.ok(operation.requestBody.content["application/json"].example);
     }
   }
-  assert.equal(ids.size, 70);
+  assert.equal(ids.size, 78);
   assert.deepEqual(doc.paths["/health"].get.security, []);
   assert.ok(doc.paths["/monitoring"].get.responses[403]);
   assert.ok(doc.paths["/admin/products"].post.responses[403]);

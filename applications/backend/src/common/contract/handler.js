@@ -22,7 +22,18 @@ function handle(controller, { status = 200, message = "OK" } = {}) {
           })
         : success({
             data: result === undefined ? null : result,
-            meta: Array.isArray(result) ? { pagination: { page: 1, limit: result.length, total: result.length, totalPages: 1 } } : null,
+            meta: Array.isArray(result)
+              ? {
+                  pagination: {
+                    page: 1,
+                    limit: result.length,
+                    total: result.length,
+                    totalPages: 1,
+                    hasNextPage: false,
+                    hasPrevPage: false,
+                  },
+                }
+              : null,
             message, requestId: req.requestId,
           });
     res.status(status).json(body);

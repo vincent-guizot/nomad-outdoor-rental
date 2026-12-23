@@ -2,7 +2,7 @@ const { entityId } = require("../../helpers/entity-id");
 const { ForbiddenError, UnauthorizedError } = require("../errors");
 const { toUser } = require("../db/mappers");
 
-const ROLES = ["ADMIN", "STAFF", "USER"];
+const ROLES = ["ADMIN", "MEMBER"];
 
 /** Baca `Authorization: Bearer` dan isi req.user (opsional — tidak menolak request). */
 function authenticate(db, tokens) {

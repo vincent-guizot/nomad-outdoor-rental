@@ -1,11 +1,20 @@
 const { Paginated } = require("../contract/envelope");
 
 function pageInfo(total, page, limit) {
-  const totalPages = Math.max(Math.ceil(total / limit), 1);
-  return { page: Math.min(page, totalPages), limit, total, totalPages };
+  const safeLimit = Math.max(limit, 1);
+  const totalPages = Math.max(Math.ceil(total / safeLimit), 1);
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  return {
+    page: currentPage,
+    limit,
+    total,
+    totalPages,
+    hasNextPage: currentPage < totalPages,
+    hasPrevPage: currentPage > 1,
+  };
 }
 
-/** Potong array menjadi satu halaman → Paginated (meta.pagination = { page, limit, total, totalPages }). */
+/** Potong array menjadi satu halaman -> Paginated (meta.pagination standar 6 field). */
 function paginate(rows, { page = 1, limit }, defaultLimit = 12, extraMeta) {
   const size = limit ?? defaultLimit;
   const pagination = pageInfo(rows.length, page, size);
@@ -15,7 +24,7 @@ function paginate(rows, { page = 1, limit }, defaultLimit = 12, extraMeta) {
 
 /**
  * Paginasi di sisi database: hitung total lalu ambil satu halaman (LIMIT/OFFSET).
- * `sql` harus SELECT lengkap dengan ORDER BY; `map` mengubah baris → objek API.
+ * `sql` harus SELECT lengkap dengan ORDER BY; `map` mengubah baris -> objek API.
  */
 async function paginateQuery(db, sql, params, { page = 1, limit }, defaultLimit = 12, map = (r) => r, extraMeta) {
   const size = limit ?? defaultLimit;
@@ -26,4 +35,4 @@ async function paginateQuery(db, sql, params, { page = 1, limit }, defaultLimit 
   return new Paginated(await Promise.all(rows.map(map)), pagination, extraMeta);
 }
 
-module.exports = { paginate, paginateQuery };
+module.exports = { paginate, paginateQuery, pageInfo };

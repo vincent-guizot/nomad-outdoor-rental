@@ -1,7 +1,7 @@
 const { toProduct } = require("../common/db/mappers");
 
 const discountCodes = async (db) =>
-  (await db.many("SELECT code, type, value, description FROM discount_codes")).map((c) => ({ ...c, value: Number(c.value) }));
+  (await db.many("SELECT code, type, value, description FROM discount_codes ORDER BY code ASC")).map((c) => ({ ...c, value: Number(c.value) }));
 
 async function itemsWithProduct(db, table, userId) {
   const rows = await db.many(

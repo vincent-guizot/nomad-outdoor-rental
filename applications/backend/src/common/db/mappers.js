@@ -114,4 +114,28 @@ const toNotification = (r) => ({
   createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
 });
 
-module.exports = { iso, money, toUser, toProduct, toOrder, toOrderItem, toNotification };
+const toUserAddress = (r) =>
+  r && {
+    id: r.id,
+    userId: r.user_id,
+    label: r.label ?? null,
+    name: r.name,
+    phone: r.phone,
+    address: r.address,
+    city: r.city,
+    postalCode: r.postal_code,
+    country: r.country,
+    isDefault: Boolean(r.is_default),
+    createdAt: iso(r.created_at),
+    updatedAt: iso(r.updated_at),
+  };
+
+const toDiscountCode = (r) =>
+  r && {
+    code: r.code,
+    type: r.type,
+    value: Number(r.value),
+    description: r.description ?? null,
+  };
+
+module.exports = { iso, money, toUser, toProduct, toOrder, toOrderItem, toNotification, toUserAddress, toDiscountCode };

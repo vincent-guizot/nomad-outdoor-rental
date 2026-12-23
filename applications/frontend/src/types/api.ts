@@ -3,6 +3,8 @@ export interface Pagination {
   limit: number;
   total: number;
   totalPages: number;
+  hasNextPage?: boolean;
+  hasPrevPage?: boolean;
 }
 
 export interface ErrorDetail {

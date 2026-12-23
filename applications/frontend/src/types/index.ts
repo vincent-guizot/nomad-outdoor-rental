@@ -8,3 +8,4 @@ export type * from "./checkout";
 export type * from "./transactions";
 export type * from "./account";
 export type * from "./search";
+export type * from "./admin";

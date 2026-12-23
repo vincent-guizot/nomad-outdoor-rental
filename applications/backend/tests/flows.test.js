@@ -39,7 +39,7 @@ before(async () => {
   server = createApp({ env, db, logger: { error() {} } }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   base = `http://127.0.0.1:${server.address().port}/api`;
-  sessions.admin = await api("/auth/login", { as: "public", method: "POST", body: { email: "vincent@nomad.com", password: "password123" } });
+  sessions.admin = await api("/auth/login", { as: "public", method: "POST", body: { email: "vincent@owner.com", password: "123" } });
   for (const as of ["owner", "other"]) {
     sessions[as] = await api("/auth/register", { as: "public", method: "POST", status: 201, body: { name: `QA ${as}`, email: `qa-${as}@example.com`, password: "test-password-123" } });
   }
@@ -203,6 +203,40 @@ test("concurrent rental bookings cannot overbook the final available units", asy
   assert.equal((await api(`/availability/${rentalProduct.id}?from=${range.pickupDate}&to=${range.returnDate}`)).remaining, 0);
 });
 
-test("every documented operation has a successful HTTP exercise", () => {
+test("every documented operation has a successful HTTP exercise", async () => {
+  const other = await api("/auth/register", { as: "public", method: "POST", status: 201, body: { name: "Logout User", email: "qa-logout@example.com", password: "test-password-123" } });
+  await api("/auth/logout", { as: "public", method: "POST", body: { refreshToken: other.refreshToken } });
+  await api("/auth/refresh", { as: "public", method: "POST", status: 401, body: { refreshToken: other.refreshToken } });
+  await api("/admin/overview", { status: 403 });
+  const overview = await api("/admin/overview", { as: "admin" });
+  assert.ok(overview.totalProducts >= 41);
+  const category = await api("/admin/categories", { as: "admin", method: "POST", status: 201, body: { name: "QA Category", icon: "camping", tagline: "Test tagline" } });
+  await api(`/admin/categories/${category.slug}`, { as: "admin", method: "PATCH", body: { tagline: "Updated tagline" } });
+  const createdProduct = await api("/admin/products", {
+    as: "admin",
+    method: "POST",
+    status: 201,
+    body: {
+      name: "QA Test Tent",
+      brand: "Nomad",
+      category: category.slug,
+      price: 199,
+      stock: 10,
+      isRentable: true,
+      rentPricePerDay: 9,
+      rentalStock: 2,
+    },
+  });
+  await api(`/admin/categories/${category.slug}`, { as: "admin", method: "DELETE", status: 409 });
+  await api(`/admin/products/${createdProduct.id}`, { as: "admin", method: "PATCH", body: { stock: 15, price: 189 } });
+  await api(`/admin/products/${createdProduct.id}`, { as: "admin", method: "DELETE" });
+  await api(`/admin/categories/${category.slug}`, { as: "admin", method: "DELETE" });
+  const txList = await api("/admin/transactions?limit=5", { as: "admin" });
+  assert.ok(txList.length > 0);
+  const orderTx = txList.find((t) => t.type === "order") ?? txList[0];
+  await api(`/admin/transactions/${orderTx.id}`, { as: "admin" });
+  await api(`/admin/transactions/${orderTx.id}`, { as: "admin", method: "PATCH", body: { notes: "Checked by QA" } });
+  const users = await api("/admin/users?limit=5", { as: "admin" });
+  assert.ok(users.length > 0);
   assert.deepEqual(Object.keys(responseSchemas).filter((key) => !covered.has(key)), []);
 });

@@ -30,7 +30,7 @@ function command(...args) {
 test("Sequelize CLI setup, repeat seed, legacy adoption, rollback, and seed undo", async () => {
   await migrateDown(db, { steps: Infinity });
   command("setup");
-  assert.equal((await db.one('SELECT count(*) AS count FROM "SequelizeMeta"')).count, 4);
+  assert.equal((await db.one('SELECT count(*) AS count FROM "SequelizeMeta"')).count, 5);
   const snapshot = await db.one("SELECT count(*) AS count, min(id::text) AS first_id FROM users");
   assert.ok(snapshot.count > 0);
   command("create");
@@ -44,9 +44,9 @@ test("Sequelize CLI setup, repeat seed, legacy adoption, rollback, and seed undo
   for (const { version } of listMigrations()) await db.query("INSERT INTO schema_migrations (version) VALUES ($1)", [version]);
   command("migrate");
   assert.deepEqual(await db.one("SELECT count(*) AS count, min(id::text) AS first_id FROM users"), snapshot);
-  assert.equal((await db.one('SELECT count(*) AS count FROM "SequelizeMeta"')).count, 4);
+  assert.equal((await db.one('SELECT count(*) AS count FROM "SequelizeMeta"')).count, 5);
   command("status");
-  command("rollback", "2");
+  command("rollback", "3");
   assert.equal((await db.one("SELECT data_type FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'id'")).data_type, "integer");
   command("migrate");
   assert.deepEqual(await db.one("SELECT count(*) AS count, min(id::text) AS first_id FROM users"), snapshot);

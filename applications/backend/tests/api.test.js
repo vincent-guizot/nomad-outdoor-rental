@@ -34,8 +34,9 @@ before(async () => {
     server = app.listen(0, resolve);
   });
   base = `http://127.0.0.1:${server.address().port}/api`;
-  for (const [who, email] of [["admin", "vincent@nomad.com"], ["staff", "dino@nomad.com"], ["user", "jake@example.com"]]) {
-    const res = await api("/auth/login", { method: "POST", body: { email, password: "password123" } });
+  for (const [who, email] of [["admin", "vincent@owner.com"], ["admin2", "admin@mail.com"], ["member", "dino@mail.com"], ["member2", "dina@mail.com"]]) {
+    const res = await api("/auth/login", { method: "POST", body: { email, password: "123" } });
+    assert.equal(res.status, 200, `Login failed for ${email}`);
     tokens[who] = res.body.data.token;
   }
 });
@@ -74,7 +75,7 @@ describe("helpers & pricing", () => {
     assert.equal(orderSummary([{ price: 50, qty: 1 }]).shipping, 0);
   });
 
-  test("rental pricing follows real rental-shop rules (docs/RENTAL_RESEARCH.md)", () => {
+  test("rental pricing follows real rental-shop rules (docs/research/RENTAL_RESEARCH.md)", () => {
     // Per malam, minimum 1 malam (REI).
     assert.equal(rentalDays("2025-05-24", "2025-05-28"), 4);
     assert.throws(() => rentalDays("2025-05-24", "2025-05-24"), /at least one night/);
@@ -109,8 +110,28 @@ describe("helpers & pricing", () => {
     assert.throws(() => loadEnv({ DATABASE_URL: "mysql://x" }), /DATABASE_URL/);
     const defaults = loadEnv({});
     assert.equal(defaults.PORT, 3210);
-    assert.equal(defaults.DATABASE_URL, "postgresql://nomad:nomad@localhost:2210/nomad");
+    assert.equal(defaults.DB_PROVIDER, "local");
+    assert.equal(defaults.DATABASE_URL, "postgresql://postgres:admin@localhost:1000/nomad");
     assert.equal(defaults.CORS_ORIGIN, "http://localhost:5210");
+    // Neon -> Local fallback guard
+    const withNeon = loadEnv({
+      NODE_ENV: "development",
+      NEON_DATABASE_URL: "postgresql://user:pass@ep-cool.neon.tech/nomad?sslmode=require",
+    });
+    assert.equal(withNeon.DB_PROVIDER, "neon");
+    assert.equal(withNeon.DB_SSL, true);
+    const testIgnoresNeon = loadEnv({
+      NODE_ENV: "test",
+      NEON_DATABASE_URL: "postgresql://user:pass@ep-cool.neon.tech/nomad?sslmode=require",
+    });
+    assert.equal(testIgnoresNeon.DB_PROVIDER, "local");
+    assert.equal(testIgnoresNeon.DATABASE_URL, "postgresql://postgres:admin@localhost:1000/nomad_test");
+    const placeholderFallback = loadEnv({
+      NODE_ENV: "development",
+      NEON_DATABASE_URL: "postgresql://user:password@ep-example.neon.tech/nomad?sslmode=require",
+    });
+    assert.equal(placeholderFallback.DB_PROVIDER, "local");
+    assert.equal(placeholderFallback.DATABASE_URL, "postgresql://postgres:admin@localhost:1000/nomad");
   });
 
   test("migrations are applied and reversible; the seeder is deterministic", async () => {
@@ -164,7 +185,14 @@ describe("response contract", () => {
   test("lists put pagination in meta.pagination", async () => {
     const res = await api("/products?limit=9&sort=featured");
     assert.ok(Array.isArray(res.body.data));
-    assert.deepEqual(res.body.meta.pagination, { page: 1, limit: 9, total: 41, totalPages: 5 });
+    assert.deepEqual(res.body.meta.pagination, {
+      page: 1,
+      limit: 9,
+      total: 41,
+      totalPages: 5,
+      hasNextPage: true,
+      hasPrevPage: false,
+    });
     assert.equal(res.body.data[0].name, "Nomad 2P Tent");
   });
 
@@ -209,7 +237,7 @@ describe("response contract", () => {
 describe("auth & security", () => {
   test("wrong password → 401 UNAUTHORIZED; nothing is logged", async () => {
     const before = logs.length;
-    const res = await api("/auth/login", { method: "POST", body: { email: "vincent@nomad.com", password: "nope" } });
+    const res = await api("/auth/login", { method: "POST", body: { email: "vincent@owner.com", password: "nope" } });
     assert.equal(res.status, 401);
     assert.equal(res.body.error.code, "UNAUTHORIZED");
     assert.equal(logs.length, before);
@@ -222,19 +250,19 @@ describe("auth & security", () => {
   });
 
   test("/auth/me never returns the password hash", async () => {
-    const res = await api("/auth/me", { as: "user" });
-    assert.equal(res.body.data.email, "jake@example.com");
+    const res = await api("/auth/me", { as: "member" });
+    assert.equal(res.body.data.email, "dino@mail.com");
     assert.equal(res.body.data.passwordHash, undefined);
   });
 
-  test("register validates with field details and creates a USER", async () => {
+  test("register validates with field details and creates a MEMBER", async () => {
     const bad = await api("/auth/register", { method: "POST", body: { name: "A", email: "nope", password: "123" } });
     assert.equal(bad.status, 400);
     const paths = bad.body.error.details.map((d) => d.path).sort();
     assert.deepEqual(paths, ["email", "name", "password"]);
     const ok = await api("/auth/register", { method: "POST", body: { name: "New Explorer", email: "new@trail.com", password: "longpassword" } });
     assert.equal(ok.status, 201);
-    assert.equal(ok.body.data.user.role, "USER");
+    assert.equal(ok.body.data.user.role, "MEMBER");
     const dup = await api("/auth/register", { method: "POST", body: { name: "New Explorer", email: "new@trail.com", password: "longpassword" } });
     assert.equal(dup.status, 409);
     assert.equal(dup.body.error.code, "EMAIL_TAKEN");
@@ -271,14 +299,14 @@ describe("observability", () => {
     assert.equal((await api("/public")).body.data.environment, "test");
   });
 
-  test("/monitoring & /activities: 401 without token, 403 for USER, 200 for ADMIN & STAFF (required test)", async () => {
+  test("/monitoring & /activities: 401 without token, 403 for MEMBER, 200 for ADMIN (required test)", async () => {
     for (const url of ["/monitoring", "/activities"]) {
       assert.equal((await api(url)).status, 401);
-      const user = await api(url, { as: "user" });
-      assert.equal(user.status, 403);
-      assert.equal(user.body.error.code, "FORBIDDEN");
+      const member = await api(url, { as: "member" });
+      assert.equal(member.status, 403);
+      assert.equal(member.body.error.code, "FORBIDDEN");
       assert.equal((await api(url, { as: "admin" })).status, 200);
-      assert.equal((await api(url, { as: "staff" })).status, 200);
+      assert.equal((await api(url, { as: "admin2" })).status, 200);
     }
     const mon = await api("/monitoring", { as: "admin" });
     assert.equal(mon.body.data.database.status, "CONNECTED");
@@ -402,7 +430,7 @@ describe("features", () => {
     assert.equal(detail.body.data.cancellation.free, true);
     assert.equal(detail.body.data.rental.depositWaived, true);
     // transaksi orang lain → 404
-    assert.equal((await api(`/transactions/${rental.body.data.id}`, { as: "user" })).status, 404);
+    assert.equal((await api(`/transactions/${rental.body.data.id}`, { as: "member" })).status, 404);
   });
 
   test("rental stock: a fully booked product cannot be double-booked", async () => {
@@ -411,8 +439,8 @@ describe("features", () => {
     const to = fmt(new Date(Date.now() + 23 * 864e5));
     const before = (await api(`/availability/36?from=${from}&to=${to}`)).body.data.remaining;
     assert.ok(before >= 1);
-    await api("/rental-cart", { method: "POST", as: "user", body: { productId: 36, qty: before } });
-    const booked = await api("/rentals/checkout", { method: "POST", as: "user", body: { pickupDate: from, returnDate: to, deliveryMethod: "pickup", paymentMethod: "paypal" } });
+    await api("/rental-cart", { method: "POST", as: "member", body: { productId: 36, qty: before } });
+    const booked = await api("/rentals/checkout", { method: "POST", as: "member", body: { pickupDate: from, returnDate: to, deliveryMethod: "pickup", paymentMethod: "paypal" } });
     assert.equal(booked.status, 201);
     assert.equal((await api(`/availability/36?from=${from}&to=${to}`)).body.data.remaining, 0);
     await api("/rental-cart", { method: "POST", as: "admin", body: { productId: 36, qty: 1 } });
@@ -422,8 +450,8 @@ describe("features", () => {
   });
 
   test("wishlist toggle, notifications, newsletter", async () => {
-    assert.equal((await api("/wishlist", { method: "POST", as: "user", body: { productId: 5 } })).body.data.saved, true);
-    assert.equal((await api("/wishlist", { method: "POST", as: "user", body: { productId: 5 } })).body.data.saved, false);
+    assert.equal((await api("/wishlist", { method: "POST", as: "member", body: { productId: 5 } })).body.data.saved, true);
+    assert.equal((await api("/wishlist", { method: "POST", as: "member", body: { productId: 5 } })).body.data.saved, false);
     const notes = await api("/notifications", { as: "admin" });
     assert.ok(notes.body.data.unread > 0);
     assert.equal((await api("/notifications/read-all", { method: "POST", as: "admin" })).body.data.unread, 0);
@@ -435,9 +463,9 @@ describe("features", () => {
 });
 
 
-describe("Contract Kit integration", () => {
+describe("security, UUID & Swagger integration", () => {
   test("login uses bcrypt, 15-minute access and seven-day persisted refresh credentials", async () => {
-    const login = await api("/auth/login", { method: "POST", body: { email: "vincent@nomad.com", password: "password123" } });
+    const login = await api("/auth/login", { method: "POST", body: { email: "vincent@owner.com", password: "123" } });
     const session = login.body.data;
     assert.equal(session.expiresIn, 900);
     assert.equal(session.accessToken, session.token);
@@ -453,7 +481,9 @@ describe("Contract Kit integration", () => {
     assert.equal(renewed.status, 200);
     assert.equal(renewed.body.data.expiresIn, 900);
     assert.equal((await api("/auth/me", { headers: { Authorization: `Bearer ${renewed.body.data.accessToken}` } })).status, 200);
-    await db.query("UPDATE refresh_tokens SET expires_at = now() - interval '1 second' WHERE token_hash = $1", [hash]);
+    const out = await api("/auth/logout", { method: "POST", body: { refreshToken: session.refreshToken } });
+    assert.equal(out.status, 200);
+    assert.equal(out.body.data, null);
     assert.equal((await api("/auth/refresh", { method: "POST", body: { refreshToken: session.refreshToken } })).status, 401);
     assert.equal((await api("/auth/refresh", { method: "POST", body: { refreshToken: "invalid" } })).status, 401);
   });
@@ -486,12 +516,13 @@ describe("Contract Kit integration", () => {
       for (const layer of stack) {
         if (layer.route) {
           const path = layer.route.path.replace(/:(\w+)/g, "{$1}");
-          if (!["/openapi.json"].includes(path)) for (const method of Object.keys(layer.route.methods)) operations.push([path, method]);
+          if (!["/openapi.json", "/docs.json"].includes(path)) for (const method of Object.keys(layer.route.methods)) operations.push([path, method]);
         } else if (layer.handle.stack) inspect(layer.handle.stack);
       }
     }
     inspect(router.stack);
     for (const [path, method] of operations) assert.ok(spec.paths[path]?.[method], `Missing ${method} ${path}`);
+    assert.equal((await fetch(base + "/docs.json")).status, 200);
     assert.equal((await fetch(base + "/docs/")).status, 200);
   });
 
@@ -508,7 +539,7 @@ describe("Contract Kit integration", () => {
 
   test("UUID migrations can roll back and reapply with populated relations", async () => {
     const before = await db.one("SELECT id, legacy_id FROM products ORDER BY legacy_id LIMIT 1");
-    await migrateDown(db, { steps: 2 });
+    await migrateDown(db, { steps: 3 });
     const numeric = await db.one("SELECT id FROM products ORDER BY id LIMIT 1");
     assert.equal(numeric.id, before.legacy_id);
     await migrateUp(db);
@@ -522,10 +553,10 @@ describe("Contract Kit integration", () => {
 test("legacy scrypt passwords upgrade on login and long bcrypt passwords retain every byte", async () => {
   const crypto = require("node:crypto");
   const salt = crypto.randomBytes(16);
-  const hash = crypto.scryptSync("password123", salt, 64, { N: 16384, r: 8, p: 1 });
-  await db.query("UPDATE users SET password_hash = $1 WHERE email = $2", [`scrypt$${salt.toString("hex")}$${hash.toString("hex")}`, "jake@example.com"]);
-  assert.equal((await api("/auth/login", { method: "POST", body: { email: "jake@example.com", password: "password123" } })).status, 200);
-  assert.match((await db.one("SELECT password_hash FROM users WHERE email = $1", ["jake@example.com"])).password_hash, /^\$2/);
+  const hash = crypto.scryptSync("123", salt, 64, { N: 16384, r: 8, p: 1 });
+  await db.query("UPDATE users SET password_hash = $1 WHERE email = $2", [`scrypt$${salt.toString("hex")}$${hash.toString("hex")}`, "dino@mail.com"]);
+  assert.equal((await api("/auth/login", { method: "POST", body: { email: "dino@mail.com", password: "123" } })).status, 200);
+  assert.match((await db.one("SELECT password_hash FROM users WHERE email = $1", ["dino@mail.com"])).password_hash, /^\$2/);
   const { hashPassword, verifyPassword } = require("../src/common/auth/password");
   const password = "?".repeat(50);
   const stored = await hashPassword(password);

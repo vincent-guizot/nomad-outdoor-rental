@@ -54,6 +54,10 @@ export function useLogout() {
   const queryClient = useQueryClient();
   const router = useRouter();
   return () => {
+    const refreshToken = useAuthStore.getState().refreshToken;
+    if (refreshToken) {
+      authApi.logout(refreshToken).catch(() => {});
+    }
     logout();
     queryClient.clear();
     toast.info("You've been logged out");

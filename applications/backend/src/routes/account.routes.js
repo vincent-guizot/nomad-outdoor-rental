@@ -15,5 +15,10 @@ module.exports = function accountRoutes(service) {
   r.patch("/notifications/:id/read", requireAuth, handle(controller.markRead.bind(controller)));
 
   r.post("/newsletter", handle(controller.subscribe.bind(controller), { status: 201, message: "Subscribed" }));
+
+  r.get("/addresses", requireAuth, handleCollection(controller.listAddresses.bind(controller)));
+  r.post("/addresses", requireAuth, handle(controller.createAddress.bind(controller), { status: 201, message: "Address saved" }));
+  r.patch("/addresses/:id", requireAuth, handle(controller.updateAddress.bind(controller), { message: "Address updated" }));
+  r.delete("/addresses/:id", requireAuth, handle(controller.deleteAddress.bind(controller), { message: "Address deleted" }));
   return r;
 };

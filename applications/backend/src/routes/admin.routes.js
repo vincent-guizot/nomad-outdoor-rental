@@ -1,5 +1,5 @@
 const { Router } = require("express");
-const { handle } = require("../common/contract/handler");
+const { handle, handleCollection } = require("../common/contract/handler");
 const { requireRoles } = require("../common/auth/guards");
 const { AdminController } = require("../controllers/admin.controller");
 
@@ -23,6 +23,11 @@ module.exports = function adminRoutes(service) {
   r.patch("/admin/transactions/:id", handle(controller.updateTransaction.bind(controller), { message: "Transaction updated" }));
 
   r.get("/admin/users", handle(controller.listUsers.bind(controller)));
+
+  r.get("/admin/coupons", handleCollection(controller.listCoupons.bind(controller)));
+  r.post("/admin/coupons", handle(controller.createCoupon.bind(controller), { status: 201, message: "Coupon created" }));
+  r.patch("/admin/coupons/:code", handle(controller.updateCoupon.bind(controller), { message: "Coupon updated" }));
+  r.delete("/admin/coupons/:code", handle(controller.deleteCoupon.bind(controller), { message: "Coupon deleted" }));
 
   return r;
 };

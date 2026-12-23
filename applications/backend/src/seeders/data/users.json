@@ -1,0 +1,652 @@
+[
+  {
+    "id": 1,
+    "name": "Vincent G.",
+    "email": "vincent@owner.com",
+    "password": "123",
+    "role": "ADMIN",
+    "title": "Founder & Owner",
+    "avatar": "/images/avatars/vincent.jpg",
+    "createdAt": "2025-01-01T08:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "name": "Admin Nomad",
+    "email": "admin@mail.com",
+    "password": "123",
+    "role": "ADMIN",
+    "title": "Store Administrator",
+    "avatar": "/images/avatars/daniel-pratama.jpg",
+    "createdAt": "2025-01-02T08:01:00.000Z"
+  },
+  {
+    "id": 3,
+    "name": "QA Test Admin",
+    "email": "tests@mail.com",
+    "password": "123",
+    "role": "ADMIN",
+    "title": "QA Administrator",
+    "avatar": "/images/avatars/emily-wijaya.jpg",
+    "createdAt": "2025-01-03T08:02:00.000Z"
+  },
+  {
+    "id": 4,
+    "name": "Dino P.",
+    "email": "dino@mail.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Trail Guide",
+    "avatar": "/images/avatars/adrian-cheung.jpg",
+    "createdAt": "2025-01-04T08:03:00.000Z"
+  },
+  {
+    "id": 5,
+    "name": "Dina P.",
+    "email": "dina@mail.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "/images/avatars/aiko-tanaka.jpg",
+    "createdAt": "2025-01-05T08:04:00.000Z"
+  },
+  {
+    "id": 6,
+    "name": "Lucas C.",
+    "email": "lucas.chen@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2025-05-18T18:17:00.000Z"
+  },
+  {
+    "id": 7,
+    "name": "Kai M.",
+    "email": "kai.moreau@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-05-17T15:21:00.000Z"
+  },
+  {
+    "id": 8,
+    "name": "Jade L.",
+    "email": "jade.lopez@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/jadelopez/200/200",
+    "createdAt": "2026-06-18T07:53:00.000Z"
+  },
+  {
+    "id": 9,
+    "name": "Chloe C.",
+    "email": "chloe.clarke@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-10-11T09:48:00.000Z"
+  },
+  {
+    "id": 10,
+    "name": "Grace O.",
+    "email": "grace.oneill@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-07-18T22:18:00.000Z"
+  },
+  {
+    "id": 11,
+    "name": "Valentina N.",
+    "email": "valentina.novak@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/valentinanovak/200/200",
+    "createdAt": "2025-02-19T08:49:00.000Z"
+  },
+  {
+    "id": 12,
+    "name": "Liam B.",
+    "email": "liam.bennett@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-10-27T20:04:00.000Z"
+  },
+  {
+    "id": 13,
+    "name": "Ingrid D.",
+    "email": "ingrid.dubois@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ingriddubois/200/200",
+    "createdAt": "2026-05-20T10:24:00.000Z"
+  },
+  {
+    "id": 14,
+    "name": "Sofia R.",
+    "email": "sofia.rossi@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/sofiarossi/200/200",
+    "createdAt": "2025-07-20T21:20:00.000Z"
+  },
+  {
+    "id": 15,
+    "name": "Ingrid B.",
+    "email": "ingrid.bennett@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ingridbennett/200/200",
+    "createdAt": "2025-10-23T11:55:00.000Z"
+  },
+  {
+    "id": 16,
+    "name": "Maya F.",
+    "email": "maya.fischer@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-04-06T15:35:00.000Z"
+  },
+  {
+    "id": 17,
+    "name": "Ava K.",
+    "email": "ava.kim@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-02-25T10:00:00.000Z"
+  },
+  {
+    "id": 18,
+    "name": "Andre H.",
+    "email": "andre.hansen@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-01-19T16:23:00.000Z"
+  },
+  {
+    "id": 19,
+    "name": "Sofia G.",
+    "email": "sofia.garcia@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2026-01-18T19:22:00.000Z"
+  },
+  {
+    "id": 20,
+    "name": "Tom O.",
+    "email": "tom.oneill@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2025-04-15T21:44:00.000Z"
+  },
+  {
+    "id": 21,
+    "name": "Sofia A.",
+    "email": "sofia.andersen@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/sofiaandersen/200/200",
+    "createdAt": "2026-08-05T10:41:00.000Z"
+  },
+  {
+    "id": 22,
+    "name": "Lucas B.",
+    "email": "lucas.bennett@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-03-12T07:15:00.000Z"
+  },
+  {
+    "id": 23,
+    "name": "Hiro C.",
+    "email": "hiro.clarke@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/hiroclarke/200/200",
+    "createdAt": "2025-12-24T07:57:00.000Z"
+  },
+  {
+    "id": 24,
+    "name": "Yuki M.",
+    "email": "yuki.moreau@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/yukimoreau/200/200",
+    "createdAt": "2026-10-25T08:02:00.000Z"
+  },
+  {
+    "id": 25,
+    "name": "Valentina O.",
+    "email": "valentina.oneill@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/valentinaoneill/200/200",
+    "createdAt": "2026-11-25T13:33:00.000Z"
+  },
+  {
+    "id": 26,
+    "name": "Yuki A.",
+    "email": "yuki.ali@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/yukiali/200/200",
+    "createdAt": "2026-06-29T15:04:00.000Z"
+  },
+  {
+    "id": 27,
+    "name": "Lucas H.",
+    "email": "lucas.hansen@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/lucashansen/200/200",
+    "createdAt": "2025-11-27T16:30:00.000Z"
+  },
+  {
+    "id": 28,
+    "name": "Liam P.",
+    "email": "liam.patel@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-10-12T17:44:00.000Z"
+  },
+  {
+    "id": 29,
+    "name": "Kai M.",
+    "email": "kai.martin@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Thru-Hiker",
+    "avatar": null,
+    "createdAt": "2025-11-16T16:19:00.000Z"
+  },
+  {
+    "id": 30,
+    "name": "Diego K.",
+    "email": "diego.kim@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-06-04T12:39:00.000Z"
+  },
+  {
+    "id": 31,
+    "name": "Omar J.",
+    "email": "omar.johansson@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-12-16T13:54:00.000Z"
+  },
+  {
+    "id": 32,
+    "name": "Theo D.",
+    "email": "theo.dubois@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Peak Bagger",
+    "avatar": "https://picsum.photos/seed/theodubois/200/200",
+    "createdAt": "2026-12-08T19:46:00.000Z"
+  },
+  {
+    "id": 33,
+    "name": "Jade R.",
+    "email": "jade.reyes@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/jadereyes/200/200",
+    "createdAt": "2026-04-03T22:37:00.000Z"
+  },
+  {
+    "id": 34,
+    "name": "Ingrid B.",
+    "email": "ingrid.brown@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ingridbrown/200/200",
+    "createdAt": "2025-06-22T18:52:00.000Z"
+  },
+  {
+    "id": 35,
+    "name": "Hannah R.",
+    "email": "hannah.rossi@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/hannahrossi/200/200",
+    "createdAt": "2026-03-20T08:23:00.000Z"
+  },
+  {
+    "id": 36,
+    "name": "Ryan D.",
+    "email": "ryan.dubois@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/ryandubois/200/200",
+    "createdAt": "2026-04-02T16:36:00.000Z"
+  },
+  {
+    "id": 37,
+    "name": "Elijah R.",
+    "email": "elijah.rossi@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-04-15T17:44:00.000Z"
+  },
+  {
+    "id": 38,
+    "name": "Samuel A.",
+    "email": "samuel.andersen@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Peak Bagger",
+    "avatar": "https://picsum.photos/seed/samuelandersen/200/200",
+    "createdAt": "2025-05-01T19:00:00.000Z"
+  },
+  {
+    "id": 39,
+    "name": "Mia N.",
+    "email": "mia.nguyen@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2025-05-09T14:08:00.000Z"
+  },
+  {
+    "id": 40,
+    "name": "Yuki M.",
+    "email": "yuki.moreau2@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/yukimoreau/200/200",
+    "createdAt": "2025-10-15T15:47:00.000Z"
+  },
+  {
+    "id": 41,
+    "name": "Maya K.",
+    "email": "maya.kowalski@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-06-28T16:58:00.000Z"
+  },
+  {
+    "id": 42,
+    "name": "Camila J.",
+    "email": "camila.johansson@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-12-14T20:47:00.000Z"
+  },
+  {
+    "id": 43,
+    "name": "Hannah C.",
+    "email": "hannah.costa@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-09-05T19:12:00.000Z"
+  },
+  {
+    "id": 44,
+    "name": "Sofia W.",
+    "email": "sofia.walker@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-03-15T13:13:00.000Z"
+  },
+  {
+    "id": 45,
+    "name": "Noah S.",
+    "email": "noah.silva@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-09-04T19:06:00.000Z"
+  },
+  {
+    "id": 46,
+    "name": "Hiro B.",
+    "email": "hiro.brown@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/hirobrown/200/200",
+    "createdAt": "2026-03-27T13:30:00.000Z"
+  },
+  {
+    "id": 47,
+    "name": "Ingrid H.",
+    "email": "ingrid.hughes@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ingridhughes/200/200",
+    "createdAt": "2026-03-13T13:16:00.000Z"
+  },
+  {
+    "id": 48,
+    "name": "Mei W.",
+    "email": "mei.wright@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-09-09T14:11:00.000Z"
+  },
+  {
+    "id": 49,
+    "name": "Tom B.",
+    "email": "tom.brown@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/tombrown/200/200",
+    "createdAt": "2025-08-14T08:45:00.000Z"
+  },
+  {
+    "id": 50,
+    "name": "Nora W.",
+    "email": "nora.wright@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2026-08-04T11:40:00.000Z"
+  },
+  {
+    "id": 51,
+    "name": "Ana N.",
+    "email": "ana.nguyen@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-08-31T14:02:00.000Z"
+  },
+  {
+    "id": 52,
+    "name": "Layla B.",
+    "email": "layla.bennett@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-08-04T17:35:00.000Z"
+  },
+  {
+    "id": 53,
+    "name": "Ruby M.",
+    "email": "ruby.moreau@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/rubymoreau/200/200",
+    "createdAt": "2025-04-28T22:57:00.000Z"
+  },
+  {
+    "id": 54,
+    "name": "Felix C.",
+    "email": "felix.chen@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/felixchen/200/200",
+    "createdAt": "2026-01-30T14:34:00.000Z"
+  },
+  {
+    "id": 55,
+    "name": "Maya B.",
+    "email": "maya.brown@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/mayabrown/200/200",
+    "createdAt": "2026-11-29T12:37:00.000Z"
+  },
+  {
+    "id": 56,
+    "name": "Chen S.",
+    "email": "chen.sato@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": "https://picsum.photos/seed/chensato/200/200",
+    "createdAt": "2026-06-26T20:01:00.000Z"
+  },
+  {
+    "id": 57,
+    "name": "Chen S.",
+    "email": "chen.silva@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-03-31T21:34:00.000Z"
+  },
+  {
+    "id": 58,
+    "name": "Mei D.",
+    "email": "mei.dubois@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/meidubois/200/200",
+    "createdAt": "2025-10-14T07:46:00.000Z"
+  },
+  {
+    "id": 59,
+    "name": "Mateo P.",
+    "email": "mateo.patel@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Weekend Warrior",
+    "avatar": null,
+    "createdAt": "2026-03-09T09:12:00.000Z"
+  },
+  {
+    "id": 60,
+    "name": "Lucas C.",
+    "email": "lucas.chen2@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Peak Bagger",
+    "avatar": "https://picsum.photos/seed/lucaschen/200/200",
+    "createdAt": "2025-05-13T07:12:00.000Z"
+  },
+  {
+    "id": 61,
+    "name": "Camila C.",
+    "email": "camila.clarke@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": null,
+    "createdAt": "2025-02-07T19:37:00.000Z"
+  },
+  {
+    "id": 62,
+    "name": "Sofia F.",
+    "email": "sofia.fischer@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-10-30T09:02:00.000Z"
+  },
+  {
+    "id": 63,
+    "name": "Noah C.",
+    "email": "noah.clarke@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/noahclarke/200/200",
+    "createdAt": "2025-12-29T11:02:00.000Z"
+  },
+  {
+    "id": 64,
+    "name": "Ethan B.",
+    "email": "ethan.bennett@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Explorer",
+    "avatar": "https://picsum.photos/seed/ethanbennett/200/200",
+    "createdAt": "2026-06-27T07:02:00.000Z"
+  },
+  {
+    "id": 65,
+    "name": "Kai W.",
+    "email": "kai.walker@example.com",
+    "password": "123",
+    "role": "MEMBER",
+    "title": "Peak Bagger",
+    "avatar": null,
+    "createdAt": "2025-10-28T22:00:00.000Z"
+  }
+]

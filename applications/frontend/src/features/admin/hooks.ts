@@ -1,0 +1,125 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { adminApi } from "@/services/admin";
+import type { CategoryUpsertInput, ProductUpsertInput } from "@/types/admin";
+
+export function useAdminOverview(enabled = true) {
+  return useQuery({
+    queryKey: ["admin", "overview"],
+    queryFn: ({ signal }) => adminApi.overview(signal),
+    enabled,
+  });
+}
+
+export function useAdminTransactions(
+  filters: { type?: string; status?: string; page?: number; limit?: number; q?: string } = {},
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ["admin", "transactions", filters],
+    queryFn: ({ signal }) => adminApi.listTransactions(filters, signal),
+    enabled,
+  });
+}
+
+export function useAdminUsers(
+  filters: { page?: number; limit?: number; q?: string; role?: string } = {},
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ["admin", "users", filters],
+    queryFn: ({ signal }) => adminApi.listUsers(filters, signal),
+    enabled,
+  });
+}
+
+export function useCreateProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ProductUpsertInput) => adminApi.createProduct(body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["products"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+      qc.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useUpdateProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: Partial<ProductUpsertInput> }) =>
+      adminApi.updateProduct(id, body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["products"] });
+      qc.invalidateQueries({ queryKey: ["product"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+      qc.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useDeleteProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminApi.deleteProduct(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["products"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+      qc.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useCreateCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CategoryUpsertInput) => adminApi.createCategory(body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["categories"] });
+      qc.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useUpdateCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ slug, body }: { slug: string; body: Partial<CategoryUpsertInput> }) =>
+      adminApi.updateCategory(slug, body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["categories"] });
+      qc.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useDeleteCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (slug: string) => adminApi.deleteCategory(slug),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["categories"] });
+      qc.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export function useUpdateAdminTransaction() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: string;
+      body: { status?: string; paymentStatus?: string; notes?: string | null };
+    }) => adminApi.updateTransaction(id, body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "transactions"] });
+      qc.invalidateQueries({ queryKey: ["admin", "overview"] });
+      qc.invalidateQueries({ queryKey: ["transactions"] });
+    },
+  });
+}

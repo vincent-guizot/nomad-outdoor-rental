@@ -2,7 +2,7 @@
 
 53 ikon PNG direstorasi memakai built-in ImageGen, masing-masing dari gambar aslinya.
 Sumber asli: `assets/icons/source/<name>.png`.
-Hasil aplikasi: `nomad-frontend/public/icons/<name>.png`.
+Hasil aplikasi: `applications/frontend/public/icons/<name>.png`.
 
 Seluruh hasil memiliki kanal alpha transparan, resolusi lebih besar daripada sumber,
 dan sisi terpanjang 1288–1837 piksel. Lembar pratinjau: [previews/icons.png](./previews/icons.png).

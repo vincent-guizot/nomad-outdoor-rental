@@ -1,4 +1,4 @@
-// Pemeriksa aturan frontend (docs/DEVELOPMENT_RULES.md). Jalankan: npm run check:rules
+// Pemeriksa aturan frontend (docs/architecture/DEVELOPMENT_RULES.md). Jalankan: npm run check:rules
 //  1. Warna mentah (#hex, rgb(), palet bawaan Tailwind) hanya boleh di src/styles/.
 //  2. Axios hanya diimpor di src/services/axios.ts.
 //  3. apiClient hanya dipakai di src/services/.

@@ -109,7 +109,8 @@ export function LoginForm() {
           <MountainMark className="h-4 w-6 [--mark-inner:rgb(var(--color-brand-800))]" /> Login
         </Button>
         <p className="rounded-lg bg-surface px-3 py-2 text-center text-xs text-muted">
-          Demo account: <span className="font-medium text-ink">vincent@nomad.com</span> / <span className="font-medium text-ink">password123</span>
+          Demo accounts: <span className="font-medium text-ink">vincent@owner.com</span> (Admin) ·{" "}
+          <span className="font-medium text-ink">dino@mail.com</span> (Member) — password <span className="font-medium text-ink">123</span>
         </p>
       </form>
       <SocialButtons />

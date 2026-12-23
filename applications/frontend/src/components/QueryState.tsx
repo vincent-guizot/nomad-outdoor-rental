@@ -23,7 +23,7 @@ export interface EmptyConfig {
 }
 
 /**
- * Satu cara untuk state loading, error, dan kosong di semua layar (aturan FR-019).
+ * Satu cara untuk state loading, error, dan kosong di semua layar.
  *
  *   <QueryState query={cartQuery} isEmpty={(c) => !c.items.length} empty={{ title: "Your cart is empty" }}>
  *     {(cart) => <CartTable cart={cart} />}

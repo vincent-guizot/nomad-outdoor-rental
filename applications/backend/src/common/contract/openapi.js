@@ -8,12 +8,12 @@ const catalog = require("../../validators/catalog.schemas");
 const checkout = require("../../validators/checkout.schemas");
 const journal = require("../../validators/journal.schemas");
 const transactions = require("../../validators/transactions.schemas");
-const { openApiSchemas, responseNames } = require("./response-schemas");
+const { openApiSchemas, responseNames, stripNonStandardKeywords } = require("./response-schemas");
 
 function input(schema) {
   const json = z.toJSONSchema(schema, { io: "input", target: "draft-2020-12", unrepresentable: "any" });
   delete json.$schema;
-  return json;
+  return stripNonStandardKeywords(json);
 }
 
 const jsonContent = (schema) => ({ "application/json": { schema } });
@@ -26,6 +26,8 @@ const examples = {
   "/auth/me": { name: "Alex Explorer", avatar: "/images/avatars/vincent.jpg" },
   "/wishlist": { productId: 1 },
   "/newsletter": { email: "alex@example.com", source: "site" },
+  "/addresses": { label: "Home", ...addressExample, isDefault: true },
+  "/addresses/{id}": { label: "Office", city: "Bandung", isDefault: true },
   "/cart": { productId: 1, qty: 1 },
   "/cart/{id}": { qty: 2 },
   "/cart/discount": { code: "NOMAD10" },
@@ -39,6 +41,8 @@ const examples = {
   "/admin/categories": { name: "Climbing Hardware", icon: "climbing_and_adventure", tagline: "Built for alpine ascents" },
   "/admin/categories/{slug}": { tagline: "Updated tagline for alpine ascents" },
   "/admin/transactions/{id}": { status: "shipped", notes: "Dispatched via express courier" },
+  "/admin/coupons": { code: "SUMMER10", type: "percent", value: 10, description: "10% off summer gear" },
+  "/admin/coupons/{code}": { value: 15, description: "15% off summer gear" },
 };
 
 const errorDescriptions = {
@@ -48,7 +52,7 @@ const errorDescriptions = {
   404: ["NOT_FOUND", "Resource missing or belongs to another user"],
   409: ["CONFLICT", "Duplicate email/slug, category in use, insufficient stock or unavailable rental"],
   413: ["BAD_REQUEST", "JSON body exceeds 100kb"],
-  422: ["CART_EMPTY", "Empty cart, invalid discount or forbidden transaction transition"],
+  422: ["UNPROCESSABLE", "Empty cart, invalid discount or forbidden transaction transition"],
   500: ["INTERNAL_ERROR", "Unexpected server error; use requestId when reporting it"],
 };
 
@@ -65,7 +69,10 @@ const errorResponse = (status) => {
           message: description,
           data: null,
           meta: null,
-          error: { code, details: status === 400 ? [{ path: "limit", message: "Must be at most 100" }] : [] },
+          error: {
+            code,
+            details: status === 400 ? [{ path: "field", message: "Invalid input value" }] : [],
+          },
           requestId: "req_example",
         },
       },
@@ -74,6 +81,9 @@ const errorResponse = (status) => {
 };
 
 const domainErrors = {
+  "POST /auth/login": [401],
+  "POST /auth/refresh": [401],
+  "PATCH /auth/me": [404],
   "POST /auth/register": [409],
   "POST /wishlist": [404],
   "POST /cart": [404, 409],
@@ -90,9 +100,11 @@ const domainErrors = {
   "POST /admin/categories": [409],
   "DELETE /admin/categories/{slug}": [409],
   "PATCH /admin/transactions/{id}": [422],
+  "POST /admin/coupons": [409],
+  "PATCH /admin/coupons/{code}": [422],
 };
 
-function route(tag, method, path, summary, { query, body, bodyRequired = true, status = 200, auth: requiresAuth, adminOnly } = {}) {
+function route(tag, method, path, summary, { query, body, bodyRequired = true, status = 200, auth: requiresAuth, adminOnly, optionalAuth, description } = {}) {
   const key = `${method.toUpperCase()} ${path}`;
   if (!responseNames[key]) throw new Error(`Missing response contract: ${key}`);
   const parameters = Array.from(path.matchAll(/\{(\w+)\}/g), ([, name]) => ({
@@ -105,8 +117,12 @@ function route(tag, method, path, summary, { query, body, bodyRequired = true, s
         ? "UUID, legacy positive numeric ID, or slug"
         : name === "slug"
           ? "Resource slug"
-          : "UUID or legacy positive numeric ID",
-    example: name === "slug" ? (tag === "Journal" ? "use-a-slug-from-journal-posts" : "tents") : "1",
+          : name === "code"
+            ? "Uppercase coupon code"
+            : path === "/addresses/{id}"
+              ? "Address UUID"
+              : "UUID or legacy positive numeric ID",
+    example: name === "slug" ? (tag === "Journal" ? "use-a-slug-from-journal-posts" : "tents") : name === "code" ? "NOMAD10" : "1",
   }));
   parameters.push({
     name: "X-Request-Id",
@@ -132,9 +148,10 @@ function route(tag, method, path, summary, { query, body, bodyRequired = true, s
   const operation = {
     tags: [tag],
     summary,
+    ...(description ? { description } : {}),
     parameters,
     operationId: `${method}_${path.replace(/[{}]/g, "").replace(/[^a-zA-Z0-9]+/g, "_")}`,
-    security: [],
+    security: optionalAuth ? [{}, { bearerAuth: [] }] : [],
     responses: {
       [status]: {
         description: status === 201 ? "Created" : "Success",
@@ -166,11 +183,13 @@ function route(tag, method, path, summary, { query, body, bodyRequired = true, s
     };
     operation.responses[413] = errorResponse(413);
   }
-  if (!["API", "Observability"].includes(tag) || requiresAuth || adminOnly) operation.responses[401] = errorResponse(401);
+  if (requiresAuth || adminOnly) {
+    operation.security = [{ bearerAuth: [] }];
+    operation.responses[401] = errorResponse(401);
+  }
   for (const code of domainErrors[key] ?? []) operation.responses[code] = errorResponse(code);
-  if (requiresAuth || adminOnly) operation.security = [{ bearerAuth: [] }];
   if (adminOnly) {
-    operation.description = "Requires the ADMIN role.";
+    operation.description = description ? `${description} Requires the ADMIN role.` : "Requires the ADMIN role.";
     operation.responses[403] = errorResponse(403);
   }
   if ((path.includes("rental") || path.startsWith("/availability")) && !adminOnly) {
@@ -198,10 +217,19 @@ const operations = [
   route("Account", "post", "/notifications/read-all", "Mark all read", { auth: true }),
   route("Account", "patch", "/notifications/{id}/read", "Mark read", { auth: true }),
   route("Account", "post", "/newsletter", "Subscribe", { body: account.newsletterBody, status: 201 }),
+  route("Account", "get", "/addresses", "List saved addresses", { query: collectionQuery, auth: true }),
+  route("Account", "post", "/addresses", "Save address", { body: account.createAddressBody, status: 201, auth: true }),
+  route("Account", "patch", "/addresses/{id}", "Update saved address", { body: account.updateAddressBody, auth: true }),
+  route("Account", "delete", "/addresses/{id}", "Delete saved address", { auth: true }),
   route("Auth", "post", "/auth/register", "Register", { body: auth.registerBody, status: 201 }),
   route("Auth", "post", "/auth/login", "Login", { body: auth.loginBody }),
   route("Auth", "post", "/auth/refresh", "Refresh", { body: auth.refreshBody }),
-  route("Auth", "post", "/auth/logout", "Logout", { body: auth.logoutBody, bodyRequired: false }),
+  route("Auth", "post", "/auth/logout", "Logout", {
+    body: auth.logoutBody,
+    bodyRequired: false,
+    optionalAuth: true,
+    description: "Revokes the supplied refreshToken, or all refresh tokens for the authenticated user when omitted. Always returns HTTP 200 with data: null.",
+  }),
   route("Auth", "get", "/auth/me", "Me", { auth: true }),
   route("Auth", "patch", "/auth/me", "Update me", { body: auth.updateMeBody, auth: true }),
   route("Cart", "get", "/cart", "Get cart", { query: cart.shippingQuery, auth: true }),
@@ -255,6 +283,10 @@ const operations = [
   route("Admin", "get", "/admin/transactions/{id}", "Get customer transaction detail", { adminOnly: true }),
   route("Admin", "patch", "/admin/transactions/{id}", "Update transaction status", { body: admin.updateTransactionBody, adminOnly: true }),
   route("Admin", "get", "/admin/users", "List registered users", { query: admin.adminUsersQuery, adminOnly: true }),
+  route("Admin", "get", "/admin/coupons", "List discount coupons", { query: collectionQuery, adminOnly: true }),
+  route("Admin", "post", "/admin/coupons", "Create discount coupon", { body: admin.createCouponBody, status: 201, adminOnly: true }),
+  route("Admin", "patch", "/admin/coupons/{code}", "Update discount coupon", { body: admin.updateCouponBody, adminOnly: true }),
+  route("Admin", "delete", "/admin/coupons/{code}", "Delete discount coupon", { adminOnly: true }),
   route("Observability", "get", "/health", "Health"),
   route("Observability", "get", "/version", "Version"),
   route("Observability", "get", "/public", "Public info"),

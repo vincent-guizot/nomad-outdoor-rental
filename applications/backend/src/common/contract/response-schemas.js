@@ -8,17 +8,39 @@ const id = z.uuid();
 const date = z.iso.date();
 const timestamp = z.iso.datetime({ offset: true }).meta({ example: "2026-12-02T00:00:00Z" });
 const text = s.nullable();
-const object = z.looseObject;
+const object = z.object;
 const strings = z.array(s);
 const timestamps = { createdAt: timestamp, updatedAt: timestamp };
 const roleEnum = z.enum(["ADMIN", "MEMBER"]);
+const orderStatusEnum = z.enum([
+  "processing",
+  "shipped",
+  "delivered",
+  "returned",
+  "upcoming",
+  "active",
+  "completed",
+  "requested",
+  "refunded",
+  "cancelled",
+]);
+const paymentStatusEnum = z.enum(["paid", "pending", "refunded", "void"]);
+const dbStatusEnum = z.enum(["CONNECTED", "DISCONNECTED"]);
+const activityTypeEnum = z.enum([
+  "ORDER_CREATED",
+  "RENTAL_CREATED",
+  "RETURN_REQUESTED",
+  "USER_REGISTERED",
+  "REVIEW_CREATED",
+  "NEWSLETTER_SUBSCRIBED",
+]);
 
 const User = object({ id, name: s, email: z.email(), avatar: text, role: roleEnum, title: text, ...timestamps });
-const Category = object({ id, name: s, slug: s, icon: s, tagline: text, image: text, productCount: i.optional() });
-const Activity = object({ id, slug: s, name: s, icon: s, description: text, productCount: i.optional() });
-const Feature = object({ id, slug: s, name: s, icon: s, productCount: i.optional() });
+const Category = object({ id, name: s, slug: s, icon: text, tagline: text, image: text, productCount: i.optional() });
+const Activity = object({ id, slug: s, name: s, icon: text, description: text, productCount: i.optional() });
+const Feature = object({ id, slug: s, name: s, icon: text, productCount: i.optional() });
 const Product = object({
-  id, name: s, slug: s, brand: s, category: s, subcategory: text, subtitle: text, description: text,
+  id, name: s, slug: s, brand: s, category: s, subcategory: text, subtitle: text, description: s,
   price: n, rentPricePerDay: n.nullable(), isRentable: b, inStock: b, stock: i, rentalStock: i,
   colors: strings, sizes: strings, rating: n, reviewCount: i, badge: text, featured: b,
   featuredRank: i.nullable(), rentRank: i.nullable(), image: text, fallbackIcon: text,
@@ -31,11 +53,11 @@ const ProductDetail = Product.extend({
   activityInfo: z.array(Activity), featureInfo: z.array(Feature),
 });
 const Collection = object({ id, slug: s, name: s, description: text, badge: text, image: text, productCount: i });
-const Author = object({ id, slug: s, name: s, avatar: s, bio: text, storyCount: i.optional() });
-const JournalCategory = object({ id, slug: s, name: s, label: s, articleCount: i.optional() });
+const Author = object({ id, slug: s, name: s, avatar: text, bio: text, storyCount: i.optional() });
+const JournalCategory = object({ id, slug: s, name: s, label: text, articleCount: i.optional() });
 const PostSummary = object({
-  id, slug: s, title: s, excerpt: s, category: s, topic: s, authorId: id.nullable(), publishedAt: timestamp,
-  readTime: i, cover: s, featured: b, editorsPick: b, trendingRank: i.nullable(), location: text,
+  id, slug: s, title: s, excerpt: s, category: s, topic: text, authorId: id.nullable(), publishedAt: timestamp,
+  readTime: i, cover: text, featured: b, editorsPick: b, trendingRank: i.nullable(), location: text,
   productIds: z.array(id), author: Author.nullable(), categoryInfo: JournalCategory,
 });
 const PostBlock = z.discriminatedUnion("type", [
@@ -63,13 +85,31 @@ const RentalSummary = object({
 const RentalCartItem = object({ id, userId: id, productId: id, qty: i, product: Product });
 const CartItem = RentalCartItem.extend({ color: text, size: text });
 const Address = object({ name: s, phone: s, address: s, city: s, postalCode: s, country: s });
-const Payment = object({ method: s, methodId: s.optional(), status: s, brand: s.optional(), last4: s.optional(), virtualAccount: s.optional() });
+const UserAddress = Address.extend({ id, userId: id, label: text, isDefault: b, ...timestamps });
+const Coupon = object({ code: s, type: z.enum(["percent", "fixed"]), value: n, description: text });
+const Payment = object({
+  method: s,
+  methodId: s.optional(),
+  status: paymentStatusEnum,
+  brand: s.optional(),
+  last4: s.optional(),
+  virtualAccount: s.optional(),
+});
 const OrderLine = object({ productId: id.nullable(), name: s, subtitle: text, image: text, qty: i, price: n, color: text, size: text });
 const Order = object({
-  id, userId: id, type: z.enum(["order", "rental", "return"]), number: s, status: s, paymentStatus: s,
-  items: z.array(OrderLine), subtotal: n, discount: n, discountCode: text, shipping: n, shippingMethod: text,
+  id, userId: id, type: z.enum(["order", "rental", "return"]), number: s, status: orderStatusEnum, paymentStatus: paymentStatusEnum,
+  items: z.array(OrderLine), subtotal: n, discount: n, discountCode: text, shipping: n,
+  shippingMethod: z.enum(["standard", "express", "pickup", "delivery"]).nullable(),
   tax: n, total: n, refundAmount: n.nullable(), cancellationFee: n.nullable(), paymentMethod: text, payment: Payment.nullable(),
-  rental: object({ pickupDate: date, returnDate: date, days: i, deliveryMethod: text, pickupWindow: text, deposit: n.nullable(), depositWaived: b.nullable() }).nullable(),
+  rental: object({
+    pickupDate: date,
+    returnDate: date,
+    days: i,
+    deliveryMethod: z.enum(["pickup", "delivery"]).nullable(),
+    pickupWindow: text,
+    deposit: n.nullable(),
+    depositWaived: b.nullable(),
+  }).nullable(),
   shippingAddress: Address.nullable(), billingAddress: Address.nullable(), notes: text, reason: text, relatedOrderId: id.nullable(),
   ...timestamps, shippedAt: timestamp.nullable(), deliveredAt: timestamp.nullable(), completedAt: timestamp.nullable(),
   cancelledAt: timestamp.nullable(), refundedAt: timestamp.nullable(), returnedAt: timestamp.nullable(),
@@ -103,7 +143,7 @@ const ErrorEnvelope = object({
 
 const schemas = {
   User, Category, Activity, Feature, Product, ProductDetail, Collection, Author, JournalCategory, PostSummary, PostBlock, Post,
-  DiscountTier, RentalPolicy, OrderSummary, RentalSummary, CartItem, RentalCartItem, Address, Payment, OrderLine, Order, Transaction, TransactionDetail,
+  DiscountTier, RentalPolicy, OrderSummary, RentalSummary, CartItem, RentalCartItem, Address, UserAddress, Coupon, Payment, OrderLine, Order, Transaction, TransactionDetail,
   AdminCustomerBrief, AdminTransaction, AdminTransactionDetail, AdminUser, AdminOverview,
   Notification, Pagination, ErrorEnvelope,
   Empty: z.null(),
@@ -122,19 +162,32 @@ const schemas = {
   Question: object({ id, productId: id, userName: s, question: s, answer: text, createdAt: timestamp }),
   CollectionDetail: Collection.extend({ productIds: z.array(id), products: z.array(Product) }),
   SearchResults: object({ query: s, products: z.array(Product), posts: z.array(PostSummary.pick({ id: true, slug: true, title: true, excerpt: true, category: true, topic: true, authorId: true, publishedAt: true, readTime: true, cover: true, location: true })), categories: z.array(Category) }),
-  CheckoutOptions: object({ paymentMethods: z.array(object({ id: s, label: s })), shippingMethods: z.array(object({ id: s, label: s, eta: s, price: n })), freeShippingThreshold: n, rentalDurationDiscounts: z.array(DiscountTier), rentalPolicy: RentalPolicy }),
+  CheckoutOptions: object({
+    paymentMethods: z.array(object({ id: s, label: s })),
+    shippingMethods: z.array(object({ id: s, label: s, eta: s, price: n })),
+    freeShippingThreshold: n,
+    rentalDurationDiscounts: z.array(DiscountTier),
+    rentalPolicy: RentalPolicy,
+    discountCodes: z.array(Coupon),
+  }),
   Availability: z.union([
     object({ productId: id, available: z.literal(false), remaining: z.literal(0), reason: z.literal("NOT_RENTABLE") }),
     object({ productId: id, from: date, to: date, days: i, nights: i, available: b, remaining: i, pricePerDay: n, estimate: RentalSummary }),
   ]),
-  Topic: object({ slug: s, name: s, icon: s, articleCount: i }),
+  Topic: object({ slug: s, name: s, icon: text, articleCount: i }),
   TransactionSummary: object({ period: s, totalOrders: i, totalSpent: n, activeRentals: i, totalRentals: i, returns: i, cancelled: i }),
   TransactionActivity: object({ orderId: id, title: s, date: timestamp, item: s.optional(), image: text.optional() }),
-  Health: object({ status: z.enum(["UP", "DOWN"]), application: s, database: s, version: s, timestamp, uptime: i }),
+  Health: object({ status: z.enum(["UP", "DOWN"]), application: s, database: dbStatusEnum, version: s, timestamp, uptime: i }),
   Version: object({ name: s, type: s, version: s, commit: s }),
   PublicInfo: object({ name: s, environment: s, docsUrl: s, serverTime: timestamp }),
-  Monitoring: object({ application: s, node: object({ version: s, uptime: i, platform: s, environment: s }), memory: object({ rss: n, heapTotal: n, heapUsed: n, external: n }), database: object({ status: s, latency: n.nullable() }), response: object({ generatedAt: timestamp }) }),
-  AuditActivity: object({ id: s, type: s, entity: s, title: s, description: s, createdAt: timestamp, application: s }),
+  Monitoring: object({
+    application: s,
+    node: object({ version: s, uptime: i, platform: s, environment: s }),
+    memory: object({ rss: n, heapTotal: n, heapUsed: n, external: n }),
+    database: object({ status: dbStatusEnum, latency: n.nullable() }),
+    response: object({ generatedAt: timestamp }),
+  }),
+  AuditActivity: object({ id: s, type: activityTypeEnum, entity: s, title: s, description: s, createdAt: timestamp, application: s }),
 };
 
 // Each operation names its actual data model. [] means a list with pagination metadata.
@@ -147,6 +200,10 @@ const responseModels = {
   "POST /notifications/read-all": "UnreadCount",
   "PATCH /notifications/{id}/read": "Notification",
   "POST /newsletter": "Subscription",
+  "GET /addresses": "UserAddress[]",
+  "POST /addresses": "UserAddress",
+  "PATCH /addresses/{id}": "UserAddress",
+  "DELETE /addresses/{id}": "Empty",
   "POST /auth/register": "Session",
   "POST /auth/login": "Session",
   "POST /auth/refresh": "AccessToken",
@@ -204,6 +261,10 @@ const responseModels = {
   "GET /admin/transactions/{id}": "AdminTransactionDetail",
   "PATCH /admin/transactions/{id}": "AdminTransaction",
   "GET /admin/users": "AdminUser[]",
+  "GET /admin/coupons": "Coupon[]",
+  "POST /admin/coupons": "Coupon",
+  "PATCH /admin/coupons/{code}": "Coupon",
+  "DELETE /admin/coupons/{code}": "Empty",
   "GET /health": "Health",
   "GET /version": "Version",
   "GET /public": "PublicInfo",
@@ -222,12 +283,35 @@ for (const [operation, model] of Object.entries(responseModels)) {
   responseSchemas[operation] = schemas[name];
 }
 
+function stripNonStandardKeywords(node) {
+  if (!node || typeof node !== "object") return node;
+  if (Array.isArray(node)) {
+    node.forEach(stripNonStandardKeywords);
+    return node;
+  }
+  if ("propertyNames" in node) delete node.propertyNames;
+  if (
+    "additionalProperties" in node &&
+    node.additionalProperties !== false &&
+    typeof node.additionalProperties === "object" &&
+    Object.keys(node.additionalProperties).length === 0
+  ) {
+    delete node.additionalProperties;
+  }
+  for (const val of Object.values(node)) stripNonStandardKeywords(val);
+  return node;
+}
+
 function openApiSchemas() {
   const registry = z.registry();
   for (const [name, schema] of Object.entries(schemas)) registry.add(schema, { id: name });
   const { schemas: json } = z.toJSONSchema(registry, { target: "draft-2020-12", uri: (name) => `#/components/schemas/${name}` });
-  for (const schema of Object.values(json)) { delete schema.$schema; delete schema.$id; }
+  for (const schema of Object.values(json)) {
+    delete schema.$schema;
+    delete schema.$id;
+    stripNonStandardKeywords(schema);
+  }
   return json;
 }
 
-module.exports = { openApiSchemas, responseNames, responseSchemas, ErrorEnvelope };
+module.exports = { openApiSchemas, responseNames, responseSchemas, ErrorEnvelope, stripNonStandardKeywords };

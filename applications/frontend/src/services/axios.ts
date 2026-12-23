@@ -119,7 +119,17 @@ export const unwrapList = async <T>(req: Req<T[]>): Promise<T[]> => {
 };
 export const unwrapPage = async <T>(req: Req<T[]>): Promise<Page<T>> => {
   const { data, meta } = (await req).data;
-  return { items: data, pagination: meta?.pagination ?? { page: 1, limit: data.length, total: data.length, totalPages: 1 } };
+  return {
+    items: data,
+    pagination: meta?.pagination ?? {
+      page: 1,
+      limit: data.length,
+      total: data.length,
+      totalPages: 1,
+      hasNextPage: false,
+      hasPrevPage: false,
+    },
+  };
 };
 
 /** Bangun query params; nilai kosong dibuang, array digabung koma. */

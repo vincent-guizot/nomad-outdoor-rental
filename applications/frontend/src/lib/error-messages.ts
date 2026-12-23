@@ -27,6 +27,9 @@ const USE_SERVER_MESSAGE = new Set([
   "INVALID_DISCOUNT_CODE",
   "NOT_CANCELLABLE",
   "RETURN_NOT_ALLOWED",
+  "SLUG_TAKEN",
+  "CATEGORY_IN_USE",
+  "INVALID_STATUS_TRANSITION",
 ]);
 
 export function messageFor(error: unknown): string {
@@ -39,7 +42,7 @@ export function messageFor(error: unknown): string {
   return error instanceof Error ? error.message : MESSAGES.INTERNAL_ERROR;
 }
 
-/** Alias sesuai nama di Contract Kit. */
+/** Alias helper untuk menampilkan pesan error di toast. */
 export const toastMessageFor = messageFor;
 
 /** Error validasi per field: { "email": "...", "card.number": "..." } */

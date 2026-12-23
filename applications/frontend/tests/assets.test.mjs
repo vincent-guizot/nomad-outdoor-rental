@@ -7,9 +7,9 @@ import { sourceFiles } from "../scripts/source-files.mjs";
 test("all seeded local images, icons and profile avatars resolve to existing public assets", async () => {
   const rewrites = new Map((await config.rewrites()).map(({ source, destination }) => [source, destination]));
   const sources = [
-    ...readdirSync(new URL("../../nomad-backend/src/seeders/data/", import.meta.url))
+    ...readdirSync(new URL("../../backend/src/seeders/data/", import.meta.url))
       .filter((file) => file.endsWith(".json"))
-      .map((file) => new URL(`../../nomad-backend/src/seeders/data/${file}`, import.meta.url)),
+      .map((file) => new URL(`../../backend/src/seeders/data/${file}`, import.meta.url)),
     new URL("../public/images/avatars/profiles.json", import.meta.url),
   ];
   const missing = new Set();

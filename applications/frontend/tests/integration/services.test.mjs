@@ -6,7 +6,7 @@ import vm from "node:vm";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
-const backend = createRequire(new URL("../../../nomad-backend/package.json", import.meta.url));
+const backend = createRequire(new URL("../../../backend/package.json", import.meta.url));
 const { createApp } = backend("./src/app");
 const { createDb } = backend("./src/common/db/postgres");
 const { loadEnv } = backend("./src/common/config/env");

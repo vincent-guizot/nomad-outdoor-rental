@@ -24,7 +24,7 @@ function userMenuHarness(session) {
     "next/image": { default: "img" },
     "next/link": { default: "a" },
     "next-themes": { useTheme: () => ({ resolvedTheme: "light", setTheme: (theme) => themes.push(theme) }) },
-    "lucide-react": Object.fromEntries(["ChevronDown", "CircleHelp", "LogIn", "LogOut", "Moon", "ReceiptText", "Sun", "UserRound"].map((name) => [name, name])),
+    "lucide-react": Object.fromEntries(["ChevronDown", "CircleHelp", "LayoutDashboard", "LogIn", "LogOut", "Moon", "ReceiptText", "Sun", "UserRound"].map((name) => [name, name])),
     "@/features/auth/hooks": { useSession: () => session, useLogout: () => () => { logoutCount++; } },
     "@/hooks/use-click-outside": { useClickOutside: (_open, onClose) => { closeOutside = onClose; return { current: null }; } },
     "@/helpers/cn": { cn: (...values) => values.filter(Boolean).join(" ") },
@@ -69,6 +69,10 @@ test("topbar profile keeps account links, theme control and logout working", () 
   elements(menu.render()).filter((node) => node.type === "button").at(-1).props.onClick();
   assert.equal(menu.logoutCount(), 1);
   assert.equal(trigger().props["aria-expanded"], false);
+
+  const adminMenu = userMenuHarness({ ready: true, isLoggedIn: true, user: { name: "Vincent G.", email: "vincent@owner.com", role: "ADMIN", title: "Founder & Owner", avatar: null } });
+  elements(adminMenu.render()).find((node) => node.type === "button" && node.props["aria-controls"]).props.onClick();
+  assert.deepEqual(elements(adminMenu.render()).filter((node) => node.type === "a").map((node) => node.props.href), ["/admin", "/account", "/help", "/transactions"]);
 });
 
 test("guest profile action links to login without exposing account links", () => {

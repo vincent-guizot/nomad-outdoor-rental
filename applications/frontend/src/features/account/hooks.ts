@@ -6,6 +6,7 @@ import { messageFor } from "@/lib/error-messages";
 import { useAuthStore } from "@/store/auth-store";
 import { toast } from "@/store/toast-store";
 import { accountApi } from "@/services/account";
+import type { UserAddressInput } from "@/types/checkout";
 
 // ---------------------------------------------------------------- wishlist
 export function useWishlist() {
@@ -52,6 +53,43 @@ export function useSubscribe() {
   return useMutation({
     mutationFn: (v: { email: string; source?: string }) => accountApi.subscribe(v.email, v.source),
     onSuccess: (res) => (res.alreadySubscribed ? toast.info("You're already subscribed") : toast.success("Thanks for subscribing!")),
+    onError: (e) => toast.error(messageFor(e)),
+  });
+}
+
+// ---------------------------------------------------------------- saved addresses
+export function useAddresses() {
+  const token = useAuthStore((s) => s.token);
+  return useQuery({
+    queryKey: ["addresses"],
+    queryFn: ({ signal }) => accountApi.addresses(signal),
+    enabled: !!token,
+  });
+}
+
+export function useCreateAddress() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: UserAddressInput) => accountApi.createAddress(body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["addresses"] }),
+    onError: (e) => toast.error(messageFor(e)),
+  });
+}
+
+export function useUpdateAddress() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: Partial<UserAddressInput> }) => accountApi.updateAddress(id, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["addresses"] }),
+    onError: (e) => toast.error(messageFor(e)),
+  });
+}
+
+export function useDeleteAddress() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => accountApi.deleteAddress(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["addresses"] }),
     onError: (e) => toast.error(messageFor(e)),
   });
 }

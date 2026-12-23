@@ -18,7 +18,7 @@ Volume 4 dibagi menjadi 4A, 4B, dan 4C sehingga tersedia sepuluh dokumen.
 
 Volume 2 menjelaskan sistem desain. Implementasi warna dan tipografi dirangkum di
 [Design System Nomad](../DESIGN_SYSTEM.md), dengan token aktual di
-[tokens.css](../../nomad-frontend/src/styles/tokens.css).
+[tokens.css](../../../applications/frontend/src/styles/tokens.css).
 
-Mockup, ikon, konsep logo, dan arsip berada di [assets](../../assets/README.md).
-Kontrak teknis proyek tersedia di [Project Contract Nomad](../PROJECT_CONTRACT.md).
+Mockup, ikon, konsep logo, dan arsip berada di [assets](../../../assets/README.md).
+Kontrak teknis proyek tersedia di [Project Contract Nomad](../../architecture/PROJECT_CONTRACT.md).

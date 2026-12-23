@@ -12,7 +12,7 @@ export default function StoreError({ error, reset }: { error: Error; reset: () =
       title="We couldn't load this page"
       description={
         error.message.includes("backend") || error.message.includes("terhubung")
-          ? "The Nomad API isn't reachable. Start it with `npm run dev` inside nomad-backend, then try again."
+          ? "The Nomad API isn't reachable. Start it with `npm run dev` inside applications/backend, then try again."
           : "Something went wrong while loading. Please try again."
       }
       action={

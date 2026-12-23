@@ -23,7 +23,9 @@ export interface Order {
   items: OrderLine[];
   subtotal: number;
   discount: number;
+  discountCode?: string | null;
   shipping: number;
+  shippingMethod?: string | null;
   tax: number;
   total: number;
   paymentMethod: string;
@@ -46,6 +48,7 @@ export interface Order {
   completedAt?: string | null;
   refundedAt?: string | null;
   cancelledAt?: string | null;
+  notes?: string | null;
   reason?: string | null;
 }
 

@@ -1,226 +1,567 @@
+const { Op, fn, col, where: sqWhere } = require("sequelize");
 const { entityId } = require("../helpers/entity-id");
-const { whereBuilder } = require("../common/db/where");
 const { NotFoundError } = require("../common/errors");
-const { paginateQuery } = require("../common/pagination/pagination");
+const { Paginated } = require("../common/contract/envelope");
+const { paginate, pageInfo } = require("../common/pagination/pagination");
 const { iso, toProduct } = require("../common/db/mappers");
+const { productInclude } = require("../common/db/product-loader");
 const { maskName } = require("../helpers");
 
-// Nama sort → ORDER BY (whitelist; tidak pernah dari input mentah).
-const ORDER_BY = {
-  featured: "featured_rank ASC NULLS LAST, rating * review_count DESC, id",
-  popular: "review_count DESC, rating DESC, id",
-  rentPopular: "rent_rank ASC NULLS LAST, review_count DESC, id",
-  rating: "rating DESC, review_count DESC, id",
-  createdAt: "created_at ASC, id",
-  "-createdAt": "created_at DESC, id DESC",
-  newest: "created_at DESC, id DESC",
-  "price-asc": "price_cents ASC, id",
-  "price-desc": "price_cents DESC, id",
-  "rent-asc": "COALESCE(rent_price_cents, 0) ASC, id",
-  "rent-desc": "COALESCE(rent_price_cents, 0) DESC, id",
-  name: "name ASC, id",
-};
-
-const HAYSTACK = "concat_ws(' ', name, brand, category, subcategory, subtitle, description)";
-
-const terms = (q) => q.toLowerCase().split(/\s+/).filter(Boolean).map((t) => `%${t.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+const isUuid = (v) =>
+  typeof v === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 /** Katalog publik: kategori, brand, aktivitas & fitur outdoor, produk, koleksi, pencarian. */
-function createCatalogService(db) {
-  async function findProduct(idOrSlug) {
+class CatalogService {
+  static terms(q) {
+    return q.toLowerCase().split(/\s+/).filter(Boolean);
+  }
+
+  static matchesTerms(product, qTerms) {
+    if (!qTerms.length) return true;
+    const hay = [
+      product.name,
+      product.brand,
+      product.category,
+      product.subcategory,
+      product.subtitle,
+      product.description,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return qTerms.every((t) => hay.includes(t));
+  }
+
+  static sortProducts(items, sort, ids) {
+    if (ids?.length && !sort) {
+      const orderMap = new Map(ids.map((id, i) => [id, i]));
+      return [...items].sort(
+        (a, b) => (orderMap.get(a.id) ?? 9999) - (orderMap.get(b.id) ?? 9999),
+      );
+    }
+    const cmpNullLast = (a, b) => {
+      if (a === null && b === null) return 0;
+      if (a === null) return 1;
+      if (b === null) return -1;
+      return a - b;
+    };
+    const key = sort ?? "-createdAt";
+    return [...items].sort((a, b) => {
+      switch (key) {
+        case "featured":
+          return (
+            cmpNullLast(a.featuredRank, b.featuredRank) ||
+            b.rating * b.reviewCount - a.rating * a.reviewCount ||
+            a.id.localeCompare(b.id)
+          );
+        case "popular":
+          return (
+            b.reviewCount - a.reviewCount ||
+            b.rating - a.rating ||
+            a.id.localeCompare(b.id)
+          );
+        case "rentPopular":
+          return (
+            cmpNullLast(a.rentRank, b.rentRank) ||
+            b.reviewCount - a.reviewCount ||
+            a.id.localeCompare(b.id)
+          );
+        case "rating":
+          return (
+            b.rating - a.rating ||
+            b.reviewCount - a.reviewCount ||
+            a.id.localeCompare(b.id)
+          );
+        case "createdAt":
+          return (
+            Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
+            a.id.localeCompare(b.id)
+          );
+        case "-createdAt":
+        case "newest":
+          return (
+            Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
+            b.id.localeCompare(a.id)
+          );
+        case "price-asc":
+          return a.price - b.price || a.id.localeCompare(b.id);
+        case "price-desc":
+          return b.price - a.price || a.id.localeCompare(b.id);
+        case "rent-asc":
+          return (
+            (a.rentPricePerDay ?? 0) - (b.rentPricePerDay ?? 0) ||
+            a.id.localeCompare(b.id)
+          );
+        case "rent-desc":
+          return (
+            (b.rentPricePerDay ?? 0) - (a.rentPricePerDay ?? 0) ||
+            a.id.localeCompare(b.id)
+          );
+        case "name":
+          return a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+        default:
+          return (
+            Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
+            b.id.localeCompare(a.id)
+          );
+      }
+    });
+  }
+
+  static async findProduct(db, idOrSlug) {
     const asId = entityId("products", idOrSlug);
-    const row = await db.one("SELECT * FROM product_view WHERE id::text = $1 OR slug = $2", [asId, String(idOrSlug)]);
+    const where = isUuid(asId)
+      ? { [Op.or]: [{ id: asId }, { slug: String(idOrSlug) }] }
+      : { slug: String(idOrSlug) };
+    const row = await db.models.Product.findOne({
+      where,
+      include: productInclude(db.models),
+      transaction: db.transaction,
+    });
     if (!row) throw new NotFoundError("Product");
     return toProduct(row);
   }
 
-  const productsByIds = async (ids) => {
+  static async productsByIds(db, ids) {
     if (!ids.length) return [];
-    const rows = await db.many("SELECT * FROM product_view WHERE id = ANY($1::uuid[])", [ids]);
+    const rows = await db.models.Product.findAll({
+      where: { id: { [Op.in]: ids } },
+      include: productInclude(db.models),
+      transaction: db.transaction,
+    });
     const byId = new Map(rows.map((r) => [r.id, toProduct(r)]));
     return ids.map((id) => byId.get(id)).filter(Boolean);
-  };
+  }
 
-  return {
-    findProduct,
-    productsByIds,
+  static async listCategories(db) {
+    const [categories, counts] = await Promise.all([
+      db.models.Category.findAll({ order: [["id", "ASC"]] }),
+      db.models.Product.findAll({
+        attributes: ["category", [fn("COUNT", col("id")), "productCount"]],
+        group: ["category"],
+        raw: true,
+      }),
+    ]);
+    const bySlug = new Map(
+      counts.map((c) => [c.category, Number(c.productCount)]),
+    );
+    return categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      icon: c.icon,
+      tagline: c.tagline,
+      image: c.image,
+      productCount: bySlug.get(c.slug) ?? 0,
+    }));
+  }
 
-    listCategories: () =>
-      db.many(
-        `SELECT c.id, c.name, c.slug, c.icon, c.tagline, c.image, count(p.id)::int AS "productCount"
-           FROM categories c LEFT JOIN products p ON p.category = c.slug
-          GROUP BY c.id ORDER BY c.id`,
-      ),
+  static async getCategory(db, slug) {
+    const c = await db.models.Category.findOne({ where: { slug } });
+    if (!c) throw new NotFoundError("Category");
+    const productCount = await db.models.Product.count({
+      where: { category: slug },
+    });
+    return {
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      icon: c.icon,
+      tagline: c.tagline,
+      image: c.image,
+      productCount,
+    };
+  }
 
-    async getCategory(slug) {
-      const c = await db.one(
-        `SELECT c.id, c.name, c.slug, c.icon, c.tagline, c.image, count(p.id)::int AS "productCount"
-           FROM categories c LEFT JOIN products p ON p.category = c.slug
-          WHERE c.slug = $1 GROUP BY c.id`,
-        [slug],
+  static async listBrands(db, { rentable }) {
+    const rows = await db.models.Product.findAll({
+      attributes: [
+        ["brand", "name"],
+        [fn("COUNT", col("id")), "productCount"],
+      ],
+      where: rentable ? { isRentable: true } : {},
+      group: ["brand"],
+      order: [
+        [fn("COUNT", col("id")), "DESC"],
+        ["brand", "ASC"],
+      ],
+      raw: true,
+    });
+    return rows.map((r) => ({
+      name: r.name,
+      productCount: Number(r.productCount),
+    }));
+  }
+
+  static async listOutdoorActivities(db, { rentable }) {
+    const [activities, links] = await Promise.all([
+      db.models.OutdoorActivity.findAll({ order: [["id", "ASC"]] }),
+      db.models.ProductActivity.findAll({
+        include: [
+          {
+            model: db.models.Product,
+            as: "product",
+            attributes: ["id", "isRentable"],
+            required: true,
+          },
+        ],
+      }),
+    ]);
+    const counts = new Map();
+    for (const link of links) {
+      if (rentable && !link.product.isRentable) continue;
+      counts.set(link.activityId, (counts.get(link.activityId) ?? 0) + 1);
+    }
+    return activities.map((a) => ({
+      id: a.id,
+      slug: a.slug,
+      name: a.name,
+      icon: a.icon,
+      description: a.description,
+      productCount: counts.get(a.id) ?? 0,
+    }));
+  }
+
+  static async listOutdoorFeatures(db) {
+    const [features, links] = await Promise.all([
+      db.models.OutdoorFeature.findAll({ order: [["id", "ASC"]] }),
+      db.models.ProductFeature.findAll({
+        attributes: ["featureId"],
+        raw: true,
+      }),
+    ]);
+    const counts = new Map();
+    for (const link of links) {
+      counts.set(link.featureId, (counts.get(link.featureId) ?? 0) + 1);
+    }
+    return features.map((f) => ({
+      id: f.id,
+      slug: f.slug,
+      name: f.name,
+      icon: f.icon,
+      productCount: counts.get(f.id) ?? 0,
+    }));
+  }
+
+  static async listProducts(db, f) {
+    const andClauses = [];
+    if (f.category.length) andClauses.push({ category: { [Op.in]: f.category } });
+    if (f.brand.length) {
+      andClauses.push(sqWhere(fn("lower", col("Product.brand")), { [Op.in]: f.brand.map((b) => b.toLowerCase()) }));
+    }
+    if (f.ids.length) andClauses.push({ id: { [Op.in]: f.ids } });
+    if (f.rating !== undefined) andClauses.push({ rating: { [Op.gte]: f.rating } });
+    if (f.featured) andClauses.push({ featured: true });
+    if (f.rentable) andClauses.push({ isRentable: true });
+    if (f.inStock) andClauses.push({ stock: { [Op.gt]: 0 } });
+    if (f.badge) andClauses.push({ badge: f.badge });
+    if (f.minPrice !== undefined) {
+      const cents = Math.round(f.minPrice * 100);
+      andClauses.push(f.rentable ? { rentPriceCents: { [Op.gte]: cents } } : { priceCents: { [Op.gte]: cents } });
+    }
+    if (f.maxPrice !== undefined) {
+      const cents = Math.round(f.maxPrice * 100);
+      andClauses.push(
+        f.rentable
+          ? { [Op.or]: [{ rentPriceCents: { [Op.lte]: cents } }, { rentPriceCents: { [Op.is]: null } }] }
+          : { priceCents: { [Op.lte]: cents } },
       );
-      if (!c) throw new NotFoundError("Category");
-      return c;
-    },
+    }
+    const qTerms = f.q ? CatalogService.terms(f.q) : [];
+    for (const term of qTerms) {
+      const pattern = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      andClauses.push({
+        [Op.or]: [
+          { name: { [Op.iLike]: pattern } },
+          { brand: { [Op.iLike]: pattern } },
+          { category: { [Op.iLike]: pattern } },
+          { subcategory: { [Op.iLike]: pattern } },
+          { subtitle: { [Op.iLike]: pattern } },
+          { description: { [Op.iLike]: pattern } },
+        ],
+      });
+    }
 
-    listBrands: ({ rentable }) =>
-      db.many(
-        `SELECT brand AS name, count(*)::int AS "productCount" FROM products
-          WHERE ($1::boolean IS NOT TRUE OR is_rentable)
-          GROUP BY brand ORDER BY count(*) DESC, brand`,
-        [rentable],
-      ),
+    const rows = await db.models.Product.findAll({
+      where: andClauses.length ? { [Op.and]: andClauses } : {},
+      include: productInclude(db.models),
+    });
+    const filtered = rows.map(toProduct).filter((p) => {
+      if (f.activity.length && !f.activity.some((a) => p.activities.includes(a))) return false;
+      if (f.feature.length && !f.feature.every((tag) => p.featureTags.includes(tag))) return false;
+      return true;
+    });
+    return paginate(CatalogService.sortProducts(filtered, f.sort, f.ids), f, 12);
+  }
 
-    listOutdoorActivities: ({ rentable }) =>
-      db.many(
-        `SELECT a.id, a.slug, a.name, a.icon, a.description,
-                count(p.id) FILTER (WHERE $1::boolean IS NOT TRUE OR p.is_rentable)::int AS "productCount"
-           FROM outdoor_activities a
-           LEFT JOIN product_activities pa ON pa.activity_id = a.id
-           LEFT JOIN products p ON p.id = pa.product_id
-          GROUP BY a.id ORDER BY a.id`,
-        [rentable],
-      ),
-
-    listOutdoorFeatures: () =>
-      db.many(
-        `SELECT f.id, f.slug, f.name, f.icon, count(pf.product_id)::int AS "productCount"
-           FROM outdoor_features f LEFT JOIN product_features pf ON pf.feature_id = f.id
-          GROUP BY f.id ORDER BY f.id`,
-      ),
-
-    listProducts(f) {
-      const w = whereBuilder();
-      const price = f.rentable ? "COALESCE(rent_price_cents, 0)" : "price_cents";
-      for (const t of f.q ? terms(f.q) : []) w.add(`lower(${HAYSTACK}) LIKE ?`, t);
-      if (f.category.length) w.add("category = ANY(?::text[])", f.category);
-      if (f.brand.length) w.add("lower(brand) = ANY(?::text[])", f.brand.map((b) => b.toLowerCase()));
-      if (f.ids.length) w.add("id = ANY(?::uuid[])", f.ids);
-      if (f.activity.length) w.add("activities && ?::text[]", f.activity);
-      if (f.feature.length) w.add("feature_tags @> ?::text[]", f.feature);
-      if (f.minPrice !== undefined) w.add(`${price} >= ?`, Math.round(f.minPrice * 100));
-      if (f.maxPrice !== undefined) w.add(`${price} <= ?`, Math.round(f.maxPrice * 100));
-      if (f.rating !== undefined) w.add("rating >= ?", f.rating);
-      if (f.featured) w.add("featured");
-      if (f.rentable) w.add("is_rentable");
-      if (f.inStock) w.add("in_stock");
-      if (f.badge) w.add("badge = ?", f.badge);
-
-      // ?ids= tanpa sort → urutan sesuai ids (dipakai "recently viewed" & perbandingan).
-      let order = ORDER_BY[f.sort ?? "-createdAt"];
-      if (f.ids.length && !f.sort) {
-        w.params.push(f.ids);
-        order = `array_position($${w.params.length}::uuid[], id)`;
-      }
-      return paginateQuery(db, `SELECT * FROM product_view ${w.sql()} ORDER BY ${order}`, w.params, f, 12, toProduct);
-    },
-
-    async getProduct(idOrSlug) {
-      const product = await findProduct(idOrSlug);
-      const [images, categoryInfo, breakdown, activityInfo, featureInfo] = await Promise.all([
-        db.many(
-          `SELECT id, product_id AS "productId", url, alt, sort_order AS "order", is_primary AS "isPrimary"
-             FROM product_images WHERE product_id = $1 ORDER BY sort_order, id`,
-          [product.id],
-        ),
-        db.one("SELECT id, name, slug, icon, tagline, image FROM categories WHERE slug = $1", [product.category]),
-        db.many("SELECT rating, count(*)::int AS count FROM reviews WHERE product_id = $1 GROUP BY rating", [product.id]),
-        db.many(
-          `SELECT a.id, a.slug, a.name, a.icon, a.description FROM product_activities pa
-             JOIN outdoor_activities a ON a.id = pa.activity_id WHERE pa.product_id = $1 ORDER BY pa.position`,
-          [product.id],
-        ),
-        db.many(
-          `SELECT f.id, f.slug, f.name, f.icon FROM product_features pf
-             JOIN outdoor_features f ON f.id = pf.feature_id WHERE pf.product_id = $1 ORDER BY pf.position`,
-          [product.id],
-        ),
+  static async getProduct(db, idOrSlug) {
+    const product = await CatalogService.findProduct(db, idOrSlug);
+    const [images, categoryInfo, breakdown, activityLinks, featureLinks] =
+      await Promise.all([
+        db.models.ProductImage.findAll({
+          where: { productId: product.id },
+          order: [
+            ["sortOrder", "ASC"],
+            ["id", "ASC"],
+          ],
+        }),
+        db.models.Category.findOne({
+          attributes: ["id", "name", "slug", "icon", "tagline", "image"],
+          where: { slug: product.category },
+          raw: true,
+        }),
+        db.models.Review.findAll({
+          attributes: ["rating", [fn("COUNT", col("id")), "count"]],
+          where: { productId: product.id },
+          group: ["rating"],
+          raw: true,
+        }),
+        db.models.ProductActivity.findAll({
+          where: { productId: product.id },
+          include: [
+            {
+              model: db.models.OutdoorActivity,
+              as: "activity",
+              attributes: ["id", "slug", "name", "icon", "description"],
+              required: true,
+            },
+          ],
+          order: [["position", "ASC"]],
+        }),
+        db.models.ProductFeature.findAll({
+          where: { productId: product.id },
+          include: [
+            {
+              model: db.models.OutdoorFeature,
+              as: "feature",
+              attributes: ["id", "slug", "name", "icon"],
+              required: true,
+            },
+          ],
+          order: [["position", "ASC"]],
+        }),
       ]);
-      const counts = new Map(breakdown.map((b) => [b.rating, b.count]));
+    const counts = new Map(
+      breakdown.map((b) => [Number(b.rating), Number(b.count)]),
+    );
+    return {
+      ...product,
+      images: images.map((img) => ({
+        id: img.id,
+        productId: img.productId,
+        url: img.url,
+        alt: img.alt,
+        order: img.sortOrder,
+        isPrimary: img.isPrimary,
+      })),
+      categoryInfo,
+      ratingBreakdown: [5, 4, 3, 2, 1].map((stars) => ({
+        stars,
+        count: counts.get(stars) ?? 0,
+      })),
+      activityInfo: activityLinks.map((l) => l.activity.get({ plain: true })),
+      featureInfo: featureLinks.map((l) => l.feature.get({ plain: true })),
+    };
+  }
+
+  static async relatedProducts(db, idOrSlug, limit) {
+    const product = await CatalogService.findProduct(db, idOrSlug);
+    const rows = await db.models.Product.findAll({
+      where: { id: { [Op.ne]: product.id } },
+      include: productInclude(db.models),
+    });
+    const score = (p) =>
+      (p.category === product.category ? 10 : 0) +
+      (p.subcategory === product.subcategory ? 5 : 0) +
+      (p.isRentable === product.isRentable ? 1 : 0) +
+      p.rating;
+    return rows
+      .map(toProduct)
+      .sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id))
+      .slice(0, limit);
+  }
+
+  /** Endpoint publik → nama pengulas disamarkan, user_id tidak dikirim. */
+  static async listReviews(db, idOrSlug, query) {
+    const product = await CatalogService.findProduct(db, idOrSlug);
+    const q = (query.q ?? "").trim();
+    const where = {
+      productId: product.id,
+      ...(q
+        ? {
+            [Op.or]: [
+              { title: { [Op.iLike]: `%${q}%` } },
+              { body: { [Op.iLike]: `%${q}%` } },
+            ],
+          }
+        : {}),
+    };
+    const size = query.limit ?? 10;
+    const total = await db.models.Review.count({ where });
+    const pagination = pageInfo(total, query.page ?? 1, size);
+    const rows = await db.models.Review.findAll({
+      attributes: ["id", "productId", "userName", "rating", "title", "body", "createdAt"],
+      where,
+      order: [
+        ["createdAt", query.sort === "createdAt" ? "ASC" : "DESC"],
+        ["id", "ASC"],
+      ],
+      limit: size,
+      offset: (pagination.page - 1) * size,
+    });
+    return new Paginated(
+      rows.map((r) => ({
+        id: r.id,
+        productId: r.productId,
+        userName: maskName(r.userName),
+        rating: Number(r.rating),
+        title: r.title,
+        body: r.body,
+        createdAt: iso(r.createdAt),
+      })),
+      pagination,
+    );
+  }
+
+  static async listQuestions(db, idOrSlug) {
+    const product = await CatalogService.findProduct(db, idOrSlug);
+    const rows = await db.models.Question.findAll({
+      where: { productId: product.id },
+      order: [
+        ["createdAt", "ASC"],
+        ["id", "ASC"],
+      ],
+    });
+    return rows.map((q) => ({
+      id: q.id,
+      productId: q.productId,
+      userName: maskName(q.userName),
+      question: q.question,
+      answer: q.answer,
+      createdAt: iso(q.createdAt),
+    }));
+  }
+
+  static async listCollections(db) {
+    const [collections, links] = await Promise.all([
+      db.models.Collection.findAll({ order: [["id", "ASC"]] }),
+      db.models.CollectionProduct.findAll({
+        attributes: ["collectionId"],
+        raw: true,
+      }),
+    ]);
+    const counts = new Map();
+    for (const link of links)
+      counts.set(link.collectionId, (counts.get(link.collectionId) ?? 0) + 1);
+    return collections.map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      name: c.name,
+      description: c.description,
+      badge: c.badge,
+      image: c.image,
+      productCount: counts.get(c.id) ?? 0,
+    }));
+  }
+
+  static async getCollection(db, slug) {
+    const c = await db.models.Collection.findOne({ where: { slug } });
+    if (!c) throw new NotFoundError("Collection");
+    const links = await db.models.CollectionProduct.findAll({
+      where: { collectionId: c.id },
+      order: [["position", "ASC"]],
+      raw: true,
+    });
+    const ids = links.map((l) => l.productId);
+    const products = await CatalogService.productsByIds(db, ids);
+    return {
+      id: c.id,
+      slug: c.slug,
+      name: c.name,
+      description: c.description,
+      badge: c.badge,
+      image: c.image,
+      productIds: ids,
+      productCount: products.length,
+      products,
+    };
+  }
+
+  static async search(db, q) {
+    if (q.length < 2)
+      return { query: q, products: [], posts: [], categories: [] };
+    const qTerms = CatalogService.terms(q);
+    const needle = `%${q.toLowerCase()}%`;
+    const productAnd = qTerms.map((term) => {
+      const pattern = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
       return {
-        ...product,
-        images,
-        categoryInfo,
-        ratingBreakdown: [5, 4, 3, 2, 1].map((stars) => ({ stars, count: counts.get(stars) ?? 0 })),
-        activityInfo,
-        featureInfo,
+        [Op.or]: [
+          { name: { [Op.iLike]: pattern } },
+          { brand: { [Op.iLike]: pattern } },
+          { category: { [Op.iLike]: pattern } },
+          { subcategory: { [Op.iLike]: pattern } },
+          { subtitle: { [Op.iLike]: pattern } },
+          { description: { [Op.iLike]: pattern } },
+        ],
       };
-    },
-
-    async relatedProducts(idOrSlug, limit) {
-      const product = await findProduct(idOrSlug);
-      const rows = await db.many(
-        `SELECT * FROM product_view WHERE id <> $1
-          ORDER BY (CASE WHEN category = $2 THEN 10 ELSE 0 END)
-                 + (CASE WHEN subcategory IS NOT DISTINCT FROM $3 THEN 5 ELSE 0 END)
-                 + (CASE WHEN is_rentable = $4 THEN 1 ELSE 0 END) + rating DESC, id
-          LIMIT $5`,
-        [product.id, product.category, product.subcategory, product.isRentable, limit],
-      );
-      return rows.map(toProduct);
-    },
-
-    /** Endpoint publik → nama pengulas disamarkan, user_id tidak dikirim. */
-    async listReviews(idOrSlug, query) {
-      const product = await findProduct(idOrSlug);
-      return paginateQuery(
-        db,
-        `SELECT id, product_id, user_name, rating, title, body, created_at FROM reviews
-          WHERE product_id = $1 AND (title ILIKE $2 OR body ILIKE $2)
-          ORDER BY created_at ${query.sort === "createdAt" ? "ASC" : "DESC"}, id`,
-        [product.id, `%${(query.q ?? "").replace(/[\\%_]/g, (char) => `\\${char}`)}%`],
-        query,
-        10,
-        (r) => ({ id: r.id, productId: r.product_id, userName: maskName(r.user_name), rating: r.rating, title: r.title, body: r.body, createdAt: iso(r.created_at) }),
-      );
-    },
-
-    async listQuestions(idOrSlug) {
-      const product = await findProduct(idOrSlug);
-      const rows = await db.many("SELECT * FROM questions WHERE product_id = $1 ORDER BY created_at, id", [product.id]);
-      return rows.map((q) => ({
-        id: q.id,
-        productId: q.product_id,
-        userName: maskName(q.user_name),
-        question: q.question,
-        answer: q.answer,
-        createdAt: iso(q.created_at),
-      }));
-    },
-
-    listCollections: () =>
-      db.many(
-        `SELECT c.id, c.slug, c.name, c.description, c.badge, c.image, count(cp.product_id)::int AS "productCount"
-           FROM collections c LEFT JOIN collection_products cp ON cp.collection_id = c.id
-          GROUP BY c.id ORDER BY c.id`,
-      ),
-
-    async getCollection(slug) {
-      const c = await db.one("SELECT id, slug, name, description, badge, image FROM collections WHERE slug = $1", [slug]);
-      if (!c) throw new NotFoundError("Collection");
-      const ids = (await db.many("SELECT product_id FROM collection_products WHERE collection_id = $1 ORDER BY position", [c.id])).map((r) => r.product_id);
-      const products = await productsByIds(ids);
-      return { ...c, productIds: ids, productCount: products.length, products };
-    },
-
-    async search(q) {
-      if (q.length < 2) return { query: q, products: [], posts: [], categories: [] };
-      const w = whereBuilder();
-      for (const t of terms(q)) w.add(`lower(${HAYSTACK}) LIKE ?`, t);
-      const like = `%${q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-      const [products, posts, categories] = await Promise.all([
-        db.many(`SELECT * FROM product_view ${w.sql()} ORDER BY ${ORDER_BY.popular} LIMIT 6`, w.params),
-        db.many(
-          `SELECT p.id, p.slug, p.title, p.excerpt, p.category, p.topic, p.author_id AS "authorId", p.published_at AS "publishedAt",
-                  p.read_time AS "readTime", p.cover, p.location
-             FROM posts p WHERE lower(p.title || ' ' || p.excerpt) LIKE $1 ORDER BY p.published_at DESC LIMIT 3`,
-          [like],
-        ),
-        db.many("SELECT id, name, slug, icon, tagline, image FROM categories WHERE lower(name) LIKE $1 ORDER BY id", [like]),
-      ]);
-      return { query: q, products: products.map(toProduct), posts: posts.map((p) => ({ ...p, publishedAt: iso(p.publishedAt) })), categories };
-    },
-  };
+    });
+    const [matchedRows, posts, categories] = await Promise.all([
+      db.models.Product.findAll({
+        where: { [Op.and]: productAnd },
+        include: productInclude(db.models),
+        order: [["reviewCount", "DESC"], ["rating", "DESC"], ["id", "ASC"]],
+        limit: 6,
+      }),
+      db.models.Post.findAll({
+        attributes: [
+          "id",
+          "slug",
+          "title",
+          "excerpt",
+          "category",
+          "topic",
+          "authorId",
+          "publishedAt",
+          "readTime",
+          "cover",
+          "location",
+        ],
+        where: {
+          [Op.or]: [
+            sqWhere(fn("lower", col("title")), { [Op.like]: needle }),
+            sqWhere(fn("lower", col("excerpt")), { [Op.like]: needle }),
+          ],
+        },
+        order: [["publishedAt", "DESC"]],
+        limit: 3,
+      }),
+      db.models.Category.findAll({
+        attributes: ["id", "name", "slug", "icon", "tagline", "image"],
+        where: sqWhere(fn("lower", col("name")), { [Op.like]: needle }),
+        order: [["id", "ASC"]],
+        raw: true,
+      }),
+    ]);
+    return {
+      query: q,
+      products: matchedRows.map(toProduct),
+      posts: posts.map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        excerpt: p.excerpt,
+        category: p.category,
+        topic: p.topic,
+        authorId: p.authorId,
+        publishedAt: iso(p.publishedAt),
+        readTime: p.readTime,
+        cover: p.cover,
+        location: p.location,
+      })),
+      categories,
+    };
+  }
 }
 
-module.exports = { createCatalogService };
+module.exports = { CatalogService };

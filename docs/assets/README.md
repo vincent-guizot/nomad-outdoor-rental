@@ -1,6 +1,6 @@
 # Aset Referensi Nomad
 
-Dokumen desain tersedia di [docs/design/volumes](../docs/design/volumes/README.md).
+Dokumen desain tersedia di [docs/design/volumes](../design/volumes/README.md).
 Folder ini menyimpan bahan visual sumber untuk pengembangan Nomad.
 
 | Folder | Isi |
@@ -11,8 +11,8 @@ Folder ini menyimpan bahan visual sumber untuk pengembangan Nomad.
 | [brand](./brand/) | Lima konsep logo |
 | [archives](./archives/) | Paket ZIP ikon dengan label |
 
-Aset yang dipakai langsung aplikasi berada di [public/icons](../applications/frontend/public/icons/)
-dan [public/images](../applications/frontend/public/images/). Perubahan visual pada sumber perlu
+Aset yang dipakai langsung aplikasi berada di [public/icons](../../applications/frontend/public/icons/)
+dan [public/images](../../applications/frontend/public/images/). Perubahan visual pada sumber perlu
 diterapkan ke salinan runtime yang sesuai.
 
 ## Mockup → Halaman
@@ -34,7 +34,7 @@ diterapkan ke salinan runtime yang sesuai.
 
 Foto di aplikasi (`applications/frontend/public/images`) adalah potongan dari mockup ini,
 dipakai sebagai placeholder sampai foto asli tersedia. Daftar nama file yang perlu diganti:
-[`applications/frontend/public/images/README.md`](../applications/frontend/public/images/README.md).
+[`applications/frontend/public/images/README.md`](../../applications/frontend/public/images/README.md).
 
 ## Ikon
 
@@ -42,6 +42,6 @@ Ke-53 ikon sumber tetap disimpan di `icons/source`. Versi HD hasil restorasi mem
 nama asli di `public/icons`, dengan gaya ilustrasi dan transparansi dipertahankan.
 Prompt restorasi dicatat di [icons/README.md](./icons/README.md).
 Penggunaan ikon runtime diperiksa melalui npm run check:icons di folder frontend.
-Rincian penggunaan ada di [README frontend](../applications/frontend/README.md#struktur-folder).
+Rincian penggunaan ada di [README frontend](../../applications/frontend/README.md#struktur-folder).
 
 Arsip berlabel tersedia di [nomad-icons-with-text-below.zip](./archives/nomad-icons-with-text-below.zip).

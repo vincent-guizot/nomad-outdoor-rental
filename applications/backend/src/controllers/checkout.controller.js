@@ -1,25 +1,34 @@
 const { parse } = require("../common/validation/validate");
+const { CheckoutService } = require("../services/checkout.service");
 const s = require("../validators/checkout.schemas");
 
 class CheckoutController {
-  constructor(service) {
-    this.service = service;
+  static options(req) {
+    return CheckoutService.options(req.app.locals.db);
   }
 
-  options() {
-    return this.service.options();
+  static availability(req) {
+    return CheckoutService.availability(
+      req.app.locals.db,
+      parse(s.availabilityParams, req.params).productId,
+      parse(s.availabilityQuery, req.query),
+    );
   }
 
-  availability(req) {
-    return this.service.availability(parse(s.availabilityParams, req.params).productId, parse(s.availabilityQuery, req.query));
+  static placeOrder(req) {
+    return CheckoutService.placeOrder(
+      req.app.locals.db,
+      req.user.id,
+      parse(s.checkoutBody, req.body, "Please check your checkout details"),
+    );
   }
 
-  placeOrder(req) {
-    return this.service.placeOrder(req.user.id, parse(s.checkoutBody, req.body, "Please check your checkout details"));
-  }
-
-  placeRental(req) {
-    return this.service.placeRental(req.user.id, parse(s.rentalCheckoutBody, req.body, "Please check your rental details"));
+  static placeRental(req) {
+    return CheckoutService.placeRental(
+      req.app.locals.db,
+      req.user.id,
+      parse(s.rentalCheckoutBody, req.body, "Please check your rental details"),
+    );
   }
 }
 

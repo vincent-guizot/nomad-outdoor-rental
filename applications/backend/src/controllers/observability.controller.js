@@ -1,26 +1,24 @@
+const { ObservabilityService } = require("../services/observability.service");
+
 class ObservabilityController {
-  constructor(service) {
-    this.service = service;
+  static health(req) {
+    return ObservabilityService.health(req.app.locals);
   }
 
-  health() {
-    return this.service.health();
+  static version(req) {
+    return ObservabilityService.version(req.app.locals);
   }
 
-  version() {
-    return this.service.version();
+  static publicInfo(req) {
+    return ObservabilityService.publicInfo(req.app.locals);
   }
 
-  publicInfo() {
-    return this.service.publicInfo();
+  static monitoring(req) {
+    return ObservabilityService.monitoring(req.app.locals);
   }
 
-  monitoring() {
-    return this.service.monitoring();
-  }
-
-  activities() {
-    return this.service.activities();
+  static activities(req) {
+    return ObservabilityService.activities(req.app.locals);
   }
 }
 

@@ -1,33 +1,56 @@
 const { parse } = require("../common/validation/validate");
-const { loginBody, logoutBody, refreshBody, registerBody, updateMeBody } = require("../validators/auth.schemas");
+const { AuthService } = require("../services/auth.service");
+const {
+  loginBody,
+  logoutBody,
+  refreshBody,
+  registerBody,
+  updateMeBody,
+} = require("../validators/auth.schemas");
 
 class AuthController {
-  constructor(service) {
-    this.service = service;
+  static register(req) {
+    return AuthService.register(
+      req.app.locals.db,
+      req.app.locals.tokens,
+      parse(registerBody, req.body),
+    );
   }
 
-  register(req) {
-    return this.service.register(parse(registerBody, req.body));
+  static login(req) {
+    return AuthService.login(
+      req.app.locals.db,
+      req.app.locals.tokens,
+      parse(loginBody, req.body),
+    );
   }
 
-  login(req) {
-    return this.service.login(parse(loginBody, req.body));
+  static refresh(req) {
+    return AuthService.refresh(
+      req.app.locals.db,
+      req.app.locals.tokens,
+      parse(refreshBody, req.body),
+    );
   }
 
-  refresh(req) {
-    return this.service.refresh(parse(refreshBody, req.body));
+  static logout(req) {
+    return AuthService.logout(
+      req.app.locals.db,
+      parse(logoutBody, req.body ?? {}),
+      req.user ?? null,
+    );
   }
 
-  logout(req) {
-    return this.service.logout(parse(logoutBody, req.body ?? {}), req.user ?? null);
+  static me(req) {
+    return AuthService.me(req.user);
   }
 
-  me(req) {
-    return this.service.me(req.user);
-  }
-
-  updateMe(req) {
-    return this.service.updateMe(req.user, parse(updateMeBody, req.body));
+  static updateMe(req) {
+    return AuthService.updateMe(
+      req.app.locals.db,
+      req.user,
+      parse(updateMeBody, req.body),
+    );
   }
 }
 

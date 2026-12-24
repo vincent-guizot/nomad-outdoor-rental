@@ -11,7 +11,11 @@ import { usePosts } from "@/features/journal/hooks";
 import { cn } from "@/helpers/cn";
 import type { JournalCategory, PostSummary } from "@/types/journal";
 import { AuthorLine, PostCard } from "./post-card";
-import { BannerReveal, BannerContent, BannerMedia } from "@/components/ui/banner-reveal";
+import {
+  BannerReveal,
+  BannerContent,
+  BannerMedia,
+} from "@/components/ui/banner-reveal";
 import { usePageVisible } from "@/hooks/use-page-visible";
 import { useUiStore } from "@/store/ui-store";
 
@@ -21,7 +25,10 @@ export function FeaturedCarousel({ posts }: { posts: PostSummary[] }) {
   const pageVisible = usePageVisible();
   const splashOpen = useUiStore((state) => state.splashOpen);
   const reducedMotion = useReducedMotion();
-  const advance = useCallback(() => setI((index) => (index + 1) % posts.length), [posts.length]);
+  const advance = useCallback(
+    () => setI((index) => (index + 1) % posts.length),
+    [posts.length],
+  );
   useEffect(() => {
     if (posts.length < 2 || !pageVisible || splashOpen || reducedMotion) return;
     const t = setInterval(advance, 6000);
@@ -32,7 +39,11 @@ export function FeaturedCarousel({ posts }: { posts: PostSummary[] }) {
   if (!post) return null;
 
   return (
-    <BannerReveal aria-roledescription="carousel" aria-label="Featured stories" className="relative isolate min-h-[300px] overflow-hidden rounded-2xl bg-brand-950 text-white md:min-h-[320px]">
+    <BannerReveal
+      aria-roledescription="carousel"
+      aria-label="Featured stories"
+      className="relative isolate min-h-[300px] overflow-hidden rounded-2xl bg-brand-950 text-white md:min-h-[320px]"
+    >
       <BannerMedia className="absolute inset-0 -z-10">
         {posts.map((p, idx) => (
           <Image
@@ -42,12 +53,18 @@ export function FeaturedCarousel({ posts }: { posts: PostSummary[] }) {
             fill
             priority={idx === 0}
             sizes="70vw"
-            className={cn("object-cover transition-opacity duration-700", idx === activeIndex ? "opacity-100" : "opacity-0")}
+            className={cn(
+              "object-cover transition-opacity duration-700",
+              idx === activeIndex ? "opacity-100" : "opacity-0",
+            )}
           />
         ))}
       </BannerMedia>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
-      <BannerContent key={post.id} className="flex h-full max-w-lg flex-col justify-center p-7 md:p-8">
+      <BannerContent
+        key={post.id}
+        className="flex h-full max-w-lg flex-col justify-center p-7 md:p-8"
+      >
         <Badge tone="brand" className="w-fit bg-brand-700 text-white">
           {post.featured ? "Featured Story" : "Editor's Pick"}
         </Badge>
@@ -56,7 +73,9 @@ export function FeaturedCarousel({ posts }: { posts: PostSummary[] }) {
             {post.title}
           </Link>
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-white/85">{post.excerpt}</p>
+        <p className="mt-3 text-sm leading-relaxed text-white/85">
+          {post.excerpt}
+        </p>
         <div className="mt-5">
           <AuthorLine post={post} light />
         </div>
@@ -69,7 +88,12 @@ export function FeaturedCarousel({ posts }: { posts: PostSummary[] }) {
             aria-label={`Show story ${idx + 1}`}
             aria-current={idx === activeIndex}
             onClick={() => setI(idx)}
-            className={cn("h-2 rounded-full transition-all", idx === activeIndex ? "w-5 bg-white" : "w-2 bg-white/50 hover:bg-white/80")}
+            className={cn(
+              "h-2 rounded-full transition-all",
+              idx === activeIndex
+                ? "w-5 bg-white"
+                : "w-2 bg-white/50 hover:bg-white/80",
+            )}
           />
         ))}
       </div>
@@ -80,19 +104,40 @@ export function FeaturedCarousel({ posts }: { posts: PostSummary[] }) {
 const CHIPS = [{ slug: "all", label: "All" }];
 
 /** "Latest Stories" dengan filter kategori + urutan, data dari /journal/posts. */
-export function LatestStories({ categories, initialCategory }: { categories: JournalCategory[]; initialCategory?: string }) {
+export function LatestStories({
+  categories,
+  initialCategory,
+}: {
+  categories: JournalCategory[];
+  initialCategory?: string;
+}) {
   const [category, setCategory] = useState(initialCategory ?? "all");
   const [sort, setSort] = useState("latest");
   const [page, setPage] = useState(1);
-  const query = usePosts({ category, sort: sort as "latest" | "oldest" | "popular", page, limit: 4 });
+  const query = usePosts({
+    category,
+    sort: sort as "latest" | "oldest" | "popular",
+    page,
+    limit: 4,
+  });
   const chips = useMemo(
-    () => [...CHIPS, ...categories.map((c) => ({ slug: c.slug, label: c.slug === "gear" ? "Gear" : c.name }))]
-      .filter((c) => c.slug !== "tips"),
+    () =>
+      [
+        ...CHIPS,
+        ...categories.map((c) => ({
+          slug: c.slug,
+          label: c.slug === "gear" ? "Gear" : c.name,
+        })),
+      ].filter((c) => c.slug !== "tips"),
     [categories],
   );
 
   return (
-    <section id="latest" aria-labelledby="latest-title" className="scroll-mt-24">
+    <section
+      id="latest"
+      aria-labelledby="latest-title"
+      className="scroll-mt-24"
+    >
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 id="latest-title" className="mr-auto text-[22px] font-semibold">
           Latest Stories
@@ -109,14 +154,21 @@ export function LatestStories({ categories, initialCategory }: { categories: Jou
               }}
               className={cn(
                 "h-9 rounded-lg border px-3.5 text-sm transition",
-                category === c.slug ? "border-brand-800 bg-brand-800 text-white" : "border-line bg-card hover:border-brand-400",
+                category === c.slug
+                  ? "border-brand-800 bg-brand-800 text-white"
+                  : "border-line bg-card hover:border-brand-400",
               )}
             >
               {c.label}
             </button>
           ))}
         </div>
-        <Select aria-label="Sort stories" value={sort} onChange={(e) => setSort(e.target.value)} className="w-32">
+        <Select
+          aria-label="Sort stories"
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+          className="w-32"
+        >
           <option value="latest">Latest</option>
           <option value="oldest">Oldest</option>
           <option value="popular">Longest reads</option>
@@ -130,7 +182,10 @@ export function LatestStories({ categories, initialCategory }: { categories: Jou
           </div>
         }
         isEmpty={(d) => !d.items.length}
-        empty={{ title: "No stories in this category yet", description: "Try another category or check back soon." }}
+        empty={{
+          title: "No stories in this category yet",
+          description: "Try another category or check back soon.",
+        }}
       >
         {(d) => (
           <>
@@ -140,7 +195,11 @@ export function LatestStories({ categories, initialCategory }: { categories: Jou
               ))}
             </div>
             <div className="mt-6">
-              <Pagination page={d.pagination.page} totalPages={d.pagination.totalPages} onChange={setPage} />
+              <Pagination
+                page={d.pagination.page}
+                totalPages={d.pagination.totalPages}
+                onChange={setPage}
+              />
             </div>
           </>
         )}

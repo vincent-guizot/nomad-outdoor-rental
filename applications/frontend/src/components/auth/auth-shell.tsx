@@ -14,9 +14,20 @@ export function AuthShell({
   return (
     <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
       <div className="relative isolate hidden min-h-0 flex-col justify-between overflow-hidden bg-brand-900 p-7 text-white md:flex">
-        <Image src={image} alt="" fill priority sizes="40vw" className="-z-10 object-cover" />
+        <Image
+          src={image}
+          alt=""
+          fill
+          priority
+          sizes="40vw"
+          className="-z-10 object-cover"
+        />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/40 via-transparent to-black/70" />
-        <Logo size="lg" uppercaseTagline className="flex-col items-start gap-3" />
+        <Logo
+          size="lg"
+          uppercaseTagline
+          className="flex-col items-start gap-3"
+        />
         <div>
           <div className="text-lg leading-relaxed">{quote}</div>
           <p className="mt-4 text-sm text-white/80">— Nomad Community</p>

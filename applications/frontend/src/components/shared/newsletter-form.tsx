@@ -51,7 +51,16 @@ export function NewsletterForm({
           Subscribe
         </button>
       </div>
-      {note && <p className={cn("mt-2 text-xs", tone === "dark" ? "text-white/50" : "text-muted")}>{note}</p>}
+      {note && (
+        <p
+          className={cn(
+            "mt-2 text-xs",
+            tone === "dark" ? "text-white/50" : "text-muted",
+          )}
+        >
+          {note}
+        </p>
+      )}
     </form>
   );
 }

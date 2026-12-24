@@ -6,7 +6,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useState } from "react";
 import { Bell, Heart, Menu, Search, ShoppingCart, X } from "lucide-react";
 import { ProductImage } from "@/components/product/product-image";
-import { useMarkAllRead, useNotifications, useWishlist } from "@/features/account/hooks";
+import {
+  useMarkAllRead,
+  useNotifications,
+  useWishlist,
+} from "@/features/account/hooks";
 import { useSession } from "@/features/auth/hooks";
 import { useCartCount } from "@/features/cart/hooks";
 import { useQuickSearch } from "@/features/catalog/hooks";
@@ -29,15 +33,22 @@ function SearchBox() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setOpen(false);
-    router.push(value.trim() ? `/shop?q=${encodeURIComponent(value.trim())}` : "/shop");
+    router.push(
+      value.trim() ? `/shop?q=${encodeURIComponent(value.trim())}` : "/shop",
+    );
   };
 
-  const hasResults = !!data && (data.products.length + data.posts.length + data.categories.length > 0);
+  const hasResults =
+    !!data &&
+    data.products.length + data.posts.length + data.categories.length > 0;
 
   return (
     <div ref={ref} className="relative min-w-0 flex-1 sm:max-w-[560px]">
       <form role="search" onSubmit={submit}>
-        <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <Search
+          size={18}
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+        />
         <input
           type="search"
           value={value}
@@ -51,7 +62,12 @@ function SearchBox() {
           className="h-11 w-full rounded-xl border border-line bg-card pl-11 pr-10 text-sm text-ink shadow-card outline-none transition placeholder:text-muted focus:border-brand-400 focus:ring-2 focus:ring-brand-400/25 [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
-          <button type="button" aria-label="Clear search" onClick={() => setValue("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-subtle hover:text-ink">
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => setValue("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-subtle hover:text-ink"
+          >
             <X size={16} />
           </button>
         )}
@@ -72,35 +88,77 @@ function SearchBox() {
               {!!data?.categories.length && (
                 <div className="flex flex-wrap gap-2 px-4 pb-2 pt-1">
                   {data.categories.map((c) => (
-                    <Link key={c.id} href={`/shop?category=${c.slug}`} onClick={() => setOpen(false)} className="rounded-full bg-surface px-3 py-1 text-xs font-medium hover:bg-brand-100 dark:hover:bg-brand-800">
+                    <Link
+                      key={c.id}
+                      href={`/shop?category=${c.slug}`}
+                      onClick={() => setOpen(false)}
+                      className="rounded-full bg-surface px-3 py-1 text-xs font-medium hover:bg-brand-100 dark:hover:bg-brand-800"
+                    >
                       {c.name}
                     </Link>
                   ))}
                 </div>
               )}
-              {!!data?.products.length && <p className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-subtle">Gear</p>}
+              {!!data?.products.length && (
+                <p className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-subtle">
+                  Gear
+                </p>
+              )}
               {data?.products.map((p) => (
-                <Link key={p.id} href={`/products/${p.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2 hover:bg-surface">
+                <Link
+                  key={p.id}
+                  href={`/products/${p.slug}`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2 hover:bg-surface"
+                >
                   <span className="relative h-10 w-12 shrink-0 overflow-hidden rounded-md bg-surface">
-                    <ProductImage src={p.image} alt="" category={p.category} fallbackIcon={p.fallbackIcon} sizes="48px" />
+                    <ProductImage
+                      src={p.image}
+                      alt=""
+                      category={p.category}
+                      fallbackIcon={p.fallbackIcon}
+                      sizes="48px"
+                    />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{p.name}</span>
+                    <span className="block truncate text-sm font-medium">
+                      {p.name}
+                    </span>
                     <span className="block text-xs text-muted">{p.brand}</span>
                   </span>
-                  <span className="text-sm font-semibold tabular-nums text-brand-600 dark:text-brand-300">{formatMoney(p.price)}</span>
+                  <span className="text-sm font-semibold tabular-nums text-brand-600 dark:text-brand-300">
+                    {formatMoney(p.price)}
+                  </span>
                 </Link>
               ))}
-              {!!data?.posts.length && <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-subtle">Journal</p>}
+              {!!data?.posts.length && (
+                <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-subtle">
+                  Journal
+                </p>
+              )}
               {data?.posts.map((p) => (
-                <Link key={p.id} href={`/journal/${p.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2 hover:bg-surface">
+                <Link
+                  key={p.id}
+                  href={`/journal/${p.slug}`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2 hover:bg-surface"
+                >
                   <span className="relative h-10 w-12 shrink-0 overflow-hidden rounded-md">
-                    <Image src={p.cover} alt="" fill sizes="48px" className="object-cover" />
+                    <Image
+                      src={p.cover}
+                      alt=""
+                      fill
+                      sizes="48px"
+                      className="object-cover"
+                    />
                   </span>
                   <span className="truncate text-sm">{p.title}</span>
                 </Link>
               ))}
-              <button onClick={submit} className="mt-1 w-full border-t border-line px-4 py-2.5 text-left text-sm font-medium text-brand-600 hover:bg-surface dark:text-brand-300">
+              <button
+                onClick={submit}
+                className="mt-1 w-full border-t border-line px-4 py-2.5 text-left text-sm font-medium text-brand-600 hover:bg-surface dark:text-brand-300"
+              >
                 See all gear for “{value.trim()}”
               </button>
             </div>
@@ -125,7 +183,11 @@ function IconLink({
   children: React.ReactNode;
 }) {
   return (
-    <Link href={href} aria-label={label} className="relative flex items-center gap-2 rounded-lg p-2 text-ink transition hover:bg-card">
+    <Link
+      href={href}
+      aria-label={label}
+      className="relative flex items-center gap-2 rounded-lg p-2 text-ink transition hover:bg-card"
+    >
       <span className="relative">
         {children}
         {!!count && (
@@ -150,7 +212,11 @@ function NotificationsMenu({ showLabel }: { showLabel?: boolean }) {
 
   if (!isLoggedIn)
     return (
-      <IconLink href="/login?next=/notifications" label="Notifications" showLabel={showLabel}>
+      <IconLink
+        href="/login?next=/notifications"
+        label="Notifications"
+        showLabel={showLabel}
+      >
         <Bell size={22} strokeWidth={1.7} />
       </IconLink>
     );
@@ -172,14 +238,19 @@ function NotificationsMenu({ showLabel }: { showLabel?: boolean }) {
             </span>
           )}
         </span>
-        {showLabel && <span className="hidden text-sm xl:inline">Notifications</span>}
+        {showLabel && (
+          <span className="hidden text-sm xl:inline">Notifications</span>
+        )}
       </button>
       {open && (
         <div className="fixed inset-x-4 top-16 z-40 animate-fade-up overflow-hidden rounded-xl border border-line bg-card shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[340px]">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="font-heading font-semibold">Notifications</p>
             {!!unread && (
-              <button onClick={() => markAll.mutate()} className="text-xs font-medium text-brand-600 hover:underline dark:text-brand-300">
+              <button
+                onClick={() => markAll.mutate()}
+                className="text-xs font-medium text-brand-600 hover:underline dark:text-brand-300"
+              >
                 Mark all as read
               </button>
             )}
@@ -187,19 +258,40 @@ function NotificationsMenu({ showLabel }: { showLabel?: boolean }) {
           <ul className="max-h-[360px] overflow-y-auto">
             {(data?.items ?? []).slice(0, 5).map((n) => (
               <li key={n.id}>
-                <Link href={n.link ?? "/notifications"} onClick={() => setOpen(false)} className="flex gap-3 px-4 py-3 hover:bg-surface">
-                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-brand-600")} />
+                <Link
+                  href={n.link ?? "/notifications"}
+                  onClick={() => setOpen(false)}
+                  className="flex gap-3 px-4 py-3 hover:bg-surface"
+                >
+                  <span
+                    className={cn(
+                      "mt-1.5 h-2 w-2 shrink-0 rounded-full",
+                      n.read ? "bg-transparent" : "bg-brand-600",
+                    )}
+                  />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium">{n.title}</span>
-                    <span className="block text-xs leading-relaxed text-muted">{n.body}</span>
-                    <span className="mt-0.5 block text-[11px] text-subtle">{formatRelative(n.createdAt)}</span>
+                    <span className="block text-xs leading-relaxed text-muted">
+                      {n.body}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-subtle">
+                      {formatRelative(n.createdAt)}
+                    </span>
                   </span>
                 </Link>
               </li>
             ))}
-            {!data?.items.length && <li className="px-4 py-6 text-center text-sm text-muted">You&apos;re all caught up.</li>}
+            {!data?.items.length && (
+              <li className="px-4 py-6 text-center text-sm text-muted">
+                You&apos;re all caught up.
+              </li>
+            )}
           </ul>
-          <Link href="/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-4 py-2.5 text-center text-sm font-medium text-brand-600 hover:bg-surface dark:text-brand-300">
+          <Link
+            href="/notifications"
+            onClick={() => setOpen(false)}
+            className="block border-t border-line px-4 py-2.5 text-center text-sm font-medium text-brand-600 hover:bg-surface dark:text-brand-300"
+          >
             View all notifications
           </Link>
         </div>
@@ -224,20 +316,38 @@ export function Header({ showLabels = false }: { showLabels?: boolean }) {
       >
         <Menu size={20} />
       </button>
-      <Link href="/" aria-label="Nomad home" className="hidden shrink-0 text-brand-800 sm:block lg:hidden dark:text-white">
+      <Link
+        href="/"
+        aria-label="Nomad home"
+        className="hidden shrink-0 text-brand-800 sm:block lg:hidden dark:text-white"
+      >
         <MountainMark className="h-7 w-10" />
       </Link>
       <div className="order-last w-full sm:order-none sm:min-w-0 sm:flex-1">
-        <Suspense fallback={<div className="h-11 w-full max-w-[560px] rounded-xl border border-line bg-card" />}>
+        <Suspense
+          fallback={
+            <div className="h-11 w-full max-w-[560px] rounded-xl border border-line bg-card" />
+          }
+        >
           <SearchBox />
         </Suspense>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-        <IconLink href="/wishlist" label="Wishlist" count={wishlist?.length} showLabel={showLabels}>
+        <IconLink
+          href="/wishlist"
+          label="Wishlist"
+          count={wishlist?.length}
+          showLabel={showLabels}
+        >
           <Heart size={22} strokeWidth={1.7} />
         </IconLink>
         <NotificationsMenu showLabel={showLabels} />
-        <IconLink href="/cart" label="Cart" count={cartCount} showLabel={showLabels}>
+        <IconLink
+          href="/cart"
+          label="Cart"
+          count={cartCount}
+          showLabel={showLabels}
+        >
           <ShoppingCart size={22} strokeWidth={1.7} />
         </IconLink>
         <span aria-hidden="true" className="mx-1 h-7 border-l border-line" />

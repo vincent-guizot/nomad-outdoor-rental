@@ -1,61 +1,90 @@
 const { parse } = require("../common/validation/validate");
+const { CatalogService } = require("../services/catalog.service");
 const s = require("../validators/catalog.schemas");
 
 class CatalogController {
-  constructor(service) {
-    this.service = service;
+  static listCategories(req) {
+    return CatalogService.listCategories(req.app.locals.db);
   }
 
-  listCategories() {
-    return this.service.listCategories();
+  static getCategory(req) {
+    return CatalogService.getCategory(
+      req.app.locals.db,
+      parse(s.slugParams, req.params).slug,
+    );
   }
 
-  getCategory(req) {
-    return this.service.getCategory(parse(s.slugParams, req.params).slug);
+  static listBrands(req) {
+    return CatalogService.listBrands(
+      req.app.locals.db,
+      parse(s.rentableQuery, req.query),
+    );
   }
 
-  listBrands(req) {
-    return this.service.listBrands(parse(s.rentableQuery, req.query));
+  static listOutdoorActivities(req) {
+    return CatalogService.listOutdoorActivities(
+      req.app.locals.db,
+      parse(s.rentableQuery, req.query),
+    );
   }
 
-  listOutdoorActivities(req) {
-    return this.service.listOutdoorActivities(parse(s.rentableQuery, req.query));
+  static listOutdoorFeatures(req) {
+    return CatalogService.listOutdoorFeatures(req.app.locals.db);
   }
 
-  listOutdoorFeatures() {
-    return this.service.listOutdoorFeatures();
+  static listProducts(req) {
+    return CatalogService.listProducts(
+      req.app.locals.db,
+      parse(s.productListQuery, req.query),
+    );
   }
 
-  listProducts(req) {
-    return this.service.listProducts(parse(s.productListQuery, req.query));
+  static getProduct(req) {
+    return CatalogService.getProduct(
+      req.app.locals.db,
+      parse(s.productParams, req.params).idOrSlug,
+    );
   }
 
-  getProduct(req) {
-    return this.service.getProduct(parse(s.productParams, req.params).idOrSlug);
+  static relatedProducts(req) {
+    return CatalogService.relatedProducts(
+      req.app.locals.db,
+      parse(s.productParams, req.params).idOrSlug,
+      parse(s.relatedQuery, req.query).limit,
+    );
   }
 
-  relatedProducts(req) {
-    return this.service.relatedProducts(parse(s.productParams, req.params).idOrSlug, parse(s.relatedQuery, req.query).limit);
+  static listReviews(req) {
+    return CatalogService.listReviews(
+      req.app.locals.db,
+      parse(s.productParams, req.params).idOrSlug,
+      parse(s.reviewsQuery, req.query),
+    );
   }
 
-  listReviews(req) {
-    return this.service.listReviews(parse(s.productParams, req.params).idOrSlug, parse(s.reviewsQuery, req.query));
+  static listQuestions(req) {
+    return CatalogService.listQuestions(
+      req.app.locals.db,
+      parse(s.productParams, req.params).idOrSlug,
+    );
   }
 
-  listQuestions(req) {
-    return this.service.listQuestions(parse(s.productParams, req.params).idOrSlug);
+  static listCollections(req) {
+    return CatalogService.listCollections(req.app.locals.db);
   }
 
-  listCollections() {
-    return this.service.listCollections();
+  static getCollection(req) {
+    return CatalogService.getCollection(
+      req.app.locals.db,
+      parse(s.slugParams, req.params).slug,
+    );
   }
 
-  getCollection(req) {
-    return this.service.getCollection(parse(s.slugParams, req.params).slug);
-  }
-
-  search(req) {
-    return this.service.search(parse(s.searchQuery, req.query).q);
+  static search(req) {
+    return CatalogService.search(
+      req.app.locals.db,
+      parse(s.searchQuery, req.query).q,
+    );
   }
 }
 

@@ -19,7 +19,12 @@ const toDetails = (fields = {}) =>
 
 class ValidationError extends AppError {
   constructor(message = "Validation failed", fields) {
-    super(400, "VALIDATION_ERROR", message, Array.isArray(fields) ? fields : toDetails(fields));
+    super(
+      400,
+      "VALIDATION_ERROR",
+      message,
+      Array.isArray(fields) ? fields : toDetails(fields),
+    );
   }
 }
 class BadRequestError extends AppError {

@@ -44,7 +44,11 @@ export function RequireAdmin({ children }: { children: React.ReactNode }) {
         icon={<ShieldAlert size={26} />}
         title="Admin access required"
         description="Only Nomad administrators can manage gear inventory, categories, and store transactions."
-        action={<ButtonLink href="/shop" variant="dark">Back to Shop</ButtonLink>}
+        action={
+          <ButtonLink href="/shop" variant="dark">
+            Back to Shop
+          </ButtonLink>
+        }
       />
     );
   }

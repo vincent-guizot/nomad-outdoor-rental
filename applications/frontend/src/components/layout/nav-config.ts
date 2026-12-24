@@ -23,19 +23,58 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Home", desc: "Discover & explore", href: "/", icon: House },
-  { label: "Shop", desc: "Browse all gear", href: "/shop", icon: Store, match: ["/products", "/cart", "/checkout"] },
-  { label: "Categories", desc: "Tents, Bags, Tools & more", href: "/categories", icon: LayoutGrid },
+  {
+    label: "Shop",
+    desc: "Browse all gear",
+    href: "/shop",
+    icon: Store,
+    match: ["/products", "/cart", "/checkout"],
+  },
+  {
+    label: "Categories",
+    desc: "Tents, Bags, Tools & more",
+    href: "/categories",
+    icon: LayoutGrid,
+  },
   { label: "Rent", desc: "Rent gear for your trip", href: "/rent", icon: Tent },
-  { label: "Collections", desc: "Curated for adventure", href: "/collections", icon: Layers },
-  { label: "Journal", desc: "Stories & guides", href: "/journal", icon: BookOpenText },
-  { label: "Transactions", desc: "Orders, rentals & history", href: "/transactions", icon: ReceiptText },
-  { label: "About Nomad", desc: "Our mission & values", href: "/about", icon: ShieldCheck },
-  { label: "Admin Console", desc: "Manage gear & orders", href: "/admin", icon: LayoutDashboard, adminOnly: true },
+  {
+    label: "Collections",
+    desc: "Curated for adventure",
+    href: "/collections",
+    icon: Layers,
+  },
+  {
+    label: "Journal",
+    desc: "Stories & guides",
+    href: "/journal",
+    icon: BookOpenText,
+  },
+  {
+    label: "Transactions",
+    desc: "Orders, rentals & history",
+    href: "/transactions",
+    icon: ReceiptText,
+  },
+  {
+    label: "About Nomad",
+    desc: "Our mission & values",
+    href: "/about",
+    icon: ShieldCheck,
+  },
+  {
+    label: "Admin Console",
+    desc: "Manage gear & orders",
+    href: "/admin",
+    icon: LayoutDashboard,
+    adminOnly: true,
+  },
 ];
 
 export function isActive(pathname: string, item: NavItem) {
   if (item.href === "/") return pathname === "/";
-  return [item.href, ...(item.match ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  return [item.href, ...(item.match ?? [])].some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  );
 }
 
 /** Kartu promo di sidebar — isinya menyesuaikan halaman (sesuai mockup). */

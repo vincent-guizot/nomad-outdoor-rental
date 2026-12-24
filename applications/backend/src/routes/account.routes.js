@@ -3,22 +3,20 @@ const { handle, handleCollection } = require("../common/contract/handler");
 const { requireAuth } = require("../common/auth/guards");
 const { AccountController } = require("../controllers/account.controller");
 
-module.exports = function accountRoutes(service) {
-  const controller = new AccountController(service);
-  const r = Router();
-  r.get("/wishlist", requireAuth, handleCollection(controller.listWishlist.bind(controller)));
-  r.post("/wishlist", requireAuth, handle(controller.toggleWishlist.bind(controller)));
-  r.delete("/wishlist/:productId", requireAuth, handle(controller.removeWishlist.bind(controller)));
+const r = Router();
+r.get("/wishlist", requireAuth, handleCollection(AccountController.listWishlist));
+r.post("/wishlist", requireAuth, handle(AccountController.toggleWishlist));
+r.delete("/wishlist/:productId", requireAuth, handle(AccountController.removeWishlist));
 
-  r.get("/notifications", requireAuth, handle(controller.listNotifications.bind(controller)));
-  r.post("/notifications/read-all", requireAuth, handle(controller.markAllRead.bind(controller)));
-  r.patch("/notifications/:id/read", requireAuth, handle(controller.markRead.bind(controller)));
+r.get("/notifications", requireAuth, handle(AccountController.listNotifications));
+r.post("/notifications/read-all", requireAuth, handle(AccountController.markAllRead));
+r.patch("/notifications/:id/read", requireAuth, handle(AccountController.markRead));
 
-  r.post("/newsletter", handle(controller.subscribe.bind(controller), { status: 201, message: "Subscribed" }));
+r.post("/newsletter", handle(AccountController.subscribe, { status: 201, message: "Subscribed" }));
 
-  r.get("/addresses", requireAuth, handleCollection(controller.listAddresses.bind(controller)));
-  r.post("/addresses", requireAuth, handle(controller.createAddress.bind(controller), { status: 201, message: "Address saved" }));
-  r.patch("/addresses/:id", requireAuth, handle(controller.updateAddress.bind(controller), { message: "Address updated" }));
-  r.delete("/addresses/:id", requireAuth, handle(controller.deleteAddress.bind(controller), { message: "Address deleted" }));
-  return r;
-};
+r.get("/addresses", requireAuth, handleCollection(AccountController.listAddresses));
+r.post("/addresses", requireAuth, handle(AccountController.createAddress, { status: 201, message: "Address saved" }));
+r.patch("/addresses/:id", requireAuth, handle(AccountController.updateAddress, { message: "Address updated" }));
+r.delete("/addresses/:id", requireAuth, handle(AccountController.deleteAddress, { message: "Address deleted" }));
+
+module.exports = r;

@@ -3,31 +3,28 @@ const { handle, handleCollection } = require("../common/contract/handler");
 const { requireRoles } = require("../common/auth/guards");
 const { AdminController } = require("../controllers/admin.controller");
 
-module.exports = function adminRoutes(service) {
-  const controller = new AdminController(service);
-  const r = Router();
-  r.use("/admin", requireRoles("ADMIN"));
+const r = Router();
+r.use("/admin", requireRoles("ADMIN"));
 
-  r.get("/admin/overview", handle(controller.overview.bind(controller)));
+r.get("/admin/overview", handle(AdminController.overview));
 
-  r.post("/admin/products", handle(controller.createProduct.bind(controller), { status: 201, message: "Product created" }));
-  r.patch("/admin/products/:id", handle(controller.updateProduct.bind(controller), { message: "Product updated" }));
-  r.delete("/admin/products/:id", handle(controller.deleteProduct.bind(controller), { message: "Product deleted" }));
+r.post("/admin/products", handle(AdminController.createProduct, { status: 201, message: "Product created" }));
+r.patch("/admin/products/:id", handle(AdminController.updateProduct, { message: "Product updated" }));
+r.delete("/admin/products/:id", handle(AdminController.deleteProduct, { message: "Product deleted" }));
 
-  r.post("/admin/categories", handle(controller.createCategory.bind(controller), { status: 201, message: "Category created" }));
-  r.patch("/admin/categories/:slug", handle(controller.updateCategory.bind(controller), { message: "Category updated" }));
-  r.delete("/admin/categories/:slug", handle(controller.deleteCategory.bind(controller), { message: "Category deleted" }));
+r.post("/admin/categories", handle(AdminController.createCategory, { status: 201, message: "Category created" }));
+r.patch("/admin/categories/:slug", handle(AdminController.updateCategory, { message: "Category updated" }));
+r.delete("/admin/categories/:slug", handle(AdminController.deleteCategory, { message: "Category deleted" }));
 
-  r.get("/admin/transactions", handle(controller.listTransactions.bind(controller)));
-  r.get("/admin/transactions/:id", handle(controller.getTransaction.bind(controller)));
-  r.patch("/admin/transactions/:id", handle(controller.updateTransaction.bind(controller), { message: "Transaction updated" }));
+r.get("/admin/transactions", handle(AdminController.listTransactions));
+r.get("/admin/transactions/:id", handle(AdminController.getTransaction));
+r.patch("/admin/transactions/:id", handle(AdminController.updateTransaction, { message: "Transaction updated" }));
 
-  r.get("/admin/users", handle(controller.listUsers.bind(controller)));
+r.get("/admin/users", handle(AdminController.listUsers));
 
-  r.get("/admin/coupons", handleCollection(controller.listCoupons.bind(controller)));
-  r.post("/admin/coupons", handle(controller.createCoupon.bind(controller), { status: 201, message: "Coupon created" }));
-  r.patch("/admin/coupons/:code", handle(controller.updateCoupon.bind(controller), { message: "Coupon updated" }));
-  r.delete("/admin/coupons/:code", handle(controller.deleteCoupon.bind(controller), { message: "Coupon deleted" }));
+r.get("/admin/coupons", handleCollection(AdminController.listCoupons));
+r.post("/admin/coupons", handle(AdminController.createCoupon, { status: 201, message: "Coupon created" }));
+r.patch("/admin/coupons/:code", handle(AdminController.updateCoupon, { message: "Coupon updated" }));
+r.delete("/admin/coupons/:code", handle(AdminController.deleteCoupon, { message: "Coupon deleted" }));
 
-  return r;
-};
+module.exports = r;

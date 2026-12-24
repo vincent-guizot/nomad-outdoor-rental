@@ -59,7 +59,8 @@ export function useOutdoorFeatures() {
 export function useRelatedProducts(idOrSlug: number | string, limit = 4) {
   return useQuery({
     queryKey: ["related", idOrSlug, limit],
-    queryFn: ({ signal }) => catalogApi.relatedProducts(idOrSlug, limit, signal),
+    queryFn: ({ signal }) =>
+      catalogApi.relatedProducts(idOrSlug, limit, signal),
     enabled: String(idOrSlug).trim().length > 0,
   });
 }
@@ -107,5 +108,9 @@ export function useQuickSearch(input: string) {
   });
 
   // Jangan tampilkan hasil kata kunci lama selama menunggu debounce.
-  return { ...query, data: normalized === debounced ? query.data : undefined, isDebouncing: normalized !== debounced };
+  return {
+    ...query,
+    data: normalized === debounced ? query.data : undefined,
+    isDebouncing: normalized !== debounced,
+  };
 }

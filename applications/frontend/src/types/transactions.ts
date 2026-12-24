@@ -29,7 +29,13 @@ export interface Order {
   tax: number;
   total: number;
   paymentMethod: string;
-  payment?: { method: string; brand?: string; last4?: string; virtualAccount?: string; status: string };
+  payment?: {
+    method: string;
+    brand?: string;
+    last4?: string;
+    virtualAccount?: string;
+    status: string;
+  };
   shippingAddress: Address | null;
   rental?: {
     pickupDate: string;
@@ -54,14 +60,24 @@ export interface Order {
 
 export interface Transaction extends Order {
   itemCount: number;
-  display: { label: string; tone: "success" | "warning" | "info" | "neutral"; note: string; noteDate: string | null };
+  display: {
+    label: string;
+    tone: "success" | "warning" | "info" | "neutral";
+    note: string;
+    noteDate: string | null;
+  };
 }
 
 export interface TransactionDetail extends Transaction {
   timeline: { label: string; date: string | null; done: boolean }[];
   related: Transaction | null;
   /** Hanya untuk sewa yang masih upcoming: gratis sebelum batas waktu, setelahnya malam pertama tidak dikembalikan. */
-  cancellation: { free: boolean; deadline: string; fee: number; refund: number } | null;
+  cancellation: {
+    free: boolean;
+    deadline: string;
+    fee: number;
+    refund: number;
+  } | null;
   actions: { cancel: boolean; return: boolean };
 }
 

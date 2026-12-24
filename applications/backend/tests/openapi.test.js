@@ -11,7 +11,13 @@ test("OpenAPI references resolve and every operation has a unique ID and concret
     if (!value || typeof value !== "object") return;
     if (value.$ref) {
       assert.ok(value.$ref.startsWith("#/"));
-      assert.ok(value.$ref.slice(2).split("/").reduce((node, key) => node?.[key], doc), value.$ref);
+      assert.ok(
+        value.$ref
+          .slice(2)
+          .split("/")
+          .reduce((node, key) => node?.[key], doc),
+        value.$ref,
+      );
     }
     Object.values(value).forEach(visit);
   }
@@ -22,10 +28,13 @@ test("OpenAPI references resolve and every operation has a unique ID and concret
       ids.add(operation.operationId);
       assert.ok(responseSchemas[`${method.toUpperCase()} ${path}`]);
       const response = operation.responses[200] ?? operation.responses[201];
-      const name = response.content["application/json"].schema.$ref.split("/").at(-1);
+      const name = response.content["application/json"].schema.$ref
+        .split("/")
+        .at(-1);
       assert.ok(doc.components.schemas[name].properties.data);
       assert.ok(operation.responses[500]);
-      if (operation.requestBody) assert.ok(operation.requestBody.content["application/json"].example);
+      if (operation.requestBody)
+        assert.ok(operation.requestBody.content["application/json"].example);
     }
   }
   assert.equal(ids.size, 78);
@@ -33,5 +42,8 @@ test("OpenAPI references resolve and every operation has a unique ID and concret
   assert.ok(doc.paths["/monitoring"].get.responses[403]);
   assert.ok(doc.paths["/admin/products"].post.responses[403]);
   assert.ok(doc.paths["/auth/logout"].post.requestBody);
-  assert.ok(doc.paths["/checkout"].post.requestBody.content["application/json"].schema.properties.card.properties.cvv);
+  assert.ok(
+    doc.paths["/checkout"].post.requestBody.content["application/json"].schema
+      .properties.card.properties.cvv,
+  );
 });

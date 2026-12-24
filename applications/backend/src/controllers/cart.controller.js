@@ -1,53 +1,91 @@
 const { idParams, parse } = require("../common/validation/validate");
+const { CartService } = require("../services/cart.service");
 const s = require("../validators/cart.schemas");
 
 class CartController {
-  constructor(service) {
-    this.service = service;
+  static getCart(req) {
+    return CartService.getCart(
+      req.app.locals.db,
+      req.user.id,
+      parse(s.shippingQuery, req.query).shippingMethod,
+    );
   }
 
-  getCart(req) {
-    return this.service.getCart(req.user.id, parse(s.shippingQuery, req.query).shippingMethod);
+  static addToCart(req) {
+    return CartService.addToCart(
+      req.app.locals.db,
+      req.user.id,
+      parse(s.addCartBody, req.body),
+    );
   }
 
-  addToCart(req) {
-    return this.service.addToCart(req.user.id, parse(s.addCartBody, req.body));
+  static applyDiscount(req) {
+    return CartService.applyDiscount(
+      req.app.locals.db,
+      req.user.id,
+      parse(s.discountBody, req.body).code,
+    );
   }
 
-  applyDiscount(req) {
-    return this.service.applyDiscount(req.user.id, parse(s.discountBody, req.body).code);
+  static removeDiscount(req) {
+    return CartService.removeDiscount(req.app.locals.db, req.user.id);
   }
 
-  removeDiscount(req) {
-    return this.service.removeDiscount(req.user.id);
+  static updateCartItem(req) {
+    return CartService.updateCartItem(
+      req.app.locals.db,
+      req.user.id,
+      parse(idParams("cart_items"), req.params).id,
+      parse(s.qtyBody, req.body).qty,
+    );
   }
 
-  updateCartItem(req) {
-    return this.service.updateCartItem(req.user.id, parse(idParams("cart_items"), req.params).id, parse(s.qtyBody, req.body).qty);
+  static removeCartItem(req) {
+    return CartService.removeCartItem(
+      req.app.locals.db,
+      req.user.id,
+      parse(idParams("cart_items"), req.params).id,
+    );
   }
 
-  removeCartItem(req) {
-    return this.service.removeCartItem(req.user.id, parse(idParams("cart_items"), req.params).id);
+  static clearCart(req) {
+    return CartService.clearCart(req.app.locals.db, req.user.id);
   }
 
-  clearCart(req) {
-    return this.service.clearCart(req.user.id);
+  static getRentalCart(req) {
+    return CartService.getRentalCart(
+      req.app.locals.db,
+      req.user.id,
+      parse(s.rentalDatesQuery, req.query),
+    );
   }
 
-  getRentalCart(req) {
-    return this.service.getRentalCart(req.user.id, parse(s.rentalDatesQuery, req.query));
+  static addToRental(req) {
+    return CartService.addToRental(
+      req.app.locals.db,
+      req.user.id,
+      parse(s.addRentalBody, req.body),
+      parse(s.rentalDatesQuery, req.query),
+    );
   }
 
-  addToRental(req) {
-    return this.service.addToRental(req.user.id, parse(s.addRentalBody, req.body), parse(s.rentalDatesQuery, req.query));
+  static updateRentalItem(req) {
+    return CartService.updateRentalItem(
+      req.app.locals.db,
+      req.user.id,
+      parse(idParams("rental_cart_items"), req.params).id,
+      parse(s.qtyBody, req.body).qty,
+      parse(s.rentalDatesQuery, req.query),
+    );
   }
 
-  updateRentalItem(req) {
-    return this.service.updateRentalItem(req.user.id, parse(idParams("rental_cart_items"), req.params).id, parse(s.qtyBody, req.body).qty, parse(s.rentalDatesQuery, req.query));
-  }
-
-  removeRentalItem(req) {
-    return this.service.removeRentalItem(req.user.id, parse(idParams("rental_cart_items"), req.params).id, parse(s.rentalDatesQuery, req.query));
+  static removeRentalItem(req) {
+    return CartService.removeRentalItem(
+      req.app.locals.db,
+      req.user.id,
+      parse(idParams("rental_cart_items"), req.params).id,
+      parse(s.rentalDatesQuery, req.query),
+    );
   }
 }
 

@@ -24,11 +24,15 @@ function DatePickers() {
   const { pickupDate, returnDate, setDates } = useRentalStore();
   const hydrated = useHydrated();
   const today = toISODate(new Date());
-  const nights = Math.round((new Date(returnDate).getTime() - new Date(pickupDate).getTime()) / 864e5);
+  const nights = Math.round(
+    (new Date(returnDate).getTime() - new Date(pickupDate).getTime()) / 864e5,
+  );
   if (!hydrated) return <Skeleton className="mb-5 h-40" />;
   return (
     <section className="border-b border-line pb-5">
-      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider">Pick-up & Return</h3>
+      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider">
+        Pick-up & Return
+      </h3>
       <label className="block text-xs text-muted">
         Pick-up Date
         <input
@@ -41,9 +45,19 @@ function DatePickers() {
       </label>
       <label className="mt-3 block text-xs text-muted">
         Return Date
-        <input type="date" min={minReturnDate(pickupDate)} value={returnDate} onChange={(e) => setDates(pickupDate, e.target.value)} className="field mt-1 h-10 text-sm" />
+        <input
+          type="date"
+          min={minReturnDate(pickupDate)}
+          value={returnDate}
+          onChange={(e) => setDates(pickupDate, e.target.value)}
+          className="field mt-1 h-10 text-sm"
+        />
       </label>
-      <p className="mt-2 text-xs text-muted">{nights > 0 ? `Duration: ${pluralize(nights, "night")}` : "Return date must be after pick-up"}</p>
+      <p className="mt-2 text-xs text-muted">
+        {nights > 0
+          ? `Duration: ${pluralize(nights, "night")}`
+          : "Return date must be after pick-up"}
+      </p>
     </section>
   );
 }
@@ -99,7 +113,11 @@ export function RentView() {
                 ))}
               </div>
               <div className="mt-8">
-                <Pagination page={page.pagination.page} totalPages={page.pagination.totalPages} onChange={(n) => update({ page: n }, { resetPage: false })} />
+                <Pagination
+                  page={page.pagination.page}
+                  totalPages={page.pagination.totalPages}
+                  onChange={(n) => update({ page: n }, { resetPage: false })}
+                />
               </div>
             </>
           )}

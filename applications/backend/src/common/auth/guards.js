@@ -11,7 +11,11 @@ function authenticate(db, tokens) {
       const header = req.get("authorization") || "";
       if (header.startsWith("Bearer ")) {
         const payload = tokens.verify(header.slice(7));
-        const row = payload && (await db.one("SELECT * FROM users WHERE id = $1", [entityId("users", payload.sub)]));
+        const row =
+          payload &&
+          (await db.one("SELECT * FROM users WHERE id = $1", [
+            entityId("users", payload.sub),
+          ]));
         if (row) req.user = toUser(row);
         else req.authError = true;
       }
@@ -24,7 +28,14 @@ function authenticate(db, tokens) {
 
 /** Wajib login: 401 UNAUTHORIZED kalau token tidak ada / tidak valid / kedaluwarsa. */
 function requireAuth(req, _res, next) {
-  if (!req.user) return next(new UnauthorizedError(req.authError ? "Your session has expired. Please log in again" : undefined));
+  if (!req.user)
+    return next(
+      new UnauthorizedError(
+        req.authError
+          ? "Your session has expired. Please log in again"
+          : undefined,
+      ),
+    );
   next();
 }
 

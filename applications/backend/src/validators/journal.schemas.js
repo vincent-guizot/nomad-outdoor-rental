@@ -1,6 +1,12 @@
 const { bool, listQuery, z } = require("../common/validation/validate");
 
-const postsQuery = listQuery(["createdAt", "-createdAt", "latest", "oldest", "popular"]).extend({
+const postsQuery = listQuery([
+  "createdAt",
+  "-createdAt",
+  "latest",
+  "oldest",
+  "popular",
+]).extend({
   category: z.string().max(40).optional(),
   topic: z.string().max(40).optional(),
   author: z.string().max(80).optional(),

@@ -1,4 +1,6 @@
-const { defineMigration } = require("./lib/migration-runner");
+"use strict";
+
+const { assertDestructiveAllowed } = require("../config/database-guards");
 
 const ENTITY_TABLES = [
   "users",
@@ -60,54 +62,67 @@ const PRODUCT_VIEW_SQL = `
   FROM products p;
 `;
 
-module.exports = defineMigration({
-  legacyVersion: "0003_entity_uuids",
-  async up(queryInterface, _Sequelize, transaction) {
-    const q = (sql) => queryInterface.sequelize.query(sql, { transaction });
-    await q(`
-      CREATE FUNCTION nomad_entity_uuid(entity text, key integer) RETURNS uuid
-      LANGUAGE sql IMMUTABLE STRICT AS $$
-        SELECT (substr(md5(entity), 1, 8) || '-0000-8000-8000-' || lpad(to_hex(key), 12, '0'))::uuid
-      $$;
-      DROP VIEW product_view;
-    `);
-    for (const [table, column] of FOREIGN_KEYS) {
-      await q(`ALTER TABLE ${table} DROP CONSTRAINT ${table}_${column}_fkey;`);
-    }
-    for (const table of ENTITY_TABLES) {
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up(queryInterface) {
+    await queryInterface.sequelize.transaction(async (transaction) => {
+      const q = (sql) => queryInterface.sequelize.query(sql, { transaction });
       await q(`
-        ALTER TABLE ${table} RENAME COLUMN id TO legacy_id;
-        ALTER TABLE ${table} DROP CONSTRAINT ${table}_pkey, ADD UNIQUE (legacy_id), ADD COLUMN id uuid GENERATED ALWAYS AS (nomad_entity_uuid('${table}', legacy_id)) STORED PRIMARY KEY;
+        CREATE FUNCTION nomad_entity_uuid(entity text, key integer) RETURNS uuid
+        LANGUAGE sql IMMUTABLE STRICT AS $$
+          SELECT (substr(md5(entity), 1, 8) || '-0000-8000-8000-' || lpad(to_hex(key), 12, '0'))::uuid
+        $$;
+        DROP VIEW product_view;
       `);
-    }
-    for (const [table, column, target] of FOREIGN_KEYS) {
-      await q(`ALTER TABLE ${table} ALTER COLUMN ${column} TYPE uuid USING nomad_entity_uuid('${target}', ${column});`);
-    }
-    for (const [table, column, target, onDelete] of FOREIGN_KEYS) {
-      await q(`ALTER TABLE ${table} ADD FOREIGN KEY (${column}) REFERENCES ${target} (id) ON DELETE ${onDelete};`);
-    }
-    await q(PRODUCT_VIEW_SQL);
+      for (const [table, column] of FOREIGN_KEYS) {
+        await q(`ALTER TABLE ${table} DROP CONSTRAINT ${table}_${column}_fkey;`);
+      }
+      for (const table of ENTITY_TABLES) {
+        await q(`
+          ALTER TABLE ${table} RENAME COLUMN id TO legacy_id;
+          ALTER TABLE ${table} DROP CONSTRAINT ${table}_pkey, ADD UNIQUE (legacy_id), ADD COLUMN id uuid GENERATED ALWAYS AS (nomad_entity_uuid('${table}', legacy_id)) STORED PRIMARY KEY;
+        `);
+      }
+      for (const [table, column, target] of FOREIGN_KEYS) {
+        await q(
+          `ALTER TABLE ${table} ALTER COLUMN ${column} TYPE uuid USING nomad_entity_uuid('${target}', ${column});`,
+        );
+      }
+      for (const [table, column, target, onDelete] of FOREIGN_KEYS) {
+        await q(
+          `ALTER TABLE ${table} ADD FOREIGN KEY (${column}) REFERENCES ${target} (id) ON DELETE ${onDelete};`,
+        );
+      }
+      await q(PRODUCT_VIEW_SQL);
+    });
   },
 
-  async down(queryInterface, _Sequelize, transaction) {
-    const q = (sql) => queryInterface.sequelize.query(sql, { transaction });
-    await q("DROP VIEW product_view;");
-    for (const [table, column] of FOREIGN_KEYS) {
-      await q(`ALTER TABLE ${table} DROP CONSTRAINT ${table}_${column}_fkey;`);
-    }
-    for (const [table, column] of FOREIGN_KEYS) {
-      await q(`ALTER TABLE ${table} ALTER COLUMN ${column} TYPE integer USING ('x' || right(${column}::text, 8))::bit(32)::integer;`);
-    }
-    for (const table of ENTITY_TABLES) {
-      await q(`
-        ALTER TABLE ${table} DROP COLUMN id, DROP CONSTRAINT ${table}_legacy_id_key, ADD PRIMARY KEY (legacy_id);
-        ALTER TABLE ${table} RENAME COLUMN legacy_id TO id;
-      `);
-    }
-    for (const [table, column, target, onDelete] of FOREIGN_KEYS) {
-      await q(`ALTER TABLE ${table} ADD FOREIGN KEY (${column}) REFERENCES ${target} (id) ON DELETE ${onDelete};`);
-    }
-    await q(PRODUCT_VIEW_SQL);
-    await q("DROP FUNCTION nomad_entity_uuid(text, integer);");
+  async down(queryInterface) {
+    assertDestructiveAllowed("rollback", queryInterface.sequelize);
+    await queryInterface.sequelize.transaction(async (transaction) => {
+      const q = (sql) => queryInterface.sequelize.query(sql, { transaction });
+      await q("DROP VIEW product_view;");
+      for (const [table, column] of FOREIGN_KEYS) {
+        await q(`ALTER TABLE ${table} DROP CONSTRAINT ${table}_${column}_fkey;`);
+      }
+      for (const [table, column] of FOREIGN_KEYS) {
+        await q(
+          `ALTER TABLE ${table} ALTER COLUMN ${column} TYPE integer USING ('x' || right(${column}::text, 8))::bit(32)::integer;`,
+        );
+      }
+      for (const table of ENTITY_TABLES) {
+        await q(`
+          ALTER TABLE ${table} DROP COLUMN id, DROP CONSTRAINT ${table}_legacy_id_key, ADD PRIMARY KEY (legacy_id);
+          ALTER TABLE ${table} RENAME COLUMN legacy_id TO id;
+        `);
+      }
+      for (const [table, column, target, onDelete] of FOREIGN_KEYS) {
+        await q(
+          `ALTER TABLE ${table} ADD FOREIGN KEY (${column}) REFERENCES ${target} (id) ON DELETE ${onDelete};`,
+        );
+      }
+      await q(PRODUCT_VIEW_SQL);
+      await q("DROP FUNCTION nomad_entity_uuid(text, integer);");
+    });
   },
-});
+};

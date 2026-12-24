@@ -34,7 +34,8 @@ function handle(controller, { status = 200, message = "OK" } = {}) {
                   },
                 }
               : null,
-            message, requestId: req.requestId,
+            message,
+            requestId: req.requestId,
           });
     res.status(status).json(body);
   };
@@ -48,12 +49,25 @@ function handleCollection(controller) {
   return handle(async (req) => {
     const filters = parse(collectionQuery, req.query);
     let rows = await controller(req);
-    const label = (row) => row.name ?? row.label ?? row.title ?? row.question ?? row.product?.name ?? "";
-    if (filters.q) rows = rows.filter((row) => label(row).toLowerCase().includes(filters.q.toLowerCase()));
+    const label = (row) =>
+      row.name ??
+      row.label ??
+      row.title ??
+      row.question ??
+      row.product?.name ??
+      "";
+    if (filters.q)
+      rows = rows.filter((row) =>
+        label(row).toLowerCase().includes(filters.q.toLowerCase()),
+      );
     const sort = filters.sort ?? "-createdAt";
-    const field = sort.endsWith("name") ? label : (row) => row.createdAt ?? row.publishedAt ?? "";
+    const field = sort.endsWith("name")
+      ? label
+      : (row) => row.createdAt ?? row.publishedAt ?? "";
     const direction = sort.startsWith("-") ? -1 : 1;
-    rows.sort((a, b) => direction * String(field(a)).localeCompare(String(field(b))));
+    rows.sort(
+      (a, b) => direction * String(field(a)).localeCompare(String(field(b))),
+    );
     return paginate(rows, filters);
   });
 }

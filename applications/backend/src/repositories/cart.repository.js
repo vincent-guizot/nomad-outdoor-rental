@@ -1,26 +1,66 @@
-const { toProduct } = require("../common/db/mappers");
+const { toDiscountCode, toProduct } = require("../common/db/mappers");
+const { productInclude } = require("../common/db/product-loader");
 
-const discountCodes = async (db) =>
-  (await db.many("SELECT code, type, value, description FROM discount_codes ORDER BY code ASC")).map((c) => ({ ...c, value: Number(c.value) }));
+class CartRepository {
+  static async discountCodes(db) {
+    const rows = await db.models.DiscountCode.findAll({
+      attributes: ["code", "type", "value", "description"],
+      order: [["code", "ASC"]],
+      transaction: db.transaction,
+    });
+    return rows.map(toDiscountCode);
+  }
 
-async function itemsWithProduct(db, table, userId) {
-  const rows = await db.many(
-    `SELECT c.id AS item_id, c.user_id, c.qty, ${table === "cart_items" ? "c.color AS item_color, c.size AS item_size," : ""} p.*
-       FROM ${table} c JOIN product_view p ON p.id = c.product_id
-      WHERE c.user_id = $1 ORDER BY c.id`,
-    [userId],
-  );
-  return rows.map((r) => ({
-    id: r.item_id,
-    userId: r.user_id,
-    productId: r.id,
-    qty: r.qty,
-    ...(table === "cart_items" ? { color: r.item_color, size: r.item_size } : {}),
-    product: toProduct(r),
-  }));
+  static async purchaseItems(db, userId) {
+    const rows = await db.models.CartItem.findAll({
+      where: { userId },
+      include: [
+        {
+          model: db.models.Product,
+          as: "product",
+          include: productInclude(db.models),
+        },
+      ],
+      order: [["id", "ASC"]],
+      transaction: db.transaction,
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      userId: r.userId,
+      productId: r.productId,
+      qty: r.qty,
+      color: r.color ?? null,
+      size: r.size ?? null,
+      product: toProduct(r.product),
+    }));
+  }
+
+  static async rentalItems(db, userId) {
+    const rows = await db.models.RentalCartItem.findAll({
+      where: { userId },
+      include: [
+        {
+          model: db.models.Product,
+          as: "product",
+          include: productInclude(db.models),
+        },
+      ],
+      order: [["id", "ASC"]],
+      transaction: db.transaction,
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      userId: r.userId,
+      productId: r.productId,
+      qty: r.qty,
+      product: toProduct(r.product),
+    }));
+  }
 }
 
-const purchaseItems = (db, userId) => itemsWithProduct(db, "cart_items", userId);
-const rentalItems = (db, userId) => itemsWithProduct(db, "rental_cart_items", userId);
-
-module.exports = { purchaseItems, rentalItems, discountCodes };
+module.exports = {
+  CartRepository,
+  purchaseItems: CartRepository.purchaseItems,
+  rentalItems: CartRepository.rentalItems,
+  discountCodes: CartRepository.discountCodes,
+};

@@ -1,4 +1,4 @@
-const { z, listQuery } = require("../common/validation/validate");
+const { z, listQuery, id } = require("../common/validation/validate");
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -152,6 +152,42 @@ const adminUsersQuery = listQuery([
   role: z.enum(["ADMIN", "MEMBER"]).optional(),
 });
 
+const createUserBody = z.object({
+  name: z.string().trim().min(2, { error: "Enter full name" }).max(80),
+  email: z
+    .email({ error: "Enter a valid email address" })
+    .trim()
+    .toLowerCase(),
+  password: z
+    .string()
+    .min(3, { error: "Use at least 3 characters" })
+    .max(128),
+  role: z.enum(["ADMIN", "MEMBER"]).default("MEMBER"),
+  title: z.string().trim().min(1).max(80).default("Explorer"),
+  avatar: z.string().trim().max(300).nullable().optional(),
+});
+
+const updateUserBody = z
+  .object({
+    name: z.string().trim().min(2).max(80).optional(),
+    email: z
+      .email({ error: "Enter a valid email address" })
+      .trim()
+      .toLowerCase()
+      .optional(),
+    password: z
+      .string()
+      .min(3, { error: "Use at least 3 characters" })
+      .max(128)
+      .optional(),
+    role: z.enum(["ADMIN", "MEMBER"]).optional(),
+    title: z.string().trim().min(1).max(80).optional(),
+    avatar: z.string().trim().max(300).nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update",
+  });
+
 const couponCodePattern = /^[A-Z0-9_-]{3,32}$/;
 
 const couponParams = z.object({
@@ -203,6 +239,35 @@ const updateCouponBody = z
     message: "Provide at least one field to update",
   });
 
+const adminReviewsQuery = listQuery([
+  "-createdAt",
+  "createdAt",
+  "-rating",
+  "rating",
+]).extend({
+  productId: id("products").optional(),
+  rating: z.coerce.number().int().min(1).max(5).optional(),
+});
+
+const createReviewBody = z.object({
+  productId: id("products"),
+  userName: z.string().trim().min(2, { error: "Enter reviewer name" }).max(80),
+  rating: z.coerce.number().int().min(1).max(5),
+  title: z.string().trim().max(120).nullable().optional(),
+  body: z.string().trim().min(5, { error: "Review body must be at least 5 characters" }).max(2000),
+});
+
+const updateReviewBody = z
+  .object({
+    userName: z.string().trim().min(2).max(80).optional(),
+    rating: z.coerce.number().int().min(1).max(5).optional(),
+    title: z.string().trim().max(120).nullable().optional(),
+    body: z.string().trim().min(5).max(2000).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update",
+  });
+
 module.exports = {
   createProductBody,
   updateProductBody,
@@ -212,7 +277,12 @@ module.exports = {
   adminTransactionsQuery,
   updateTransactionBody,
   adminUsersQuery,
+  createUserBody,
+  updateUserBody,
   couponParams,
   createCouponBody,
   updateCouponBody,
+  adminReviewsQuery,
+  createReviewBody,
+  updateReviewBody,
 };

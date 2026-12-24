@@ -4,7 +4,10 @@ const crypto = require("node:crypto");
 function requestId() {
   return (req, res, next) => {
     const incoming = req.get("x-request-id");
-    req.requestId = incoming && /^[\w.-]{1,100}$/.test(incoming) ? incoming : `req_${crypto.randomBytes(8).toString("hex")}`;
+    req.requestId =
+      incoming && /^[\w.-]{1,100}$/.test(incoming)
+        ? incoming
+        : `req_${crypto.randomBytes(8).toString("hex")}`;
     res.set("X-Request-Id", req.requestId);
     next();
   };

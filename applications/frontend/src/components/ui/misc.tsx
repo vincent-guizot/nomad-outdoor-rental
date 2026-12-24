@@ -38,9 +38,24 @@ export function Badge({
 }
 
 // ---------------------------------------------------------------- Rating
-export function Rating({ value, count, size = 13, className }: { value: number; count?: number; size?: number; className?: string }) {
+export function Rating({
+  value,
+  count,
+  size = 13,
+  className,
+}: {
+  value: number;
+  count?: number;
+  size?: number;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex items-center gap-1 text-xs text-muted", className)}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 text-xs text-muted",
+        className,
+      )}
+    >
       <Star size={size} className="fill-warning text-warning" aria-hidden />
       <span className="text-ink/80">{value.toFixed(1)}</span>
       {count !== undefined && <span>({count})</span>}
@@ -51,11 +66,27 @@ export function Rating({ value, count, size = 13, className }: { value: number; 
 
 export function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${value} out of 5 stars`}>
+    <span
+      className="inline-flex items-center gap-0.5"
+      aria-label={`${value} out of 5 stars`}
+    >
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className="relative" style={{ width: size, height: size }}>
-          <Star size={size} className="absolute inset-0 text-line" fill="currentColor" />
-          <span className="absolute inset-0 overflow-hidden" style={{ width: `${Math.min(Math.max(value - i + 1, 0), 1) * 100}%` }}>
+        <span
+          key={i}
+          className="relative"
+          style={{ width: size, height: size }}
+        >
+          <Star
+            size={size}
+            className="absolute inset-0 text-line"
+            fill="currentColor"
+          />
+          <span
+            className="absolute inset-0 overflow-hidden"
+            style={{
+              width: `${Math.min(Math.max(value - i + 1, 0), 1) * 100}%`,
+            }}
+          >
             <Star size={size} className="text-warning" fill="currentColor" />
           </span>
         </span>
@@ -86,19 +117,31 @@ export function QtyStepper({
       <button
         type="button"
         aria-label="Decrease quantity"
-        className={cn(h, "grid place-items-center text-muted transition hover:text-ink disabled:opacity-40")}
+        className={cn(
+          h,
+          "grid place-items-center text-muted transition hover:text-ink disabled:opacity-40",
+        )}
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={disabled || value <= min}
       >
         <Minus size={14} />
       </button>
-      <span className={cn(h, "grid place-items-center border-x border-line text-sm font-medium tabular-nums")} aria-live="polite">
+      <span
+        className={cn(
+          h,
+          "grid place-items-center border-x border-line text-sm font-medium tabular-nums",
+        )}
+        aria-live="polite"
+      >
         {value}
       </span>
       <button
         type="button"
         aria-label="Increase quantity"
-        className={cn(h, "grid place-items-center text-muted transition hover:text-ink disabled:opacity-40")}
+        className={cn(
+          h,
+          "grid place-items-center text-muted transition hover:text-ink disabled:opacity-40",
+        )}
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={disabled || value >= max}
       >
@@ -121,14 +164,27 @@ export function Pagination({
   if (totalPages <= 1) return null;
   const pages: (number | "…")[] = [];
   for (let p = 1; p <= totalPages; p++) {
-    if (p === 1 || p === totalPages || Math.abs(p - page) <= 1 || (page <= 2 && p <= 3)) pages.push(p);
+    if (
+      p === 1 ||
+      p === totalPages ||
+      Math.abs(p - page) <= 1 ||
+      (page <= 2 && p <= 3)
+    )
+      pages.push(p);
     else if (pages[pages.length - 1] !== "…") pages.push("…");
   }
-  const btn = "grid h-9 min-w-9 place-items-center rounded-lg border px-2 text-sm transition";
+  const btn =
+    "grid h-9 min-w-9 place-items-center rounded-lg border px-2 text-sm transition";
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-center gap-2">
+    <nav
+      aria-label="Pagination"
+      className="flex items-center justify-center gap-2"
+    >
       <button
-        className={cn(btn, "border-line bg-card text-muted hover:text-ink disabled:opacity-40")}
+        className={cn(
+          btn,
+          "border-line bg-card text-muted hover:text-ink disabled:opacity-40",
+        )}
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
         aria-label="Previous page"
@@ -147,7 +203,9 @@ export function Pagination({
             aria-current={p === page ? "page" : undefined}
             className={cn(
               btn,
-              p === page ? "border-brand-800 bg-brand-800 text-white" : "border-line bg-card text-ink hover:border-brand-400",
+              p === page
+                ? "border-brand-800 bg-brand-800 text-white"
+                : "border-line bg-card text-ink hover:border-brand-400",
             )}
           >
             {p}
@@ -155,7 +213,10 @@ export function Pagination({
         ),
       )}
       <button
-        className={cn(btn, "border-line bg-card text-muted hover:text-ink disabled:opacity-40")}
+        className={cn(
+          btn,
+          "border-line bg-card text-muted hover:text-ink disabled:opacity-40",
+        )}
         onClick={() => onChange(page + 1)}
         disabled={page >= totalPages}
         aria-label="Next page"
@@ -168,11 +229,21 @@ export function Pagination({
 
 // ---------------------------------------------------------------- Skeleton / Empty state
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-lg bg-surface", className)} />;
+  return (
+    <div className={cn("animate-pulse rounded-lg bg-surface", className)} />
+  );
 }
 
-export function SkeletonList({ count, className }: { count: number; className: string }) {
-  return Array.from({ length: count }, (_, index) => <Skeleton key={index} className={className} />);
+export function SkeletonList({
+  count,
+  className,
+}: {
+  count: number;
+  className: string;
+}) {
+  return Array.from({ length: count }, (_, index) => (
+    <Skeleton key={index} className={className} />
+  ));
 }
 
 export function EmptyState({
@@ -189,19 +260,37 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("card flex flex-col items-center px-6 py-14 text-center", className)}>
-      {icon && <div className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-surface text-brand-600">{icon}</div>}
+    <div
+      className={cn(
+        "card flex flex-col items-center px-6 py-14 text-center",
+        className,
+      )}
+    >
+      {icon && (
+        <div className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-surface text-brand-600">
+          {icon}
+        </div>
+      )}
       <h3 className="text-lg font-semibold">{title}</h3>
-      {description && <p className="mt-1.5 max-w-sm text-sm text-muted">{description}</p>}
+      {description && (
+        <p className="mt-1.5 max-w-sm text-sm text-muted">{description}</p>
+      )}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
 
 // ---------------------------------------------------------------- Breadcrumb
-export function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) {
+export function Breadcrumb({
+  items,
+}: {
+  items: { label: string; href?: string }[];
+}) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+    <nav
+      aria-label="Breadcrumb"
+      className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-muted"
+    >
       {items.map((item, i) => (
         <React.Fragment key={item.label}>
           {i > 0 && <ChevronRight size={14} className="text-subtle" />}
@@ -221,12 +310,26 @@ export function Breadcrumb({ items }: { items: { label: string; href?: string }[
 }
 
 // ---------------------------------------------------------------- Page header
-export function PageHeader({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
+export function PageHeader({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight md:text-[34px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-xl text-[15px] text-muted">{description}</p>}
+        <h1 className="text-3xl font-bold tracking-tight md:text-[34px]">
+          {title}
+        </h1>
+        {description && (
+          <p className="mt-1.5 max-w-xl text-[15px] text-muted">
+            {description}
+          </p>
+        )}
       </div>
       {children}
     </div>

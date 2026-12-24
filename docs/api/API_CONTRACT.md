@@ -70,7 +70,7 @@ Setiap respons sukses maupun error memakai 6-key envelope yang konsisten:
 - Access token berlaku **15 menit**, refresh token berlaku **7 hari**.
 - Role: **`ADMIN`** dan **`MEMBER`**.
 
-## 4. Ringkasan Endpoint (59 Paths · 70 Operasi)
+## 4. Ringkasan Endpoint (63 Paths · 78 Operasi)
 
 | Grup | Method | Path | Akses |
 | ---- | ------ | ---- | ----- |
@@ -92,15 +92,17 @@ Setiap respons sukses maupun error memakai 6-key envelope yang konsisten:
 | Transaksi | GET | `/api/transactions`, `/summary`, `/activity`, `/{id}` | Login (milik sendiri) |
 | Transaksi | POST | `/api/transactions/{id}/cancel`, `/api/transactions/{id}/return` | Login (milik sendiri) |
 | Akun | GET, POST, DELETE | `/api/wishlist`, `/api/wishlist/{productId}` | Login |
+| Akun | GET, POST, PATCH, DELETE | `/api/addresses`, `/api/addresses/{id}` | Login (milik sendiri) |
 | Akun | GET, POST, PATCH | `/api/notifications`, `/notifications/read-all`, `/notifications/{id}/read` | Login |
 | Newsletter | POST | `/api/newsletter` | Publik |
 | Admin | GET | `/api/admin/overview` | `ADMIN` |
 | Admin | POST, PATCH, DELETE | `/api/admin/products`, `/api/admin/products/{id}` | `ADMIN` |
 | Admin | POST, PATCH, DELETE | `/api/admin/categories`, `/api/admin/categories/{slug}` | `ADMIN` |
+| Admin | GET, POST, PATCH, DELETE | `/api/admin/coupons`, `/api/admin/coupons/{code}` | `ADMIN` |
 | Admin | GET, PATCH | `/api/admin/transactions`, `/api/admin/transactions/{id}` | `ADMIN` |
 | Admin | GET | `/api/admin/users` | `ADMIN` |
 
-> **Catatan `DELETE`**: `POST /api/auth/logout`, `DELETE /api/admin/products/{id}`, dan `DELETE /api/admin/categories/{slug}` mengembalikan HTTP `200` dengan `data: null`. Operasi hapus pada cart/rental-cart/wishlist mengembalikan state terbaru agar UI toko langsung memperbarui ringkasan harga dalam 1 request.
+> **Catatan `DELETE`**: `POST /api/auth/logout`, `DELETE /api/admin/products/{id}`, `DELETE /api/admin/categories/{slug}`, dan `DELETE /api/admin/coupons/{code}` mengembalikan HTTP `200` dengan `data: null`. Operasi hapus pada cart/rental-cart/wishlist mengembalikan state terbaru agar UI toko langsung memperbarui ringkasan harga dalam 1 request.
 
 ## 5. Field Utama per Resource
 
@@ -110,6 +112,8 @@ Setiap respons sukses maupun error memakai 6-key envelope yang konsisten:
 - **products**: `id, slug, name, brand, category, subcategory, subtitle, description, price, rentPricePerDay, isRentable, inStock, stock, rentalStock, colors, sizes, rating, reviewCount, badge, featured, image, fallbackIcon, specs, features, featureHighlights, included, overview, activities, featureTags, createdAt, updatedAt`.
 - **reviews / questions**: `userName` selalu disamarkan (`J*** M.`) pada endpoint publik.
 - **orders / transactions**: `id, userId, type ('order' | 'rental' | 'return'), number (NM-/NR-/RT-), status, paymentStatus, items[], subtotal, discount, shipping, tax, total, refundAmount, cancellationFee, payment, shippingAddress, billingAddress, rental, display, createdAt, updatedAt`.
+- **user addresses**: `id, userId, label, fullName, phone, street, city, postalCode, country, isDefault, createdAt, updatedAt` (disimpan di tabel `user_addresses`, scoped per pengguna).
+- **discount codes / coupons**: `code, kind ('percent' | 'fixed'), value, label, description, active, minSubtotal, maxUses, usedCount, expiresAt` (dikelola lewat `/api/admin/coupons` dan daftar kupon aktif dikirim di `/api/checkout/options` pada field `discountCodes`).
 - **admin transactions**: seluruh field `Transaction` + `customer: { id, name, email, role }`.
 - **admin overview**: `{ totalProducts, lowStockProducts, rentableProducts, totalCategories, totalUsers, totalOrders, totalRentals, pendingReturns, totalRevenue }`.
 - **admin users**: seluruh field `User` + `orderCount`.

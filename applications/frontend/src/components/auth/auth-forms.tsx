@@ -13,6 +13,7 @@ import { Field, Input } from "@/components/ui/form";
 import { useLogin, useRegister } from "@/features/auth/hooks";
 import { fieldErrors, messageFor } from "@/lib/error-messages";
 import { cn } from "@/helpers/cn";
+import { useUiStore } from "@/store/ui-store";
 import { toast } from "@/store/toast-store";
 
 function PasswordToggle({
@@ -121,6 +122,7 @@ export function LoginForm() {
   const router = useRouter();
   const next = useNext();
   const login = useLogin();
+  const setAdminPreview = useUiStore((s) => s.setAdminPreview);
   const [show, setShow] = useState(false);
   const { register, handleSubmit, formState, setError } = useForm<
     z.infer<typeof loginSchema>
@@ -129,7 +131,12 @@ export function LoginForm() {
   const onSubmit = handleSubmit((values) =>
     login.mutate(values, {
       onSuccess: ({ user }) => {
+        setAdminPreview(false);
         toast.success(`Welcome back, ${user.name.split(" ")[0]}!`);
+        if (user.role === "ADMIN") {
+          router.replace(next.startsWith("/admin") ? next : "/admin");
+          return;
+        }
         router.replace(next);
       },
       onError: (e) => setError("root", { message: messageFor(e) }),

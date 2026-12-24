@@ -2,7 +2,6 @@ import {
   BookOpenText,
   House,
   Layers,
-  LayoutDashboard,
   LayoutGrid,
   ReceiptText,
   ShieldCheck,
@@ -18,7 +17,6 @@ export interface NavItem {
   icon: LucideIcon;
   /** Prefix path lain yang membuat item ini aktif. */
   match?: string[];
-  adminOnly?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -60,13 +58,6 @@ export const NAV_ITEMS: NavItem[] = [
     desc: "Our mission & values",
     href: "/about",
     icon: ShieldCheck,
-  },
-  {
-    label: "Admin Console",
-    desc: "Manage gear & orders",
-    href: "/admin",
-    icon: LayoutDashboard,
-    adminOnly: true,
   },
 ];
 

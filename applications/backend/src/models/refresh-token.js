@@ -1,23 +1,37 @@
 "use strict";
 
-module.exports = (sequelize, DataTypes) => {
-  const RefreshToken = sequelize.define(
-    "RefreshToken",
-    {
-      tokenHash: { type: DataTypes.TEXT, primaryKey: true, field: "token_hash" },
-      userId: { type: DataTypes.UUID, allowNull: false, field: "user_id" },
-      expiresAt: { type: DataTypes.DATE, allowNull: false, field: "expires_at" },
-    },
-    {
-      tableName: "refresh_tokens",
-      underscored: true,
-      timestamps: false,
-    },
-  );
+const { Model } = require("sequelize");
 
-  RefreshToken.associate = (models) => {
-    if (models.User) RefreshToken.belongsTo(models.User, { foreignKey: "userId", as: "user" });
-  };
+class RefreshToken extends Model {
+  static initModel(sequelize, DataTypes) {
+    return this.init(
+      {
+        tokenHash: {
+          type: DataTypes.TEXT,
+          primaryKey: true,
+          field: "token_hash",
+        },
+        userId: { type: DataTypes.UUID, allowNull: false, field: "user_id" },
+        expiresAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          field: "expires_at",
+        },
+      },
+      {
+        sequelize,
+        modelName: "RefreshToken",
+        tableName: "refresh_tokens",
+        underscored: true,
+        timestamps: false,
+      },
+    );
+  }
 
-  return RefreshToken;
-};
+  static associate(models) {
+    if (models.User)
+      this.belongsTo(models.User, { foreignKey: "userId", as: "user" });
+  }
+}
+
+module.exports = RefreshToken;

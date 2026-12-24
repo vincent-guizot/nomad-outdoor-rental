@@ -1,9 +1,12 @@
-const { defineMigration } = require("./lib/migration-runner");
+"use strict";
 
-module.exports = defineMigration({
-  legacyVersion: "0001_initial_schema",
-  async up(queryInterface, _Sequelize, transaction) {
-    const q = (sql) => queryInterface.sequelize.query(sql, { transaction });
+const { assertDestructiveAllowed } = require("../config/database-guards");
+
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up(queryInterface) {
+    await queryInterface.sequelize.transaction(async (transaction) => {
+      const q = (sql) => queryInterface.sequelize.query(sql, { transaction });
 
     await q(`
       CREATE TABLE users (
@@ -308,10 +311,13 @@ module.exports = defineMigration({
       );
       CREATE UNIQUE INDEX subscribers_email_lower_key ON subscribers (lower(email));
     `);
+    });
   },
 
-  async down(queryInterface, _Sequelize, transaction) {
-    const tables = [
+  async down(queryInterface) {
+    assertDestructiveAllowed("rollback", queryInterface.sequelize);
+    await queryInterface.sequelize.transaction(async (transaction) => {
+      const tables = [
       "subscribers",
       "notifications",
       "order_items",
@@ -330,7 +336,9 @@ module.exports = defineMigration({
     for (const table of tables) {
       await queryInterface.dropTable(table, { transaction });
     }
-    await queryInterface.sequelize.query("DROP VIEW IF EXISTS product_view;", { transaction });
+    await queryInterface.sequelize.query("DROP VIEW IF EXISTS product_view;", {
+      transaction,
+    });
     for (const table of [
       "collection_products",
       "collections",
@@ -347,5 +355,6 @@ module.exports = defineMigration({
     ]) {
       await queryInterface.dropTable(table, { transaction });
     }
+    });
   },
-});
+};

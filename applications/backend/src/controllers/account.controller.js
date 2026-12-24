@@ -1,58 +1,83 @@
 const { idParams, parse } = require("../common/validation/validate");
-const { productBody, productParams, newsletterBody, addressParams, createAddressBody, updateAddressBody } = require("../validators/account.schemas");
+const { AccountService } = require("../services/account.service");
+const {
+  productBody,
+  productParams,
+  newsletterBody,
+  addressParams,
+  createAddressBody,
+  updateAddressBody,
+} = require("../validators/account.schemas");
 
 class AccountController {
-  constructor(service) {
-    this.service = service;
+  static listWishlist(req) {
+    return AccountService.listWishlist(req.app.locals.db, req.user.id);
   }
 
-  listWishlist(req) {
-    return this.service.listWishlist(req.user.id);
+  static toggleWishlist(req) {
+    return AccountService.toggleWishlist(
+      req.app.locals.db,
+      req.user.id,
+      parse(productBody, req.body).productId,
+    );
   }
 
-  toggleWishlist(req) {
-    return this.service.toggleWishlist(req.user.id, parse(productBody, req.body).productId);
+  static removeWishlist(req) {
+    return AccountService.removeWishlist(
+      req.app.locals.db,
+      req.user.id,
+      parse(productParams, req.params).productId,
+    );
   }
 
-  removeWishlist(req) {
-    return this.service.removeWishlist(req.user.id, parse(productParams, req.params).productId);
+  static listNotifications(req) {
+    return AccountService.listNotifications(req.app.locals.db, req.user.id);
   }
 
-  listNotifications(req) {
-    return this.service.listNotifications(req.user.id);
+  static markAllRead(req) {
+    return AccountService.markAllRead(req.app.locals.db, req.user.id);
   }
 
-  markAllRead(req) {
-    return this.service.markAllRead(req.user.id);
+  static markRead(req) {
+    return AccountService.markRead(
+      req.app.locals.db,
+      req.user.id,
+      parse(idParams("notifications"), req.params).id,
+    );
   }
 
-  markRead(req) {
-    return this.service.markRead(req.user.id, parse(idParams("notifications"), req.params).id);
-  }
-
-  subscribe(req) {
+  static subscribe(req) {
     const body = parse(newsletterBody, req.body);
-    return this.service.subscribe(body.email, body.source);
+    return AccountService.subscribe(req.app.locals.db, body.email, body.source);
   }
 
-  listAddresses(req) {
-    return this.service.listAddresses(req.user.id);
+  static listAddresses(req) {
+    return AccountService.listAddresses(req.app.locals.db, req.user.id);
   }
 
-  createAddress(req) {
-    return this.service.createAddress(req.user.id, parse(createAddressBody, req.body));
+  static createAddress(req) {
+    return AccountService.createAddress(
+      req.app.locals.db,
+      req.user.id,
+      parse(createAddressBody, req.body),
+    );
   }
 
-  updateAddress(req) {
-    return this.service.updateAddress(
+  static updateAddress(req) {
+    return AccountService.updateAddress(
+      req.app.locals.db,
       req.user.id,
       parse(addressParams, req.params).id,
       parse(updateAddressBody, req.body),
     );
   }
 
-  deleteAddress(req) {
-    return this.service.deleteAddress(req.user.id, parse(addressParams, req.params).id);
+  static deleteAddress(req) {
+    return AccountService.deleteAddress(
+      req.app.locals.db,
+      req.user.id,
+      parse(addressParams, req.params).id,
+    );
   }
 }
 

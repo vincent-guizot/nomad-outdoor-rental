@@ -2,37 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  Ban,
-  Box,
-  CalendarDays,
-  CheckCircle2,
-  CreditCard,
-  DollarSign,
-  Edit3,
-  ExternalLink,
-  Eye,
-  Layers,
-  MapPin,
-  Package,
-  PackagePlus,
-  ReceiptText,
-  RotateCcw,
-  Search,
-  StickyNote,
-  Store,
-  Ticket,
-  Trash2,
-  Truck,
-  Users,
-  X,
-} from "lucide-react";
-import { ProductImage } from "@/components/product/product-image";
+import { Edit3, ExternalLink, Eye, PackagePlus, Search, Ticket, Trash2 } from "lucide-react";
 import { QueryState } from "@/components/QueryState";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Field, Input, Select } from "@/components/ui/form";
+import { Input, Select } from "@/components/ui/form";
 import { Badge, Breadcrumb, PageHeader, Pagination } from "@/components/ui/misc";
+import {
+  ADMIN_STATUS_OPTIONS,
+  ADMIN_TABS,
+  EMPTY_CATEGORY_FORM,
+  EMPTY_COUPON_FORM,
+  toProductForm,
+  type AdminTab,
+  type CategoryFormState,
+  type CouponFormState,
+  type ProductFormState,
+} from "@/constants/admin";
 import {
   useAdminCoupons,
   useAdminOverview,
@@ -58,145 +43,45 @@ import { toast } from "@/store/toast-store";
 import type { AdminTransaction, CategoryUpsertInput, ProductUpsertInput } from "@/types/admin";
 import type { Category, Product } from "@/types/catalog";
 import type { DiscountCoupon } from "@/types/checkout";
-
-type AdminTab = "products" | "transactions" | "categories" | "coupons" | "users";
-
-const STATUS_OPTIONS: Record<AdminTransaction["type"], string[]> = {
-  order: ["processing", "shipped", "delivered", "returned", "cancelled"],
-  rental: ["upcoming", "active", "completed", "cancelled"],
-  return: ["requested", "refunded", "cancelled"],
-};
-
-const PAYMENT_STATUS_OPTIONS = ["paid", "pending", "refunded", "void"] as const;
-
-interface QuickAction {
-  status: string;
-  label: string;
-  variant: "dark" | "outline";
-  icon: typeof Truck;
-}
-
-const NEXT_STATUS_ACTIONS: Record<AdminTransaction["type"], Record<string, QuickAction[]>> = {
-  order: {
-    processing: [
-      { status: "shipped", label: "Ship Order", variant: "dark", icon: Truck },
-      { status: "cancelled", label: "Cancel", variant: "outline", icon: Ban },
-    ],
-    shipped: [{ status: "delivered", label: "Mark Delivered", variant: "dark", icon: CheckCircle2 }],
-    delivered: [{ status: "returned", label: "Mark Returned", variant: "outline", icon: RotateCcw }],
-  },
-  rental: {
-    upcoming: [
-      { status: "active", label: "Start Rental", variant: "dark", icon: CheckCircle2 },
-      { status: "cancelled", label: "Cancel", variant: "outline", icon: Ban },
-    ],
-    active: [{ status: "completed", label: "Complete Rental", variant: "dark", icon: CheckCircle2 }],
-  },
-  return: {
-    requested: [
-      { status: "refunded", label: "Issue Refund", variant: "dark", icon: RotateCcw },
-      { status: "cancelled", label: "Cancel", variant: "outline", icon: Ban },
-    ],
-  },
-};
-
-interface ProductFormState {
-  name: string;
-  brand: string;
-  category: string;
-  subtitle: string;
-  price: string;
-  stock: string;
-  isRentable: boolean;
-  rentPricePerDay: string;
-  rentalStock: string;
-  badge: string;
-  featured: boolean;
-  image: string;
-  colors: string;
-  sizes: string;
-  description: string;
-}
-
-function toProductForm(product: Product | null, defaultCategory: string): ProductFormState {
-  if (!product) {
-    return {
-      name: "",
-      brand: "",
-      category: defaultCategory,
-      subtitle: "",
-      price: "",
-      stock: "15",
-      isRentable: false,
-      rentPricePerDay: "",
-      rentalStock: "0",
-      badge: "",
-      featured: false,
-      image: "",
-      colors: "",
-      sizes: "",
-      description: "",
-    };
-  }
-  return {
-    name: product.name,
-    brand: product.brand,
-    category: product.category,
-    subtitle: product.subtitle ?? "",
-    price: String(product.price),
-    stock: String(product.stock),
-    isRentable: product.isRentable,
-    rentPricePerDay: product.rentPricePerDay !== null ? String(product.rentPricePerDay) : "",
-    rentalStock: String(product.rentalStock),
-    badge: product.badge ?? "",
-    featured: product.featured,
-    image: product.image ?? "",
-    colors: (product.colors ?? []).join(", "),
-    sizes: (product.sizes ?? []).join(", "),
-    description: product.description ?? "",
-  };
-}
+import { AdminKpiStrip } from "./admin-kpi-strip";
+import { CategoryFormModal, CouponFormModal, ProductFormModal, TransactionDetailModal } from "./admin-modals";
 
 export function AdminDashboard() {
+  // ------------------------------------------------------------------ tab & filters
   const [tab, setTab] = useState<AdminTab>("products");
 
-  // Products tab state
   const [productSearch, setProductSearch] = useState("");
   const debouncedProductSearch = useDebouncedValue(productSearch.trim(), 250);
   const [productCategory, setProductCategory] = useState("");
   const [productPage, setProductPage] = useState(1);
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [productModalOpen, setProductModalOpen] = useState(false);
 
-  // Transactions tab state
   const [txSearch, setTxSearch] = useState("");
   const debouncedTxSearch = useDebouncedValue(txSearch.trim(), 250);
   const [txType, setTxType] = useState("all");
   const [txPage, setTxPage] = useState(1);
-  const [selectedTx, setSelectedTx] = useState<AdminTransaction | null>(null);
-  const [txPaymentDraft, setTxPaymentDraft] = useState("paid");
-  const [txNotesDraft, setTxNotesDraft] = useState("");
 
-  // Categories tab state
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const [categoryModalOpen, setCategoryModalOpen] = useState(false);
-
-  // Coupons tab state
-  const [editingCoupon, setEditingCoupon] = useState<DiscountCoupon | null>(null);
-  const [couponModalOpen, setCouponModalOpen] = useState(false);
-  const [couponForm, setCouponForm] = useState<{ code: string; type: "percent" | "fixed"; value: string; description: string }>({
-    code: "",
-    type: "percent",
-    value: "10",
-    description: "",
-  });
-
-  // Users tab state
   const [userSearch, setUserSearch] = useState("");
   const debouncedUserSearch = useDebouncedValue(userSearch.trim(), 250);
   const [userRoleFilter, setUserRoleFilter] = useState("");
   const [userPage, setUserPage] = useState(1);
 
+  // ------------------------------------------------------------------ modals & drafts
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [productModalOpen, setProductModalOpen] = useState(false);
+
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [categoryModalOpen, setCategoryModalOpen] = useState(false);
+  const [categoryForm, setCategoryForm] = useState<CategoryFormState>(EMPTY_CATEGORY_FORM);
+
+  const [editingCoupon, setEditingCoupon] = useState<DiscountCoupon | null>(null);
+  const [couponModalOpen, setCouponModalOpen] = useState(false);
+  const [couponForm, setCouponForm] = useState<CouponFormState>(EMPTY_COUPON_FORM);
+
+  const [selectedTx, setSelectedTx] = useState<AdminTransaction | null>(null);
+  const [txPaymentDraft, setTxPaymentDraft] = useState("paid");
+  const [txNotesDraft, setTxNotesDraft] = useState("");
+
+  // ------------------------------------------------------------------ queries & mutations
   const overviewQuery = useAdminOverview();
   const categoriesQuery = useCategories();
   const productsQuery = useProducts({
@@ -207,21 +92,11 @@ export function AdminDashboard() {
     sort: "-createdAt",
   });
   const transactionsQuery = useAdminTransactions(
-    {
-      type: txType,
-      q: debouncedTxSearch || undefined,
-      page: txPage,
-      limit: 10,
-    },
+    { type: txType, q: debouncedTxSearch || undefined, page: txPage, limit: 10 },
     tab === "transactions",
   );
   const usersQuery = useAdminUsers(
-    {
-      q: debouncedUserSearch || undefined,
-      role: userRoleFilter || undefined,
-      page: userPage,
-      limit: 12,
-    },
+    { q: debouncedUserSearch || undefined, role: userRoleFilter || undefined, page: userPage, limit: 12 },
     tab === "users",
   );
   const couponsQuery = useAdminCoupons(tab === "coupons");
@@ -240,23 +115,17 @@ export function AdminDashboard() {
   const categories = categoriesQuery.data ?? [];
   const defaultCategory = categories[0]?.slug ?? "tents";
   const [productForm, setProductForm] = useState<ProductFormState>(() => toProductForm(null, defaultCategory));
-  const [categoryForm, setCategoryForm] = useState<{ name: string; slug: string; icon: string; tagline: string; image: string }>({
-    name: "",
-    slug: "",
-    icon: "camping",
-    tagline: "",
-    image: "",
-  });
 
+  // ------------------------------------------------------------------ product handlers
   function openCreateProduct() {
     setEditingProduct(null);
-    setProductForm(toProductForm(null, categories[0]?.slug ?? "tents"));
+    setProductForm(toProductForm(null, defaultCategory));
     setProductModalOpen(true);
   }
 
   function openEditProduct(product: Product) {
     setEditingProduct(product);
-    setProductForm(toProductForm(product, categories[0]?.slug ?? "tents"));
+    setProductForm(toProductForm(product, defaultCategory));
     setProductModalOpen(true);
   }
 
@@ -265,9 +134,8 @@ export function AdminDashboard() {
     const price = Number(productForm.price);
     const stock = Number(productForm.stock);
     const rentalStock = Number(productForm.rentalStock || 0);
-    const rentPricePerDay = productForm.isRentable && productForm.rentPricePerDay.trim()
-      ? Number(productForm.rentPricePerDay)
-      : null;
+    const rentPricePerDay =
+      productForm.isRentable && productForm.rentPricePerDay.trim() ? Number(productForm.rentPricePerDay) : null;
 
     if (!productForm.name.trim() || !productForm.brand.trim() || Number.isNaN(price) || price < 0) {
       toast.error("Please fill in name, brand, and a valid price.");
@@ -322,9 +190,10 @@ export function AdminDashboard() {
     });
   }
 
+  // ------------------------------------------------------------------ category handlers
   function openCreateCategory() {
     setEditingCategory(null);
-    setCategoryForm({ name: "", slug: "", icon: "camping", tagline: "", image: "" });
+    setCategoryForm(EMPTY_CATEGORY_FORM);
     setCategoryModalOpen(true);
   }
 
@@ -383,9 +252,10 @@ export function AdminDashboard() {
     });
   }
 
+  // ------------------------------------------------------------------ coupon handlers
   function openCreateCoupon() {
     setEditingCoupon(null);
-    setCouponForm({ code: "", type: "percent", value: "10", description: "" });
+    setCouponForm(EMPTY_COUPON_FORM);
     setCouponModalOpen(true);
   }
 
@@ -418,14 +288,7 @@ export function AdminDashboard() {
     }
     if (editingCoupon) {
       updateCoupon.mutate(
-        {
-          code: editingCoupon.code,
-          body: {
-            type: couponForm.type,
-            value,
-            description: couponForm.description.trim() || null,
-          },
-        },
+        { code: editingCoupon.code, body: { type: couponForm.type, value, description: couponForm.description.trim() || null } },
         {
           onSuccess: (saved) => {
             toast.success(`Updated coupon ${saved.code}`);
@@ -436,12 +299,7 @@ export function AdminDashboard() {
       );
     } else {
       createCoupon.mutate(
-        {
-          code,
-          type: couponForm.type,
-          value,
-          description: couponForm.description.trim() || null,
-        },
+        { code, type: couponForm.type, value, description: couponForm.description.trim() || null },
         {
           onSuccess: (saved) => {
             toast.success(`Created coupon ${saved.code}`);
@@ -461,6 +319,7 @@ export function AdminDashboard() {
     });
   }
 
+  // ------------------------------------------------------------------ transaction handlers
   function openTransactionModal(tx: AdminTransaction) {
     setSelectedTx(tx);
     setTxPaymentDraft(tx.paymentStatus);
@@ -491,78 +350,23 @@ export function AdminDashboard() {
     applyTransactionUpdate(tx, { status: nextStatus });
   }
 
-  const overview = overviewQuery.data;
-
+  // ------------------------------------------------------------------ render
   return (
     <div>
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Admin Console" }]} />
       <PageHeader
         title="Admin Console"
-        description="Manage outdoor gear inventory, categories, customer orders, rentals, and returns."
+        description="Manage outdoor gear inventory, categories, coupons, customer orders, rentals, and returns."
       >
         <Button onClick={openCreateProduct} variant="dark">
           <PackagePlus size={17} /> Add Gear
         </Button>
       </PageHeader>
 
-      {/* KPI Summary Strip */}
-      <div className="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <div className="rounded-xl border border-line bg-card p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-medium text-muted">
-            <span>Catalog Gear</span>
-            <Box size={16} className="text-brand-600" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-ink">{overview ? overview.totalProducts : "—"}</p>
-          <p className="mt-1 text-xs text-muted">
-            {overview ? `${overview.rentableProducts} rentable · ${overview.lowStockProducts} low stock` : "Loading…"}
-          </p>
-        </div>
+      <AdminKpiStrip overview={overviewQuery.data} />
 
-        <div className="rounded-xl border border-line bg-card p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-medium text-muted">
-            <span>Orders & Rentals</span>
-            <ReceiptText size={16} className="text-info" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-ink">
-            {overview ? overview.totalOrders + overview.totalRentals : "—"}
-          </p>
-          <p className="mt-1 text-xs text-muted">
-            {overview ? `${overview.totalOrders} purchases · ${overview.totalRentals} rentals` : "Loading…"}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-line bg-card p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-medium text-muted">
-            <span>Pending Returns</span>
-            <AlertTriangle size={16} className="text-warning" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-ink">{overview ? overview.pendingReturns : "—"}</p>
-          <p className="mt-1 text-xs text-muted">
-            {overview ? `${overview.totalUsers} registered accounts` : "Loading…"}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-line bg-card p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-medium text-muted">
-            <span>Net Store Revenue</span>
-            <DollarSign size={16} className="text-success" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-ink">
-            {overview ? formatMoney(overview.totalRevenue) : "—"}
-          </p>
-          <p className="mt-1 text-xs text-muted">Paid orders & rentals</p>
-        </div>
-      </div>
-
-      {/* Navigation Tabs */}
       <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-line pb-3">
-        {[
-          { id: "products" as const, label: "Gear & Inventory", icon: Box },
-          { id: "transactions" as const, label: "All Transactions", icon: ReceiptText },
-          { id: "categories" as const, label: "Categories", icon: Layers },
-          { id: "coupons" as const, label: "Coupons", icon: Ticket },
-          { id: "users" as const, label: "Accounts", icon: Users },
-        ].map((item) => (
+        {ADMIN_TABS.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -580,12 +384,12 @@ export function AdminDashboard() {
         ))}
       </div>
 
-      {/* TAB 1: PRODUCTS CRUD */}
+      {/* TAB 1: PRODUCTS */}
       {tab === "products" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-1 flex-wrap items-center gap-3">
-              <div className="min-w-[220px] flex-1 max-w-sm">
+              <div className="min-w-[220px] max-w-sm flex-1">
                 <Input
                   value={productSearch}
                   onChange={(e) => {
@@ -685,22 +489,18 @@ export function AdminDashboard() {
                     </tbody>
                   </table>
                 </div>
-                <Pagination
-                  page={page.pagination.page}
-                  totalPages={page.pagination.totalPages}
-                  onChange={setProductPage}
-                />
+                <Pagination page={page.pagination.page} totalPages={page.pagination.totalPages} onChange={setProductPage} />
               </>
             )}
           </QueryState>
         </section>
       )}
 
-      {/* TAB 2: ALL TRANSACTIONS */}
+      {/* TAB 2: TRANSACTIONS */}
       {tab === "transactions" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-[240px] flex-1 max-w-md">
+            <div className="min-w-[240px] max-w-md flex-1">
               <Input
                 value={txSearch}
                 onChange={(e) => {
@@ -727,11 +527,7 @@ export function AdminDashboard() {
             </Select>
           </div>
 
-          <QueryState
-            query={transactionsQuery}
-            isEmpty={(d) => d.items.length === 0}
-            empty={{ title: "No transactions found" }}
-          >
+          <QueryState query={transactionsQuery} isEmpty={(d) => d.items.length === 0} empty={{ title: "No transactions found" }}>
             {(page) => (
               <>
                 <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-card">
@@ -765,34 +561,16 @@ export function AdminDashboard() {
                             <div className="text-xs text-muted">{tx.customer.email}</div>
                           </td>
                           <td className="px-4 py-3">
-                            <Badge
-                              tone={
-                                tx.type === "rental"
-                                  ? "info"
-                                  : tx.type === "return"
-                                    ? "warning"
-                                    : "brand"
-                              }
-                            >
+                            <Badge tone={tx.type === "rental" ? "info" : tx.type === "return" ? "warning" : "brand"}>
                               {tx.type}
                             </Badge>
                             <div className="mt-1 max-w-[230px] truncate text-xs text-muted">
                               {tx.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}
                             </div>
                           </td>
-                          <td className="px-4 py-3 font-semibold tabular-nums text-ink">
-                            {formatSignedMoney(tx.total)}
-                          </td>
+                          <td className="px-4 py-3 font-semibold tabular-nums text-ink">{formatSignedMoney(tx.total)}</td>
                           <td className="px-4 py-3">
-                            <Badge
-                              tone={
-                                tx.paymentStatus === "paid"
-                                  ? "success"
-                                  : tx.paymentStatus === "pending"
-                                    ? "warning"
-                                    : "neutral"
-                              }
-                            >
+                            <Badge tone={tx.paymentStatus === "paid" ? "success" : tx.paymentStatus === "pending" ? "warning" : "neutral"}>
                               {tx.paymentStatus}
                             </Badge>
                           </td>
@@ -804,7 +582,7 @@ export function AdminDashboard() {
                               disabled={updateTransaction.isPending}
                               className="h-9 text-xs capitalize"
                             >
-                              {STATUS_OPTIONS[tx.type].map((st) => (
+                              {ADMIN_STATUS_OPTIONS[tx.type].map((st) => (
                                 <option key={st} value={st}>
                                   {st}
                                 </option>
@@ -826,18 +604,14 @@ export function AdminDashboard() {
                     </tbody>
                   </table>
                 </div>
-                <Pagination
-                  page={page.pagination.page}
-                  totalPages={page.pagination.totalPages}
-                  onChange={setTxPage}
-                />
+                <Pagination page={page.pagination.page} totalPages={page.pagination.totalPages} onChange={setTxPage} />
               </>
             )}
           </QueryState>
         </section>
       )}
 
-      {/* TAB 3: CATEGORIES CRUD */}
+      {/* TAB 3: CATEGORIES */}
       {tab === "categories" && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
@@ -850,13 +624,10 @@ export function AdminDashboard() {
             {(list) => (
               <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((cat) => (
-                  <div
-                    key={cat.slug}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-line bg-card p-4 shadow-card"
-                  >
+                  <div key={cat.slug} className="flex items-start justify-between gap-3 rounded-xl border border-line bg-card p-4 shadow-card">
                     <div className="min-w-0">
                       <h3 className="truncate font-semibold text-ink">{cat.name}</h3>
-                      <p className="text-xs font-mono text-muted">{cat.slug}</p>
+                      <p className="font-mono text-xs text-muted">{cat.slug}</p>
                       {cat.tagline && <p className="mt-1.5 line-clamp-2 text-xs text-muted">{cat.tagline}</p>}
                       <div className="mt-2">
                         <Badge tone="neutral">{cat.productCount ?? 0} products</Badge>
@@ -888,7 +659,7 @@ export function AdminDashboard() {
         </section>
       )}
 
-      {/* TAB 4: COUPONS CRUD */}
+      {/* TAB 4: COUPONS */}
       {tab === "coupons" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -961,7 +732,7 @@ export function AdminDashboard() {
       {tab === "users" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-[220px] flex-1 max-w-sm">
+            <div className="min-w-[220px] max-w-sm flex-1">
               <Input
                 value={userSearch}
                 onChange={(e) => {
@@ -1014,636 +785,57 @@ export function AdminDashboard() {
                     </tbody>
                   </table>
                 </div>
-                <Pagination
-                  page={page.pagination.page}
-                  totalPages={page.pagination.totalPages}
-                  onChange={setUserPage}
-                />
+                <Pagination page={page.pagination.page} totalPages={page.pagination.totalPages} onChange={setUserPage} />
               </>
             )}
           </QueryState>
         </section>
       )}
 
-      {/* PRODUCT CREATE / EDIT MODAL */}
+      {/* MODALS */}
       {productModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingProduct ? "Edit gear" : "Add gear"}
-        >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-card p-6 shadow-lift">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <h2 className="text-lg font-bold text-ink">
-                {editingProduct ? `Edit "${editingProduct.name}"` : "Add New Outdoor Gear"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setProductModalOpen(false)}
-                aria-label="Close modal"
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <form onSubmit={submitProductForm} className="mt-4 space-y-4">
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                <Field label="Product name *" htmlFor="prod-name">
-                  <Input
-                    id="prod-name"
-                    required
-                    value={productForm.name}
-                    onChange={(e) => setProductForm((f) => ({ ...f, name: e.target.value }))}
-                    placeholder="e.g. Alpine Ridge 3P Tent"
-                  />
-                </Field>
-                <Field label="Brand *" htmlFor="prod-brand">
-                  <Input
-                    id="prod-brand"
-                    required
-                    value={productForm.brand}
-                    onChange={(e) => setProductForm((f) => ({ ...f, brand: e.target.value }))}
-                    placeholder="e.g. Nomad Gear"
-                  />
-                </Field>
-                <Field label="Category *" htmlFor="prod-cat">
-                  <Select
-                    id="prod-cat"
-                    className="w-full"
-                    value={productForm.category}
-                    onChange={(e) => setProductForm((f) => ({ ...f, category: e.target.value }))}
-                  >
-                    {categories.map((c) => (
-                      <option key={c.slug} value={c.slug}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Subtitle" htmlFor="prod-sub">
-                  <Input
-                    id="prod-sub"
-                    value={productForm.subtitle}
-                    onChange={(e) => setProductForm((f) => ({ ...f, subtitle: e.target.value }))}
-                    placeholder="3-Season Ultralight Shelter"
-                  />
-                </Field>
-                <Field label="Retail price (USD) *" htmlFor="prod-price">
-                  <Input
-                    id="prod-price"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    required
-                    value={productForm.price}
-                    onChange={(e) => setProductForm((f) => ({ ...f, price: e.target.value }))}
-                    placeholder="299.00"
-                  />
-                </Field>
-                <Field label="Purchase stock *" htmlFor="prod-stock">
-                  <Input
-                    id="prod-stock"
-                    type="number"
-                    min="0"
-                    required
-                    value={productForm.stock}
-                    onChange={(e) => setProductForm((f) => ({ ...f, stock: e.target.value }))}
-                  />
-                </Field>
-              </div>
-
-              <div className="rounded-xl border border-line bg-surface p-3.5 space-y-3">
-                <div className="flex flex-wrap items-center gap-6">
-                  <Checkbox
-                    label="Available for rental"
-                    checked={productForm.isRentable}
-                    onChange={(e) => setProductForm((f) => ({ ...f, isRentable: e.target.checked }))}
-                  />
-                  <Checkbox
-                    label="Featured on home & catalog"
-                    checked={productForm.featured}
-                    onChange={(e) => setProductForm((f) => ({ ...f, featured: e.target.checked }))}
-                  />
-                </div>
-                {productForm.isRentable && (
-                  <div className="grid gap-3.5 sm:grid-cols-2">
-                    <Field label="Rent price / night (USD, blank = auto 4%)" htmlFor="prod-rent-price">
-                      <Input
-                        id="prod-rent-price"
-                        type="number"
-                        step="0.01"
-                        min="1"
-                        value={productForm.rentPricePerDay}
-                        onChange={(e) => setProductForm((f) => ({ ...f, rentPricePerDay: e.target.value }))}
-                        placeholder="Auto-calculated if empty"
-                      />
-                    </Field>
-                    <Field label="Rental stock units" htmlFor="prod-rent-stock">
-                      <Input
-                        id="prod-rent-stock"
-                        type="number"
-                        min="0"
-                        value={productForm.rentalStock}
-                        onChange={(e) => setProductForm((f) => ({ ...f, rentalStock: e.target.value }))}
-                      />
-                    </Field>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                <Field label="Colors (comma-separated)" htmlFor="prod-colors">
-                  <Input
-                    id="prod-colors"
-                    value={productForm.colors}
-                    onChange={(e) => setProductForm((f) => ({ ...f, colors: e.target.value }))}
-                    placeholder="Green, Orange"
-                  />
-                </Field>
-                <Field label="Sizes (comma-separated)" htmlFor="prod-sizes">
-                  <Input
-                    id="prod-sizes"
-                    value={productForm.sizes}
-                    onChange={(e) => setProductForm((f) => ({ ...f, sizes: e.target.value }))}
-                    placeholder="Regular, Long"
-                  />
-                </Field>
-                <Field label="Badge (optional)" htmlFor="prod-badge">
-                  <Input
-                    id="prod-badge"
-                    value={productForm.badge}
-                    onChange={(e) => setProductForm((f) => ({ ...f, badge: e.target.value }))}
-                    placeholder="Best Seller / New"
-                  />
-                </Field>
-                <Field label="Image path (optional)" htmlFor="prod-image">
-                  <Input
-                    id="prod-image"
-                    value={productForm.image}
-                    onChange={(e) => setProductForm((f) => ({ ...f, image: e.target.value }))}
-                    placeholder="/images/products/nomad-2p-tent.jpg"
-                  />
-                </Field>
-              </div>
-
-              <Field label="Description" htmlFor="prod-desc">
-                <textarea
-                  id="prod-desc"
-                  rows={3}
-                  className="field min-h-[84px] py-2.5"
-                  value={productForm.description}
-                  onChange={(e) => setProductForm((f) => ({ ...f, description: e.target.value }))}
-                  placeholder="Describe durability, weight, weather rating, and expedition use…"
-                />
-              </Field>
-
-              <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
-                <Button type="button" variant="outline" onClick={() => setProductModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="dark"
-                  loading={createProduct.isPending || updateProduct.isPending}
-                >
-                  {editingProduct ? "Save Changes" : "Create Gear"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <ProductFormModal
+          editing={editingProduct}
+          form={productForm}
+          categories={categories}
+          pending={createProduct.isPending || updateProduct.isPending}
+          onChange={setProductForm}
+          onSubmit={submitProductForm}
+          onClose={() => setProductModalOpen(false)}
+        />
       )}
-
-      {/* CATEGORY CREATE / EDIT MODAL */}
       {categoryModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingCategory ? "Edit category" : "Add category"}
-        >
-          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-lift">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <h2 className="text-lg font-bold text-ink">
-                {editingCategory ? `Edit "${editingCategory.name}"` : "New Category"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setCategoryModalOpen(false)}
-                aria-label="Close modal"
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <form onSubmit={submitCategoryForm} className="mt-4 space-y-3.5">
-              <Field label="Category name *" htmlFor="cat-name">
-                <Input
-                  id="cat-name"
-                  required
-                  value={categoryForm.name}
-                  onChange={(e) => setCategoryForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder="Climbing Hardware"
-                />
-              </Field>
-              {!editingCategory && (
-                <Field label="Slug (optional, auto-generated if blank)" htmlFor="cat-slug">
-                  <Input
-                    id="cat-slug"
-                    value={categoryForm.slug}
-                    onChange={(e) => setCategoryForm((f) => ({ ...f, slug: e.target.value }))}
-                    placeholder="climbing-hardware"
-                  />
-                </Field>
-              )}
-              <Field label="Icon name" htmlFor="cat-icon">
-                <Input
-                  id="cat-icon"
-                  value={categoryForm.icon}
-                  onChange={(e) => setCategoryForm((f) => ({ ...f, icon: e.target.value }))}
-                  placeholder="tents_and_shelters"
-                />
-              </Field>
-              <Field label="Tagline" htmlFor="cat-tagline">
-                <Input
-                  id="cat-tagline"
-                  value={categoryForm.tagline}
-                  onChange={(e) => setCategoryForm((f) => ({ ...f, tagline: e.target.value }))}
-                  placeholder="Built for alpine ascents"
-                />
-              </Field>
-              <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
-                <Button type="button" variant="outline" onClick={() => setCategoryModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="dark"
-                  loading={createCategory.isPending || updateCategory.isPending}
-                >
-                  {editingCategory ? "Save Category" : "Create Category"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <CategoryFormModal
+          editing={editingCategory}
+          form={categoryForm}
+          pending={createCategory.isPending || updateCategory.isPending}
+          onChange={setCategoryForm}
+          onSubmit={submitCategoryForm}
+          onClose={() => setCategoryModalOpen(false)}
+        />
       )}
-
-      {/* COUPON CREATE / EDIT MODAL */}
       {couponModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingCoupon ? "Edit coupon" : "Add coupon"}
-        >
-          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-lift">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <h2 className="text-lg font-bold text-ink">
-                {editingCoupon ? `Edit "${editingCoupon.code}"` : "New Discount Coupon"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setCouponModalOpen(false)}
-                aria-label="Close modal"
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <form onSubmit={submitCouponForm} className="mt-4 space-y-3.5">
-              <Field label="Coupon code *" htmlFor="coupon-code">
-                <Input
-                  id="coupon-code"
-                  required
-                  disabled={!!editingCoupon}
-                  value={couponForm.code}
-                  onChange={(e) => setCouponForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
-                  placeholder="CAMP20"
-                  className="font-mono uppercase"
-                />
-              </Field>
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                <Field label="Discount type *" htmlFor="coupon-type">
-                  <Select
-                    id="coupon-type"
-                    className="w-full"
-                    value={couponForm.type}
-                    onChange={(e) => setCouponForm((f) => ({ ...f, type: e.target.value as "percent" | "fixed" }))}
-                  >
-                    <option value="percent">Percent (%)</option>
-                    <option value="fixed">Fixed (USD)</option>
-                  </Select>
-                </Field>
-                <Field label={couponForm.type === "percent" ? "Percent (1–100) *" : "Amount (USD) *"} htmlFor="coupon-value">
-                  <Input
-                    id="coupon-value"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    max={couponForm.type === "percent" ? "100" : "10000"}
-                    required
-                    value={couponForm.value}
-                    onChange={(e) => setCouponForm((f) => ({ ...f, value: e.target.value }))}
-                  />
-                </Field>
-              </div>
-              <Field label="Description" htmlFor="coupon-desc">
-                <Input
-                  id="coupon-desc"
-                  value={couponForm.description}
-                  onChange={(e) => setCouponForm((f) => ({ ...f, description: e.target.value }))}
-                  placeholder="20% off camping & expedition gear"
-                />
-              </Field>
-              <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
-                <Button type="button" variant="outline" onClick={() => setCouponModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="dark"
-                  loading={createCoupon.isPending || updateCoupon.isPending}
-                >
-                  {editingCoupon ? "Save Coupon" : "Create Coupon"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <CouponFormModal
+          editing={editingCoupon}
+          form={couponForm}
+          pending={createCoupon.isPending || updateCoupon.isPending}
+          onChange={setCouponForm}
+          onSubmit={submitCouponForm}
+          onClose={() => setCouponModalOpen(false)}
+        />
       )}
-
-      {/* TRANSACTION DETAIL & STATUS ACTION MODAL */}
       {selectedTx && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Manage transaction ${selectedTx.number}`}
-        >
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line bg-card p-6 shadow-lift">
-            <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-bold text-ink">{selectedTx.number}</h2>
-                  <Badge
-                    tone={
-                      selectedTx.type === "rental"
-                        ? "info"
-                        : selectedTx.type === "return"
-                          ? "warning"
-                          : "brand"
-                    }
-                  >
-                    {selectedTx.type}
-                  </Badge>
-                  <Badge tone={selectedTx.display.tone}>{selectedTx.display.label}</Badge>
-                </div>
-                <p className="mt-1 text-xs text-muted">
-                  Placed on {formatDate(selectedTx.createdAt)} · Current status:{" "}
-                  <span className="font-semibold capitalize text-ink">{selectedTx.status}</span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedTx(null)}
-                aria-label="Close transaction modal"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface hover:text-ink"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* One-click next-status action bar */}
-            {(NEXT_STATUS_ACTIONS[selectedTx.type]?.[selectedTx.status] ?? []).length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3.5">
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted">Quick Actions</span>
-                <div className="flex flex-wrap items-center gap-2">
-                  {(NEXT_STATUS_ACTIONS[selectedTx.type]?.[selectedTx.status] ?? []).map((action) => (
-                    <Button
-                      key={action.status}
-                      type="button"
-                      size="sm"
-                      variant={action.variant}
-                      loading={updateTransaction.isPending}
-                      onClick={() => applyTransactionUpdate(selectedTx, { status: action.status })}
-                    >
-                      <action.icon size={15} /> {action.label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Customer & Delivery / Payment */}
-            <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
-              <div className="rounded-xl border border-line bg-surface/50 p-4 text-sm">
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-                  {selectedTx.shippingAddress ? <MapPin size={13} /> : <Store size={13} />}
-                  Customer & {selectedTx.shippingAddress ? "Shipping" : "Pickup"}
-                </p>
-                <p className="font-semibold text-ink">{selectedTx.customer.name}</p>
-                <p className="text-xs text-muted">
-                  {selectedTx.customer.email} · {selectedTx.customer.role}
-                </p>
-                {selectedTx.shippingAddress ? (
-                  <p className="mt-2 text-xs leading-relaxed text-muted">
-                    {selectedTx.shippingAddress.name} ({selectedTx.shippingAddress.phone})
-                    <br />
-                    {selectedTx.shippingAddress.address}
-                    <br />
-                    {selectedTx.shippingAddress.city} {selectedTx.shippingAddress.postalCode},{" "}
-                    {selectedTx.shippingAddress.country}
-                  </p>
-                ) : (
-                  <p className="mt-2 text-xs text-muted">Store Pick-up · Nomad Denver Flagship</p>
-                )}
-              </div>
-
-              <div className="rounded-xl border border-line bg-surface/50 p-4 text-sm">
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-                  <CreditCard size={13} /> Payment & Totals
-                </p>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="capitalize text-muted">{selectedTx.paymentMethod.replace("_", " ")}</span>
-                  <Badge
-                    tone={
-                      selectedTx.paymentStatus === "paid"
-                        ? "success"
-                        : selectedTx.paymentStatus === "pending"
-                          ? "warning"
-                          : "neutral"
-                    }
-                  >
-                    {selectedTx.paymentStatus}
-                  </Badge>
-                </div>
-                {selectedTx.payment?.last4 && (
-                  <p className="mt-1 font-mono text-xs text-muted">•••• {selectedTx.payment.last4}</p>
-                )}
-                <dl className="mt-2.5 space-y-1 border-t border-line pt-2 text-xs">
-                  <div className="flex justify-between">
-                    <dt className="text-muted">Subtotal</dt>
-                    <dd className="tabular-nums text-ink">{formatMoney(selectedTx.subtotal)}</dd>
-                  </div>
-                  {selectedTx.discount !== 0 && (
-                    <div className="flex justify-between">
-                      <dt className="text-muted">Discount {selectedTx.discountCode ? `(${selectedTx.discountCode})` : ""}</dt>
-                      <dd className="tabular-nums text-ink">-{formatMoney(Math.abs(selectedTx.discount))}</dd>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <dt className="text-muted">Shipping</dt>
-                    <dd className="tabular-nums text-ink">{selectedTx.shipping ? formatMoney(selectedTx.shipping) : "Free"}</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-muted">Tax</dt>
-                    <dd className="tabular-nums text-ink">{formatMoney(selectedTx.tax)}</dd>
-                  </div>
-                  <div className="flex justify-between border-t border-line pt-1.5 text-sm font-bold">
-                    <dt className="text-ink">Total</dt>
-                    <dd className="tabular-nums text-ink">{formatSignedMoney(selectedTx.total)}</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-
-            {/* Rental details */}
-            {selectedTx.rental && (
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface/60 px-4 py-3 text-xs">
-                <div className="flex items-center gap-2">
-                  <CalendarDays size={15} className="text-brand-600" />
-                  <span className="font-semibold text-ink">
-                    {formatDate(selectedTx.rental.pickupDate)} → {formatDate(selectedTx.rental.returnDate)}
-                  </span>
-                  <span className="text-muted">({selectedTx.rental.days} nights)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Badge tone="neutral">{selectedTx.rental.deliveryMethod ?? "pickup"}</Badge>
-                  {selectedTx.rental.depositWaived ? (
-                    <Badge tone="success">Deposit waived</Badge>
-                  ) : selectedTx.rental.deposit ? (
-                    <Badge tone="warning">Deposit {formatMoney(selectedTx.rental.deposit)}</Badge>
-                  ) : null}
-                </div>
-              </div>
-            )}
-
-            {/* Reason (return) */}
-            {selectedTx.reason && (
-              <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-line bg-surface/60 px-4 py-3 text-xs">
-                <StickyNote size={15} className="mt-0.5 shrink-0 text-muted" />
-                <div>
-                  <span className="font-semibold text-ink">Return reason: </span>
-                  <span className="text-muted">{selectedTx.reason}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Items list */}
-            <div className="mt-4 overflow-hidden rounded-xl border border-line">
-              <div className="flex items-center gap-2 border-b border-line bg-surface/60 px-4 py-2.5 text-xs font-semibold text-ink">
-                <Package size={14} className="text-brand-600" />
-                Items ({selectedTx.itemCount})
-              </div>
-              <ul className="divide-y divide-line">
-                {selectedTx.items.map((item, idx) => (
-                  <li key={`${item.productId}-${idx}`} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface ring-1 ring-line">
-                      <ProductImage
-                        src={item.image}
-                        alt={item.name}
-                        category="tents"
-                        sizes="48px"
-                      />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-ink">{item.name}</p>
-                      <p className="text-xs text-muted">
-                        Qty {item.qty} × {formatMoney(item.price)}
-                        {item.size ? ` · Size ${item.size}` : ""}
-                        {item.color ? ` · ${item.color}` : ""}
-                      </p>
-                    </div>
-                    <span className="text-sm font-semibold tabular-nums text-ink">
-                      {formatMoney(item.price * item.qty)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Manual status, payment status & admin notes */}
-            <div className="mt-4 space-y-3 rounded-xl border border-line bg-surface/40 p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Fulfillment Status" htmlFor="tx-modal-status">
-                  <Select
-                    id="tx-modal-status"
-                    className="h-10 w-full text-sm capitalize"
-                    value={selectedTx.status}
-                    disabled={updateTransaction.isPending}
-                    onChange={(e) => handleStatusChange(selectedTx, e.target.value)}
-                  >
-                    {STATUS_OPTIONS[selectedTx.type].map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Payment Status" htmlFor="tx-modal-payment">
-                  <Select
-                    id="tx-modal-payment"
-                    className="h-10 w-full text-sm capitalize"
-                    value={txPaymentDraft}
-                    disabled={updateTransaction.isPending}
-                    onChange={(e) => setTxPaymentDraft(e.target.value)}
-                  >
-                    {PAYMENT_STATUS_OPTIONS.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              </div>
-              <Field label="Order / Admin Notes" htmlFor="tx-modal-notes">
-                <textarea
-                  id="tx-modal-notes"
-                  rows={2}
-                  className="field min-h-[68px] py-2 text-sm"
-                  value={txNotesDraft}
-                  onChange={(e) => setTxNotesDraft(e.target.value)}
-                  placeholder="Optional internal note or tracking detail…"
-                />
-              </Field>
-              <div className="flex items-center justify-end gap-2.5 pt-1">
-                <Button type="button" variant="outline" size="sm" onClick={() => setSelectedTx(null)}>
-                  Close
-                </Button>
-                <Button
-                  type="button"
-                  variant="dark"
-                  size="sm"
-                  loading={updateTransaction.isPending}
-                  onClick={() =>
-                    applyTransactionUpdate(
-                      selectedTx,
-                      {
-                        paymentStatus: txPaymentDraft,
-                        notes: txNotesDraft.trim() || null,
-                      },
-                      `Saved updates for ${selectedTx.number}`,
-                    )
-                  }
-                >
-                  Save Payment & Notes
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <TransactionDetailModal
+          tx={selectedTx}
+          paymentDraft={txPaymentDraft}
+          notesDraft={txNotesDraft}
+          pending={updateTransaction.isPending}
+          onPaymentDraftChange={setTxPaymentDraft}
+          onNotesDraftChange={setTxNotesDraft}
+          onStatusChange={handleStatusChange}
+          onApplyUpdate={applyTransactionUpdate}
+          onClose={() => setSelectedTx(null)}
+        />
       )}
     </div>
   );

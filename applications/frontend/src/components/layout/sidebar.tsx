@@ -35,13 +35,24 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "group flex items-center gap-3.5 rounded-xl px-3 py-2.5 transition-colors",
-                active ? "bg-brand-600/90 text-white shadow-sm" : "text-white/85 hover:bg-white/[0.06] hover:text-white",
+                active
+                  ? "bg-brand-600/90 text-white shadow-sm"
+                  : "text-white/85 hover:bg-white/[0.06] hover:text-white",
               )}
             >
               <item.icon size={21} strokeWidth={1.6} className="shrink-0" />
               <span className="leading-tight">
-                <span className="block text-[15px] font-medium">{item.label}</span>
-                <span className={cn("block text-xs", active ? "text-white/80" : "text-white/55")}>{item.desc}</span>
+                <span className="block text-[15px] font-medium">
+                  {item.label}
+                </span>
+                <span
+                  className={cn(
+                    "block text-xs",
+                    active ? "text-white/80" : "text-white/55",
+                  )}
+                >
+                  {item.desc}
+                </span>
               </span>
             </Link>
           );
@@ -50,8 +61,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="relative mt-6 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-brand-900">
         <div className="relative z-10 p-4 pb-24">
-          <p className="font-heading text-[17px] font-semibold leading-snug text-white">{promo.title}</p>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">{promo.text}</p>
+          <p className="font-heading text-[17px] font-semibold leading-snug text-white">
+            {promo.title}
+          </p>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">
+            {promo.text}
+          </p>
           <Link
             href={promo.href}
             onClick={onNavigate}
@@ -60,7 +75,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             {promo.cta} <ArrowRight size={14} />
           </Link>
         </div>
-        <Image src={promo.image} alt="" fill sizes="240px" className="object-cover object-bottom opacity-70 [mask-image:linear-gradient(to_bottom,transparent_35%,black_75%)]" />
+        <Image
+          src={promo.image}
+          alt=""
+          fill
+          sizes="240px"
+          className="object-cover object-bottom opacity-70 [mask-image:linear-gradient(to_bottom,transparent_35%,black_75%)]"
+        />
       </div>
     </div>
   );
@@ -88,8 +109,16 @@ export function Sidebar() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+        >
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setOpen(false)}
+          />
           <aside className="absolute inset-y-0 left-0 w-[280px] animate-slide-in overflow-y-auto bg-brand-950 scrollbar-none">
             <button
               type="button"

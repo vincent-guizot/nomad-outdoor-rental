@@ -21,7 +21,8 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       user: null,
       refreshToken: null,
-      setSession: (token, refreshToken, user) => set({ token, refreshToken, user }),
+      setSession: (token, refreshToken, user) =>
+        set({ token, refreshToken, user }),
       setUser: (user) => set({ user }),
       logout: () => set({ token: null, refreshToken: null, user: null }),
     }),

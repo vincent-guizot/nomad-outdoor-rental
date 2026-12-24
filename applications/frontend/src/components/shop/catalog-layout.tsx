@@ -16,7 +16,15 @@ interface CatalogLayoutProps {
   gapClass: string;
 }
 
-export function CatalogLayout({ filterState, pagination, noun, sortOptions, panel, children, gapClass }: CatalogLayoutProps) {
+export function CatalogLayout({
+  filterState,
+  pagination,
+  noun,
+  sortOptions,
+  panel,
+  children,
+  gapClass,
+}: CatalogLayoutProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { filters, update, reset, activeCount } = filterState;
   const range = pagination ? pageRange(pagination) : { from: 0, to: 0 };
@@ -38,7 +46,10 @@ export function CatalogLayout({ filterState, pagination, noun, sortOptions, pane
       />
       <div className={`flex ${gapClass}`}>
         <div className="min-w-0 flex-1">{children}</div>
-        <aside aria-label="Filters" className="hidden w-[200px] shrink-0 lg:block">
+        <aside
+          aria-label="Filters"
+          className="hidden w-[200px] shrink-0 lg:block"
+        >
           {panel}
         </aside>
         <FilterDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>

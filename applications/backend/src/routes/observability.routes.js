@@ -3,21 +3,13 @@ const { handle } = require("../common/contract/handler");
 const { requireRoles } = require("../common/auth/guards");
 const { ObservabilityController } = require("../controllers/observability.controller");
 
-function publicObservability(service) {
-  const controller = new ObservabilityController(service);
-  const r = Router();
-  r.get("/health", handle(controller.health.bind(controller)));
-  r.get("/version", handle(controller.version.bind(controller)));
-  r.get("/public", handle(controller.publicInfo.bind(controller)));
-  return r;
-}
+const publicObservability = Router();
+publicObservability.get("/health", handle(ObservabilityController.health));
+publicObservability.get("/version", handle(ObservabilityController.version));
+publicObservability.get("/public", handle(ObservabilityController.publicInfo));
 
-function staffObservability(service) {
-  const controller = new ObservabilityController(service);
-  const r = Router();
-  r.get("/monitoring", requireRoles("ADMIN"), handle(controller.monitoring.bind(controller)));
-  r.get("/activities", requireRoles("ADMIN"), handle(controller.activities.bind(controller)));
-  return r;
-}
+const staffObservability = Router();
+staffObservability.get("/monitoring", requireRoles("ADMIN"), handle(ObservabilityController.monitoring));
+staffObservability.get("/activities", requireRoles("ADMIN"), handle(ObservabilityController.activities));
 
 module.exports = { publicObservability, staffObservability };

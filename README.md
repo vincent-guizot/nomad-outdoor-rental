@@ -8,7 +8,7 @@ journal (artikel & panduan), koleksi kurasi, dan riwayat transaksi pelanggan.
 | ------ | --------- | ------ |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, TanStack Query, Zustand | [`applications/frontend/`](./applications/frontend/README.md) |
 | Backend | Node.js (CommonJS), Express 5, Sequelize 6, PostgreSQL 17, Zod, Swagger/OpenAPI | [`applications/backend/`](./applications/backend/README.md) |
-| Desain | Design Bible Volume 1–8, mockup, ikon HD | [Design Bible](./docs/design/volumes/README.md) · [Aset visual](./assets/README.md) |
+| Desain | Design Bible Volume 1–8, mockup, ikon HD | [Design Bible](./docs/design/volumes/README.md) · [Aset visual](./docs/assets/README.md) |
 | Dokumentasi | Kontrak API, aturan teknis, arsitektur, OpenAPI JSON | [`docs/`](./docs/README.md) |
 
 ---
@@ -72,7 +72,7 @@ Pembayaran **disimulasikan** — tidak ada transaksi uang sungguhan.
 - Home dashboard, Shop (filter kategori, aktivitas, fitur outdoor, harga, brand, rating, urutan, paginasi di URL).
 - Categories & Explore by Activity (15 aktivitas) + kuis rekomendasi gear.
 - Product detail: galeri + zoom, pilihan warna/ukuran/qty, mode **Beli** atau **Sewa**, cek ketersediaan per tanggal, ulasan & Q&A (nama disamarkan).
-- Cart & Checkout 3 langkah (Shipping → Payment → Review).
+- Cart (pemilih voucher langsung dari database) & Checkout 3 langkah (Shipping dengan alamat tersimpan DB → Payment → Review).
 - Rent: tanggal ambil & kembali, diskon durasi otomatis (3+ malam 15%, 5+ malam 25%, 7+ malam 35%), anti-overbooking transaksi DB.
 
 **Akun & Transaksi**
@@ -84,7 +84,8 @@ Pembayaran **disimulasikan** — tidak ada transaksi uang sungguhan.
 - Ringkasan KPI toko (jumlah gear, stok menipis, rentable, order, sewa, pending retur, pendapatan bersih).
 - CRUD Produk & Stok (tambah, ubah harga/stok/status sewa/badge, hapus).
 - CRUD Kategori (tambah, ubah, hapus kategori kosong).
-- Daftar & manajemen seluruh transaksi pelanggan (filter tipe/pencarian, ubah status fulfillment order/sewa/retur + notifikasi otomatis ke pelanggan).
+- CRUD Kupon Diskon (kelola kode promo, tipe persen/nominal, batas penggunaan, masa berlaku, dan status aktif).
+- Daftar & manajemen seluruh transaksi pelanggan (filter tipe/pencarian, modal detail transaksi lengkap, ubah status fulfillment order/sewa/retur + notifikasi otomatis ke pelanggan).
 - Daftar seluruh akun terdaftar (`ADMIN` / `MEMBER`) beserta jumlah order.
 
 **Konten & Umum**
@@ -121,26 +122,26 @@ nomad/
   package.json                 ← script workspace (dev, build, lint, typecheck, db:*)
   docker-compose.yml           ← PostgreSQL 17 lokal (127.0.0.1:1000)
   docs/                        ← dokumentasi proyek terkelompok
-    api/                       ← API_CONTRACT.md & openapi.json (59 paths, 70 operasi)
+    api/                       ← API_CONTRACT.md & openapi.json (63 paths, 78 operasi)
     architecture/              ← PROJECT_CONTRACT.md, DEVELOPMENT_RULES.md, DEFINITION_OF_DONE.md
+    assets/                    ← ikon sumber, preview, mockup, konsep logo, & arsip
     design/                    ← DESIGN_SYSTEM.md & volumes/ (Design Bible Volume 1–8)
     research/                  ← RENTAL_RESEARCH.md
-  assets/                      ← ikon sumber, preview, mockup, konsep logo
   applications/
     backend/                   ← REST API Express 5 + Sequelize 6 + PostgreSQL 17
       src/
-        common/                ← config env/Neon fallback, envelope, error filter, auth, pagination, OpenAPI
+        common/                ← config env/Neon fallback, envelope, error filter, auth, pagination, OpenAPI, product-loader
         config/                ← konfigurasi Sequelize & pricing
         constants/             ← role, paginasi, error codes
-        controllers/           ← class controller per domain (+ admin)
+        controllers/           ← 9 ES6 class controller (+ admin)
         helpers/               ← fungsi murni (entity-id, masking, currency, dates)
-        migrations/            ← migrasi Sequelize JS murni (up/down)
-        models/                ← definisi model Sequelize
-        repositories/          ← akses DB bersama (cart & orders)
-        routes/                ← routing HTTP + RBAC guard
+        migrations/            ← 6 migrasi template sequelize-cli (0001..0006)
+        models/                ← 28 model ES6 class Sequelize (ModelRegistry)
+        repositories/          ← 2 class repository bersama (cart & orders)
+        routes/                ← 9 class routing HTTP + RBAC guard
         scripts/               ← CLI database & ekspor OpenAPI
         seeders/               ← generator, seeder, data/*.json
-        services/              ← logika bisnis (+ admin & observability)
+        services/              ← 10 class logika bisnis (+ admin & observability)
         validators/            ← skema validasi Zod
       tests/                   ← suite tes API, flows, CLI DB, OpenAPI
       docs/openapi.json        ← salinan OpenAPI statis backend
@@ -150,15 +151,15 @@ nomad/
       scripts/                 ← check-rules & check-icons
       src/
         app/                   ← App Router pages (tanpa server API routes)
-        components/            ← komponen UI (+ admin/, auth/, layout/, product/, dll.)
-        constants/             ← konstanta aplikasi, role, rute
+        components/            ← komponen UI (+ admin/, checkout/, auth/, layout/, product/, dll.)
+        constants/             ← konstanta aplikasi, role, rute, admin, & checkout
         features/              ← TanStack Query hooks per domain (+ admin)
         helpers/               ← fungsi murni
         hooks/                 ← custom React hooks
         lib/                   ← error-messages, icons, server-data
         services/              ← Axios client & service API per domain (+ admin)
         store/                 ← Zustand stores
-        styles/                ← design tokens CSS & animasi
+        styles/                ← globals.css, tokens.css, animasi, meta-colors
         types/                 ← kontrak TypeScript per domain (+ admin)
       tests/                   ← unit & integration tests
 ```
@@ -171,7 +172,7 @@ nomad/
 | ------ | -------- | ------ |
 | root | `npm run dev:backend` / `npm run dev:frontend` | Jalankan API / Web |
 | root | `npm run db:create` / `db:migrate` / `db:seed` / `db:setup` / `db:reset` | Manajemen database Sequelize |
-| backend | `npm test` | Tes API, flows (70 operasi), OpenAPI, & CLI DB |
+| backend | `npm test` | Tes API, flows (78 operasi), OpenAPI, & CLI DB |
 | backend | `npm run lint` / `npm run typecheck` / `npm run build` | ESLint & pemeriksaan sintaks JS |
 | backend | `npm run openapi:export` | Sinkronisasi `docs/api/openapi.json` & `applications/backend/docs/openapi.json` |
 | frontend | `npm test` | Unit test Axios, hooks, user menu, aset |

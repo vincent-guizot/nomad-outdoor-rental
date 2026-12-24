@@ -11,11 +11,14 @@ export const buttonVariants = cva(
       variant: {
         primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
         dark: "bg-brand-800 text-white hover:bg-brand-900 shadow-sm",
-        outline: "border border-line bg-card text-ink hover:border-brand-400 hover:bg-surface",
-        "outline-dark": "border border-brand-800 bg-transparent text-brand-800 hover:bg-brand-800 hover:text-white dark:border-brand-300 dark:text-brand-200",
+        outline:
+          "border border-line bg-card text-ink hover:border-brand-400 hover:bg-surface",
+        "outline-dark":
+          "border border-brand-800 bg-transparent text-brand-800 hover:bg-brand-800 hover:text-white dark:border-brand-300 dark:text-brand-200",
         ghost: "text-ink hover:bg-surface",
         light: "bg-white/95 text-brand-900 hover:bg-white",
-        glass: "border border-white/70 bg-white/5 text-white backdrop-blur hover:bg-white/15",
+        glass:
+          "border border-white/70 bg-white/5 text-white backdrop-blur hover:bg-white/15",
         link: "h-auto px-0 text-brand-600 hover:underline dark:text-brand-300",
       },
       size: {
@@ -32,12 +35,16 @@ export const buttonVariants = cva(
 
 type Variants = VariantProps<typeof buttonVariants>;
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, Variants {
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, Variants {
   loading?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, loading, disabled, children, ...props }, ref) => (
+  (
+    { className, variant, size, loading, disabled, children, ...props },
+    ref,
+  ) => (
     <button
       ref={ref}
       className={cn(buttonVariants({ variant, size }), className)}
@@ -58,5 +65,10 @@ export function ButtonLink({
   size,
   ...props
 }: React.ComponentProps<typeof Link> & Variants) {
-  return <Link className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  return (
+    <Link
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
+  );
 }

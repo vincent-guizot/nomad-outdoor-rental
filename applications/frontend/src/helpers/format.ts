@@ -1,9 +1,13 @@
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
 
 export const formatMoney = (n: number) => usd.format(n);
 
 /** "-$59.00" untuk angka negatif (refund). */
-export const formatSignedMoney = (n: number) => (n < 0 ? `-${usd.format(Math.abs(n))}` : usd.format(n));
+export const formatSignedMoney = (n: number) =>
+  n < 0 ? `-${usd.format(Math.abs(n))}` : usd.format(n);
 
 /** Tanggal "YYYY-MM-DD" diparse sebagai tanggal lokal (bukan UTC) supaya tidak bergeser 1 hari. */
 function toDate(value: string | Date) {
@@ -16,7 +20,11 @@ function toDate(value: string | Date) {
 }
 
 export const formatDate = (value: string | Date) =>
-  toDate(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  toDate(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 
 export const formatDateWithDay = (value: string | Date) => {
   const d = toDate(value);
@@ -45,6 +53,7 @@ export const addDays = (d: Date, n: number) => {
   return copy;
 };
 
-export const pluralize = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const pluralize = (n: number, one: string, many = `${one}s`) =>
+  `${n} ${n === 1 ? one : many}`;
 
 export const firstName = (name: string) => name.split(" ")[0];

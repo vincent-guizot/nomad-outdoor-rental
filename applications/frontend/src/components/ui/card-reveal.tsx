@@ -2,10 +2,19 @@
 
 import { m } from "framer-motion";
 import { cn } from "@/helpers/cn";
-import { animationStyles, animationTransition, type AnimationStyle } from "@/styles/animations";
+import {
+  animationStyles,
+  animationTransition,
+  type AnimationStyle,
+} from "@/styles/animations";
 
 /** Masuk pelan dari atas, sekali saja saat card terlihat. */
-export function CardReveal({ children, index = 0, className, animation = "scrollDown" }: {
+export function CardReveal({
+  children,
+  index = 0,
+  className,
+  animation = "scrollDown",
+}: {
   children: React.ReactNode;
   index?: number;
   className?: string;

@@ -48,7 +48,8 @@ export function ShopView() {
         empty={{
           icon: <PackageSearch size={26} />,
           title: "No gear matches those filters",
-          description: "Try removing a filter or searching for something broader.",
+          description:
+            "Try removing a filter or searching for something broader.",
           action: (
             <Button variant="dark" onClick={reset}>
               Clear filters
@@ -57,8 +58,18 @@ export function ShopView() {
         }}
       >
         {(page) => (
-          <div className={isFetching ? "opacity-60 transition-opacity" : "transition-opacity"}>
-            <ProductGrid products={page.items} className="md:grid-cols-3" priceClassName="text-lg font-bold" />
+          <div
+            className={
+              isFetching
+                ? "opacity-60 transition-opacity"
+                : "transition-opacity"
+            }
+          >
+            <ProductGrid
+              products={page.items}
+              className="md:grid-cols-3"
+              priceClassName="text-lg font-bold"
+            />
             <div className="mt-8">
               <Pagination
                 page={page.pagination.page}

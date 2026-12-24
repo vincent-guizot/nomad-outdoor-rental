@@ -17,7 +17,8 @@ export interface Filters {
 }
 
 const list = (v: string | null) => (v ? v.split(",").filter(Boolean) : []);
-const num = (v: string | null) => (v === null || v === "" || Number.isNaN(Number(v)) ? undefined : Number(v));
+const num = (v: string | null) =>
+  v === null || v === "" || Number.isNaN(Number(v)) ? undefined : Number(v);
 
 /**
  * Filter Shop/Rent disimpan di URL (?category=tents&brand=MSR&sort=price-asc&page=2)
@@ -46,15 +47,21 @@ export function useUrlFilters(defaultSort: string) {
 
   const update = useCallback(
     (patch: Partial<Filters>, { resetPage = true } = {}) => {
-      const next = { ...filters, ...patch, ...(resetPage && !("page" in patch) ? { page: 1 } : {}) };
+      const next = {
+        ...filters,
+        ...patch,
+        ...(resetPage && !("page" in patch) ? { page: 1 } : {}),
+      };
       const sp = new URLSearchParams();
       if (next.q) sp.set("q", next.q);
       if (next.category.length) sp.set("category", next.category.join(","));
       if (next.brand.length) sp.set("brand", next.brand.join(","));
       if (next.activity.length) sp.set("activity", next.activity.join(","));
       if (next.feature.length) sp.set("feature", next.feature.join(","));
-      if (next.minPrice !== undefined) sp.set("minPrice", String(next.minPrice));
-      if (next.maxPrice !== undefined) sp.set("maxPrice", String(next.maxPrice));
+      if (next.minPrice !== undefined)
+        sp.set("minPrice", String(next.minPrice));
+      if (next.maxPrice !== undefined)
+        sp.set("maxPrice", String(next.maxPrice));
       if (next.rating) sp.set("rating", String(next.rating));
       if (next.sort && next.sort !== defaultSort) sp.set("sort", next.sort);
       if (next.page > 1) sp.set("page", String(next.page));
@@ -64,7 +71,10 @@ export function useUrlFilters(defaultSort: string) {
     [filters, router, pathname, defaultSort],
   );
 
-  const reset = useCallback(() => router.replace(pathname, { scroll: false }), [router, pathname]);
+  const reset = useCallback(
+    () => router.replace(pathname, { scroll: false }),
+    [router, pathname],
+  );
 
   const activeCount =
     filters.category.length +

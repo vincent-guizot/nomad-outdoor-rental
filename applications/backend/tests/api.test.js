@@ -7,9 +7,10 @@ const { createDb } = require("../src/common/db/postgres");
 const { migrateUp, migrateDown, status } = require("../src/migrations/lib/migrator");
 const { readSeedFiles, seed, shiftDates } = require("../src/seeders/lib/seeder");
 const { generateDummy } = require("../src/seeders/lib/generator");
+const { PricingService } = require("../src/services/pricing.service");
 const {
   orderSummary, rentalSummary, rentalDays, nightlyRateFor, lateFee, cleaningFee, rentalCancellation, depositPerUnit,
-} = require("../src/services/pricing.service");
+} = PricingService;
 const { maskName, maskEmail } = require("../src/helpers");
 
 // Test memakai database terpisah (DATABASE_URL di .env.test → nomad_test) yang di-reset setiap run.

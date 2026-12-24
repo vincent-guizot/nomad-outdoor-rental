@@ -66,10 +66,19 @@ export interface RentalPolicy {
   minNights: number;
   maxNights: number;
   durationDiscounts: { minDays: number; percent: number }[];
-  deposit: { standard: number; premium: number; premiumFromRetail: number; waivedForMembers: boolean };
+  deposit: {
+    standard: number;
+    premium: number;
+    premiumFromRetail: number;
+    waivedForMembers: boolean;
+  };
   lateFee: { flat: number; plusNightlyRate: boolean };
   cleaningFeeMax: number;
-  cancellation: { freeUntilHour: number; daysBefore: number; feeNights: number };
+  cancellation: {
+    freeUntilHour: number;
+    daysBefore: number;
+    feeNights: number;
+  };
   pickupWindow: string;
   earlyReturnRefund: boolean;
 }

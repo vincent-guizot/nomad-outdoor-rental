@@ -31,7 +31,9 @@ export function Toaster() {
             <span className="mt-0.5">{ICONS[t.tone]}</span>
             <div className="flex-1 text-sm">
               <p className="font-medium text-ink">{t.title}</p>
-              {t.description && <p className="mt-0.5 text-muted">{t.description}</p>}
+              {t.description && (
+                <p className="mt-0.5 text-muted">{t.description}</p>
+              )}
               {t.action && (
                 <Link
                   href={t.action.href}
@@ -42,7 +44,11 @@ export function Toaster() {
                 </Link>
               )}
             </div>
-            <button aria-label="Dismiss" onClick={() => dismiss(t.id)} className="text-subtle hover:text-ink">
+            <button
+              aria-label="Dismiss"
+              onClick={() => dismiss(t.id)}
+              className="text-subtle hover:text-ink"
+            >
               <X size={16} />
             </button>
           </m.div>

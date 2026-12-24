@@ -70,7 +70,15 @@ export function QueryState<T>({
   }
 
   if (isEmpty?.(query.data) && empty) {
-    return <EmptyState className={className} icon={empty.icon} title={empty.title} description={empty.description} action={empty.action} />;
+    return (
+      <EmptyState
+        className={className}
+        icon={empty.icon}
+        title={empty.title}
+        description={empty.description}
+        action={empty.action}
+      />
+    );
   }
 
   return <>{children(query.data)}</>;

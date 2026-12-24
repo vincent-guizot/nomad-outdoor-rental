@@ -25,7 +25,10 @@ function isUsableUrl(raw) {
 function isNeonHost(connectionString) {
   try {
     const { hostname, searchParams } = new URL(connectionString);
-    return hostname.endsWith(".neon.tech") || searchParams.get("sslmode") === "require";
+    return (
+      hostname.endsWith(".neon.tech") ||
+      searchParams.get("sslmode") === "require"
+    );
   } catch {
     return false;
   }
@@ -35,10 +38,14 @@ function buildLocalUrl(source = {}) {
   const isTest = source.NODE_ENV === "test";
   const host = (source.DB_HOST || "localhost").trim() || "localhost";
   const port = Number(source.DB_PORT || 1000) || 1000;
-  const user = encodeURIComponent((source.DB_USER || "postgres").trim() || "postgres");
+  const user = encodeURIComponent(
+    (source.DB_USER || "postgres").trim() || "postgres",
+  );
   const password = encodeURIComponent(source.DB_PASSWORD ?? "admin");
   const defaultDb = isTest ? "nomad_test" : "nomad";
-  const name = encodeURIComponent((source.DB_NAME || defaultDb).trim() || defaultDb);
+  const name = encodeURIComponent(
+    (source.DB_NAME || defaultDb).trim() || defaultDb,
+  );
   return `postgresql://${user}:${password}@${host}:${port}/${name}`;
 }
 
@@ -50,8 +57,14 @@ function buildLocalUrl(source = {}) {
  */
 function resolveDatabaseConfig(source = process.env) {
   const isTest = source.NODE_ENV === "test";
-  const neonPooled = !isTest && isUsableUrl(source.NEON_DATABASE_URL) ? source.NEON_DATABASE_URL.trim() : null;
-  const neonDirect = !isTest && isUsableUrl(source.NEON_DIRECT_URL) ? source.NEON_DIRECT_URL.trim() : null;
+  const neonPooled =
+    !isTest && isUsableUrl(source.NEON_DATABASE_URL)
+      ? source.NEON_DATABASE_URL.trim()
+      : null;
+  const neonDirect =
+    !isTest && isUsableUrl(source.NEON_DIRECT_URL)
+      ? source.NEON_DIRECT_URL.trim()
+      : null;
 
   if (neonPooled || neonDirect) {
     const runtimeUrl = neonPooled || neonDirect;
@@ -64,8 +77,12 @@ function resolveDatabaseConfig(source = process.env) {
     };
   }
 
-  const localOrExplicit = isUsableUrl(source.DATABASE_URL) ? source.DATABASE_URL.trim() : buildLocalUrl(source);
-  const ssl = String(source.DB_SSL || "").toLowerCase() === "true" || isNeonHost(localOrExplicit);
+  const localOrExplicit = isUsableUrl(source.DATABASE_URL)
+    ? source.DATABASE_URL.trim()
+    : buildLocalUrl(source);
+  const ssl =
+    String(source.DB_SSL || "").toLowerCase() === "true" ||
+    isNeonHost(localOrExplicit);
   return {
     provider: isNeonHost(localOrExplicit) ? "neon" : "local",
     url: localOrExplicit,
@@ -81,16 +98,21 @@ const booleanFlag = z
 
 const envSchema = z
   .object({
-    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    NODE_ENV: z
+      .enum(["development", "test", "production"])
+      .default("development"),
     PORT: z.coerce.number().int().min(1).max(65535).default(3210),
-    DATABASE_URL: z
-      .string()
-      .regex(/^postgres(ql)?:\/\/[^\s]+$/, { error: "DATABASE_URL must be a postgresql:// connection string" }),
+    DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\/[^\s]+$/, {
+      error: "DATABASE_URL must be a postgresql:// connection string",
+    }),
     DIRECT_DATABASE_URL: z.string(),
     DB_PROVIDER: z.enum(["neon", "local"]).default("local"),
     DB_SSL: z.boolean().default(false),
     DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
-    JWT_SECRET: z.string().min(32, { error: "JWT_SECRET must be at least 32 characters" }).default(DEV_SECRET),
+    JWT_SECRET: z
+      .string()
+      .min(32, { error: "JWT_SECRET must be at least 32 characters" })
+      .default(DEV_SECRET),
     CORS_ORIGIN: z.string().default("http://localhost:5210"),
     APP_NAME: z.string().default("Nomad"),
     APP_TYPE: z.string().default("web-app"),
@@ -113,13 +135,17 @@ const envSchema = z
 
 function loadEnv(source = process.env) {
   // Jika DATABASE_URL diisi eksplisit dengan string tidak valid (bukan kosong), biarkan Zod melaporkannya.
-  const explicitDbUrl = typeof source.DATABASE_URL === "string" && source.DATABASE_URL.trim() !== ""
-    ? source.DATABASE_URL.trim()
-    : undefined;
+  const explicitDbUrl =
+    typeof source.DATABASE_URL === "string" && source.DATABASE_URL.trim() !== ""
+      ? source.DATABASE_URL.trim()
+      : undefined;
   const resolvedDb = resolveDatabaseConfig(source);
-  const candidateUrl = explicitDbUrl && resolvedDb.provider === "local" && !isUsableUrl(explicitDbUrl)
-    ? explicitDbUrl
-    : resolvedDb.url;
+  const candidateUrl =
+    explicitDbUrl &&
+    resolvedDb.provider === "local" &&
+    !isUsableUrl(explicitDbUrl)
+      ? explicitDbUrl
+      : resolvedDb.url;
 
   const result = envSchema.safeParse({
     ...source,
@@ -130,7 +156,9 @@ function loadEnv(source = process.env) {
   });
 
   if (!result.success) {
-    const lines = result.error.issues.map((i) => `  - ${i.path.join(".") || "(env)"}: ${i.message}`);
+    const lines = result.error.issues.map(
+      (i) => `  - ${i.path.join(".") || "(env)"}: ${i.message}`,
+    );
     throw new Error(`Invalid environment variables:\n${lines.join("\n")}`);
   }
   return result.data;

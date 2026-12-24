@@ -26,3 +26,6 @@ export const APP_ROUTES = {
   LOGIN: "/login",
   REGISTER: "/register",
 } as const;
+
+export * from "./admin";
+export * from "./checkout";

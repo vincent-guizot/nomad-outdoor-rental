@@ -1,7 +1,7 @@
 # Ikon Nomad HD
 
 53 ikon PNG direstorasi memakai built-in ImageGen, masing-masing dari gambar aslinya.
-Sumber asli: `assets/icons/source/<name>.png`.
+Sumber asli: `docs/assets/icons/source/<name>.png`.
 Hasil aplikasi: `applications/frontend/public/icons/<name>.png`.
 
 Seluruh hasil memiliki kanal alpha transparan, resolusi lebih besar daripada sumber,

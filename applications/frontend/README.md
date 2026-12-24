@@ -55,15 +55,15 @@ src/
     (main)/(store)/   # /, /shop, /categories, /products, /rent, /collections, /journal, /transactions, /account, /admin
     (main)/checkout/  # /checkout
     welcome/          # /welcome
-  components/         # komponen UI per domain (+ admin/admin-dashboard.tsx)
-  constants/          # konstanta aplikasi, USER_ROLES, APP_ROUTES, FREE_SHIPPING_THRESHOLD
+  components/         # komponen UI per domain (+ admin/{admin-dashboard,admin-kpi-strip,admin-modals}.tsx, checkout/{checkout-view,checkout-sections,checkout-header}.tsx)
+  constants/          # konstanta terkelompok: index.ts, admin.ts, checkout.ts
   features/           # TanStack Query hooks (+ admin/hooks.ts)
   helpers/            # fungsi murni (format, cn, pagination)
   hooks/              # custom hooks
   lib/                # error-messages, icons, server-data
   services/           # Axios client & API service per domain (+ admin.ts)
   store/              # Zustand stores
-  styles/             # tokens.css, animations.ts, meta-colors.ts
+  styles/             # globals.css, tokens.css, animations.ts, meta-colors.ts
   types/              # kontrak TypeScript per domain (+ admin.ts)
 tests/                # unit & integration tests
 ```
@@ -75,6 +75,6 @@ akan melihat menu **Admin Console** di sidebar dan dropdown profil untuk:
 
 - Melihat ringkasan KPI toko (jumlah gear, stok menipis, order, sewa, pending retur, pendapatan bersih).
 - Menambah, mengubah (harga, stok, status sewa, badge, varian), dan menghapus produk.
-- Mengelola kategori produk.
-- Melihat dan memperbarui status fulfillment seluruh transaksi pelanggan (order, sewa, retur).
+- Mengelola kategori produk dan kupon diskon (`discount_codes`).
+- Melihat modal detail lengkap dan memperbarui status fulfillment seluruh transaksi pelanggan (order, sewa, retur).
 - Melihat daftar akun terdaftar (`ADMIN` & `MEMBER`).

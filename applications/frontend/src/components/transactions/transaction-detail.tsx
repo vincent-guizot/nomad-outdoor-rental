@@ -9,15 +9,28 @@ import { Button } from "@/components/ui/button";
 import { Badge, Skeleton } from "@/components/ui/misc";
 import { QueryState } from "@/components/QueryState";
 import type { TransactionDetail } from "@/types/transactions";
-import { useCancelTransaction, useRequestReturn, useTransaction } from "@/features/transactions/hooks";
-import { formatDate, formatDateWithDay, formatMoney, formatSignedMoney } from "@/helpers/format";
+import {
+  useCancelTransaction,
+  useRequestReturn,
+  useTransaction,
+} from "@/features/transactions/hooks";
+import {
+  formatDate,
+  formatDateWithDay,
+  formatMoney,
+  formatSignedMoney,
+} from "@/helpers/format";
 import { cn } from "@/helpers/cn";
 import { StatusNote, TONE_TEXT, TYPE_BADGE } from "./transactions-view";
 
 export function TransactionDetailView({ id }: { id: string }) {
   const query = useTransaction(id);
   return (
-    <QueryState query={query} loading={<Skeleton className="h-[500px]" />} errorTitle="Transaction not found">
+    <QueryState
+      query={query}
+      loading={<Skeleton className="h-[500px]" />}
+      errorTitle="Transaction not found"
+    >
       {(t) => <Detail t={t} />}
     </QueryState>
   );
@@ -38,7 +51,10 @@ function Detail({ t }: { t: TransactionDetail }) {
   const rows = [
     ["Subtotal", formatSignedMoney(t.subtotal)],
     ...(t.discount ? [["Discount", `-${formatMoney(t.discount)}`]] : []),
-    [t.type === "rental" ? "Delivery" : "Shipping", t.shipping ? formatMoney(t.shipping) : "Free"],
+    [
+      t.type === "rental" ? "Delivery" : "Shipping",
+      t.shipping ? formatMoney(t.shipping) : "Free",
+    ],
     ["Tax", formatMoney(t.tax)],
   ];
 
@@ -50,24 +66,46 @@ function Detail({ t }: { t: TransactionDetail }) {
             <Badge tone={badge.tone}>{badge.label}</Badge>
             <div className="flex-1">
               <h1 className="text-2xl font-bold">#{t.number}</h1>
-              <p className="text-sm text-muted">Placed on {formatDate(t.createdAt)}</p>
+              <p className="text-sm text-muted">
+                Placed on {formatDate(t.createdAt)}
+              </p>
               <StatusNote t={t} />
             </div>
-            <p className={cn("text-sm font-semibold", TONE_TEXT[t.display.tone])}>{t.display.label}</p>
+            <p
+              className={cn("text-sm font-semibold", TONE_TEXT[t.display.tone])}
+            >
+              {t.display.label}
+            </p>
           </div>
 
           <ol className="mt-6 grid gap-4 sm:grid-flow-col sm:auto-cols-fr">
             {t.timeline.map((s, i) => (
               <li key={s.label} className="flex gap-3 sm:flex-col sm:gap-2">
                 <div className="flex items-center sm:w-full">
-                  <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full border-2", s.done ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-card")}>
+                  <span
+                    className={cn(
+                      "grid h-7 w-7 shrink-0 place-items-center rounded-full border-2",
+                      s.done
+                        ? "border-brand-700 bg-brand-700 text-white"
+                        : "border-line bg-card",
+                    )}
+                  >
                     {s.done && <Check size={14} />}
                   </span>
-                  {i < t.timeline.length - 1 && <span className={cn("hidden h-0.5 flex-1 sm:block", t.timeline[i + 1].done ? "bg-brand-700" : "bg-line")} />}
+                  {i < t.timeline.length - 1 && (
+                    <span
+                      className={cn(
+                        "hidden h-0.5 flex-1 sm:block",
+                        t.timeline[i + 1].done ? "bg-brand-700" : "bg-line",
+                      )}
+                    />
+                  )}
                 </div>
                 <div>
                   <p className="text-sm font-medium">{s.label}</p>
-                  <p className="text-xs text-muted">{s.date ? formatDate(s.date) : "Pending"}</p>
+                  <p className="text-xs text-muted">
+                    {s.date ? formatDate(s.date) : "Pending"}
+                  </p>
                 </div>
               </li>
             ))}
@@ -76,20 +114,31 @@ function Detail({ t }: { t: TransactionDetail }) {
 
         <div className="card divide-y divide-line">
           {t.items.map((it) => (
-            <div key={`${it.productId}-${it.color}-${it.size}`} className="flex items-center gap-4 p-4">
+            <div
+              key={`${it.productId}-${it.color}-${it.size}`}
+              className="flex items-center gap-4 p-4"
+            >
               <span className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-surface">
                 <ProductImage src={it.image} alt={it.name} sizes="80px" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{it.name}</p>
                 <p className="text-xs text-muted">
-                  {[it.subtitle, it.size && `Size: ${it.size}`, it.color && `Color: ${it.color}`].filter(Boolean).join("  •  ")}
+                  {[
+                    it.subtitle,
+                    it.size && `Size: ${it.size}`,
+                    it.color && `Color: ${it.color}`,
+                  ]
+                    .filter(Boolean)
+                    .join("  •  ")}
                 </p>
                 <p className="text-xs text-muted">Qty {it.qty}</p>
               </div>
               <p className="text-sm font-semibold tabular-nums">
                 {formatSignedMoney(it.price)}
-                {t.type === "rental" && <span className="font-normal text-muted"> / night</span>}
+                {t.type === "rental" && (
+                  <span className="font-normal text-muted"> / night</span>
+                )}
               </p>
             </div>
           ))}
@@ -99,15 +148,21 @@ function Detail({ t }: { t: TransactionDetail }) {
           <div className="card grid gap-4 p-5 text-sm sm:grid-cols-3">
             <div>
               <p className="text-muted">Pick-up</p>
-              <p className="font-medium">{formatDateWithDay(t.rental.pickupDate)}</p>
+              <p className="font-medium">
+                {formatDateWithDay(t.rental.pickupDate)}
+              </p>
             </div>
             <div>
               <p className="text-muted">Return</p>
-              <p className="font-medium">{formatDateWithDay(t.rental.returnDate)}</p>
+              <p className="font-medium">
+                {formatDateWithDay(t.rental.returnDate)}
+              </p>
             </div>
             <div>
               <p className="text-muted">Duration</p>
-              <p className="font-medium">{t.rental.days} {t.rental.days === 1 ? "night" : "nights"}</p>
+              <p className="font-medium">
+                {t.rental.days} {t.rental.days === 1 ? "night" : "nights"}
+              </p>
             </div>
           </div>
         )}
@@ -117,19 +172,47 @@ function Detail({ t }: { t: TransactionDetail }) {
             className="card space-y-3 p-5"
             onSubmit={(e) => {
               e.preventDefault();
-              requestReturn.mutate({ id: t.id, reason }, { onSuccess: () => setShowReturn(false) });
+              requestReturn.mutate(
+                { id: t.id, reason },
+                { onSuccess: () => setShowReturn(false) },
+              );
             }}
           >
-            <label htmlFor="reason" className="label">Why are you returning this order?</label>
-            <textarea id="reason" required rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className="field h-auto py-2.5" placeholder="E.g. the size didn't fit" />
+            <label htmlFor="reason" className="label">
+              Why are you returning this order?
+            </label>
+            <textarea
+              id="reason"
+              required
+              rows={3}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              className="field h-auto py-2.5"
+              placeholder="E.g. the size didn't fit"
+            />
             <div className="flex gap-2">
-              <Button type="submit" variant="dark" loading={requestReturn.isPending}>Submit return request</Button>
-              <Button type="button" variant="ghost" onClick={() => setShowReturn(false)}>Cancel</Button>
+              <Button
+                type="submit"
+                variant="dark"
+                loading={requestReturn.isPending}
+              >
+                Submit return request
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setShowReturn(false)}
+              >
+                Cancel
+              </Button>
             </div>
           </form>
         )}
 
-        <Link href="/transactions" className="inline-flex items-center gap-2 text-sm font-medium hover:underline print:hidden">
+        <Link
+          href="/transactions"
+          className="inline-flex items-center gap-2 text-sm font-medium hover:underline print:hidden"
+        >
           <ArrowLeft size={16} /> Back to Transactions
         </Link>
       </div>
@@ -153,13 +236,17 @@ function Detail({ t }: { t: TransactionDetail }) {
                 {Boolean(t.cancellationFee) && (
                   <div className="flex justify-between">
                     <dt className="text-muted">Late-cancellation fee</dt>
-                    <dd className="tabular-nums">{formatMoney(t.cancellationFee ?? 0)}</dd>
+                    <dd className="tabular-nums">
+                      {formatMoney(t.cancellationFee ?? 0)}
+                    </dd>
                   </div>
                 )}
                 {t.refundAmount != null && t.refundAmount > 0 && (
                   <div className="flex justify-between">
                     <dt className="text-muted">Refunded</dt>
-                    <dd className="tabular-nums text-success">{formatMoney(t.refundAmount)}</dd>
+                    <dd className="tabular-nums text-success">
+                      {formatMoney(t.refundAmount)}
+                    </dd>
                   </div>
                 )}
               </>
@@ -167,7 +254,10 @@ function Detail({ t }: { t: TransactionDetail }) {
           </dl>
           {t.rental?.deposit ? (
             <p className="mt-3 text-xs text-muted">
-              Security deposit {formatMoney(t.rental.deposit)} · {t.rental.depositWaived ? "waived for Nomad Club" : "held until return"}
+              Security deposit {formatMoney(t.rental.deposit)} ·{" "}
+              {t.rental.depositWaived
+                ? "waived for Nomad Club"
+                : "held until return"}
             </p>
           ) : null}
           {t.cancellation && t.actions.cancel && (
@@ -178,34 +268,49 @@ function Detail({ t }: { t: TransactionDetail }) {
             </p>
           )}
           <p className="mt-4 text-sm text-muted">
-            Paid with {t.payment?.brand ? `${t.payment.brand} •••• ${t.payment.last4}` : t.paymentMethod}
+            Paid with{" "}
+            {t.payment?.brand
+              ? `${t.payment.brand} •••• ${t.payment.last4}`
+              : t.paymentMethod}
           </p>
           {t.payment?.virtualAccount && t.paymentStatus === "pending" && (
             <p className="mt-2 rounded-lg bg-warning-light px-3 py-2 text-sm text-warning-foreground">
-              Virtual account: <span className="font-semibold">{t.payment.virtualAccount}</span>
+              Virtual account:{" "}
+              <span className="font-semibold">{t.payment.virtualAccount}</span>
             </p>
           )}
         </div>
 
         {t.shippingAddress && (
           <div className="card p-5 text-sm">
-            <h2 className="mb-2 text-lg font-semibold">{t.type === "rental" ? "Delivery address" : "Shipping address"}</h2>
+            <h2 className="mb-2 text-lg font-semibold">
+              {t.type === "rental" ? "Delivery address" : "Shipping address"}
+            </h2>
             <p className="text-muted">
               {t.shippingAddress.name}
               <br />
               {t.shippingAddress.address}
               <br />
-              {t.shippingAddress.city} {t.shippingAddress.postalCode}, {t.shippingAddress.country}
+              {t.shippingAddress.city} {t.shippingAddress.postalCode},{" "}
+              {t.shippingAddress.country}
             </p>
           </div>
         )}
 
         <div className="space-y-2.5 print:hidden">
-          <Button variant="outline" className="w-full" onClick={() => window.print()}>
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => window.print()}
+          >
             <Printer size={16} /> Print receipt
           </Button>
           {t.actions.return && !showReturn && (
-            <Button variant="outline" className="w-full" onClick={() => setShowReturn(true)}>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => setShowReturn(true)}
+            >
               <RotateCcw size={16} /> Request a return
             </Button>
           )}
@@ -222,7 +327,8 @@ function Detail({ t }: { t: TransactionDetail }) {
                 ) && cancel.mutate(t.id)
               }
             >
-              <XCircle size={16} /> Cancel {t.type === "rental" ? "rental" : "order"}
+              <XCircle size={16} /> Cancel{" "}
+              {t.type === "rental" ? "rental" : "order"}
             </Button>
           )}
         </div>

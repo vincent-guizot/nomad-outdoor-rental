@@ -1,27 +1,37 @@
 "use strict";
 
-module.exports = (sequelize, DataTypes) => {
-  const Category = sequelize.define(
-    "Category",
-    {
-      id: { type: DataTypes.UUID, primaryKey: true },
-      legacyId: { type: DataTypes.INTEGER, field: "legacy_id" },
-      slug: { type: DataTypes.TEXT, allowNull: false, unique: true },
-      name: { type: DataTypes.TEXT, allowNull: false },
-      icon: { type: DataTypes.TEXT, allowNull: true },
-      tagline: { type: DataTypes.TEXT, allowNull: true },
-      image: { type: DataTypes.TEXT, allowNull: true },
-    },
-    {
-      tableName: "categories",
-      underscored: true,
-      timestamps: true,
-    },
-  );
+const { Model } = require("sequelize");
 
-  Category.associate = (models) => {
-    if (models.Product) Category.hasMany(models.Product, { foreignKey: "category", sourceKey: "slug", as: "products" });
-  };
+class Category extends Model {
+  static initModel(sequelize, DataTypes) {
+    return this.init(
+      {
+        id: { type: DataTypes.UUID, primaryKey: true, autoIncrement: true },
+        legacyId: { type: DataTypes.INTEGER, field: "legacy_id" },
+        slug: { type: DataTypes.TEXT, allowNull: false, unique: true },
+        name: { type: DataTypes.TEXT, allowNull: false },
+        icon: { type: DataTypes.TEXT, allowNull: true },
+        tagline: { type: DataTypes.TEXT, allowNull: true },
+        image: { type: DataTypes.TEXT, allowNull: true },
+      },
+      {
+        sequelize,
+        modelName: "Category",
+        tableName: "categories",
+        underscored: true,
+        timestamps: true,
+      },
+    );
+  }
 
-  return Category;
-};
+  static associate(models) {
+    if (models.Product)
+      this.hasMany(models.Product, {
+        foreignKey: "category",
+        sourceKey: "slug",
+        as: "products",
+      });
+  }
+}
+
+module.exports = Category;

@@ -13,18 +13,40 @@ const addressParams = z.object({
 
 const createAddressBody = z.object({
   label: z.string().trim().max(40).nullable().optional(),
-  name: z.string().trim().min(2, { error: "Enter the recipient's name" }).max(120),
-  phone: z.string().trim().regex(/^[+\d][\d\s-]{6,}$/, { error: "Enter a valid phone number" }).max(40),
-  address: z.string().trim().min(5, { error: "Enter a street address" }).max(240),
+  name: z
+    .string()
+    .trim()
+    .min(2, { error: "Enter the recipient's name" })
+    .max(120),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d][\d\s-]{6,}$/, { error: "Enter a valid phone number" })
+    .max(40),
+  address: z
+    .string()
+    .trim()
+    .min(5, { error: "Enter a street address" })
+    .max(240),
   city: z.string().trim().min(1, { error: "Enter a city" }).max(100),
-  postalCode: z.string().trim().regex(/^[A-Za-z0-9 -]{3,10}$/, { error: "Enter a valid postal code" }),
-  country: z.string().trim().min(2, { error: "Select a country" }).max(80).default("Indonesia"),
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9 -]{3,10}$/, { error: "Enter a valid postal code" }),
+  country: z
+    .string()
+    .trim()
+    .min(2, { error: "Select a country" })
+    .max(80)
+    .default("Indonesia"),
   isDefault: z.boolean().optional(),
 });
 
-const updateAddressBody = createAddressBody.partial().refine((obj) => Object.keys(obj).length > 0, {
-  message: "Provide at least one field to update",
-});
+const updateAddressBody = createAddressBody
+  .partial()
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: "Provide at least one field to update",
+  });
 
 module.exports = {
   productBody,

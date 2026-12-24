@@ -1,4 +1,10 @@
-import { apiClient, params, unwrapItem, unwrapList, unwrapPage } from "@/services/axios";
+import {
+  apiClient,
+  params,
+  unwrapItem,
+  unwrapList,
+  unwrapPage,
+} from "@/services/axios";
 import type {
   AdminOverview,
   AdminTransaction,
@@ -35,7 +41,14 @@ export const adminApi = {
     unwrapItem<null>(apiClient.delete(`/admin/categories/${slug}`)),
 
   listTransactions: (
-    filters: { type?: string; status?: string; page?: number; limit?: number; q?: string; sort?: string } = {},
+    filters: {
+      type?: string;
+      status?: string;
+      page?: number;
+      limit?: number;
+      q?: string;
+      sort?: string;
+    } = {},
     signal?: AbortSignal,
   ) =>
     unwrapPage<AdminTransaction>(
@@ -43,15 +56,26 @@ export const adminApi = {
     ),
 
   getTransaction: (id: string, signal?: AbortSignal) =>
-    unwrapItem<AdminTransactionDetail>(apiClient.get(`/admin/transactions/${id}`, { signal })),
+    unwrapItem<AdminTransactionDetail>(
+      apiClient.get(`/admin/transactions/${id}`, { signal }),
+    ),
 
   updateTransaction: (
     id: string,
     body: { status?: string; paymentStatus?: string; notes?: string | null },
-  ) => unwrapItem<AdminTransaction>(apiClient.patch(`/admin/transactions/${id}`, body)),
+  ) =>
+    unwrapItem<AdminTransaction>(
+      apiClient.patch(`/admin/transactions/${id}`, body),
+    ),
 
   listUsers: (
-    filters: { page?: number; limit?: number; q?: string; role?: string; sort?: string } = {},
+    filters: {
+      page?: number;
+      limit?: number;
+      q?: string;
+      role?: string;
+      sort?: string;
+    } = {},
     signal?: AbortSignal,
   ) =>
     unwrapPage<AdminUserItem>(
@@ -65,8 +89,12 @@ export const adminApi = {
     unwrapItem<DiscountCoupon>(apiClient.post("/admin/coupons", body)),
 
   updateCoupon: (code: string, body: CouponUpdateInput) =>
-    unwrapItem<DiscountCoupon>(apiClient.patch(`/admin/coupons/${encodeURIComponent(code)}`, body)),
+    unwrapItem<DiscountCoupon>(
+      apiClient.patch(`/admin/coupons/${encodeURIComponent(code)}`, body),
+    ),
 
   deleteCoupon: (code: string) =>
-    unwrapItem<null>(apiClient.delete(`/admin/coupons/${encodeURIComponent(code)}`)),
+    unwrapItem<null>(
+      apiClient.delete(`/admin/coupons/${encodeURIComponent(code)}`),
+    ),
 };

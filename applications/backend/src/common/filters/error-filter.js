@@ -27,7 +27,9 @@ function errorFilter(logger = console) {
     } else {
       logger.error(`[${req.requestId}] ${err?.stack || err}`);
     }
-    res.status(status).json(failure({ message, code, details, requestId: req.requestId }));
+    res
+      .status(status)
+      .json(failure({ message, code, details, requestId: req.requestId }));
   };
 }
 

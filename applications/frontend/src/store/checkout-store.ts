@@ -1,8 +1,19 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Address, PaymentMethodId, ShippingMethodId } from "@/types/checkout";
+import type {
+  Address,
+  PaymentMethodId,
+  ShippingMethodId,
+} from "@/types/checkout";
 
-export const EMPTY_ADDRESS: Address = { name: "", phone: "", address: "", city: "", postalCode: "", country: "Indonesia" };
+export const EMPTY_ADDRESS: Address = {
+  name: "",
+  phone: "",
+  address: "",
+  city: "",
+  postalCode: "",
+  country: "Indonesia",
+};
 
 export interface CardDraft {
   number: string;

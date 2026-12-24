@@ -7,6 +7,7 @@ docs/
   README.md                 ← indeks ini
   api/                      ← kontrak API & spesifikasi OpenAPI statis
   architecture/             ← keputusan arsitektur, aturan teknis, & DoD
+  assets/                   ← ikon sumber, preview, mockup, konsep logo, & arsip
   design/                   ← design system & Design Bible Volume 1–8
   research/                 ← riset kebijakan & harga sewa outdoor
 ```
@@ -16,7 +17,7 @@ docs/
 | Dokumen | Kegunaan |
 | ------- | -------- |
 | [API Contract](./api/API_CONTRACT.md) | Envelope respons, autentikasi, RBAC, dan seluruh endpoint |
-| [OpenAPI Spec](./api/openapi.json) | Spesifikasi OpenAPI statis (59 paths, 70 operasi) |
+| [OpenAPI Spec](./api/openapi.json) | Spesifikasi OpenAPI statis (63 paths, 78 operasi) |
 
 ## Arsitektur & Standar (`docs/architecture/`)
 
@@ -33,12 +34,18 @@ docs/
 | [Design System](./design/DESIGN_SYSTEM.md) | Token warna, tipografi, dark mode, dan komponen |
 | [Design Bible Volume 1–8](./design/volumes/README.md) | Panduan brand, visual, dan UX per halaman |
 
+## Aset Referensi (`docs/assets/`)
+
+| Folder | Kegunaan |
+| ------ | -------- |
+| [Indeks Aset](./assets/README.md) | Pemetaan mockup → halaman, ikon HD, konsep logo, dan arsip ZIP |
+| `assets/icons/` | 53 ikon sumber (`source/`), pratinjau (`previews/`), dan catatan restorasi |
+| `assets/mockups/` | 15 gambar mockup referensi halaman dan banner |
+| `assets/brand/` | 5 konsep logo |
+| `assets/archives/` | Arsip ZIP ikon berlabel |
+
 ## Riset (`docs/research/`)
 
 | Dokumen | Kegunaan |
 | ------- | -------- |
 | [Rental Research](./research/RENTAL_RESEARCH.md) | Dasar aturan harga, deposit, denda, dan kebijakan sewa |
-
----
-
-Bahan visual sumber tersedia di [assets/](../assets/README.md).

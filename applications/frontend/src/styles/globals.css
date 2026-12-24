@@ -1,0 +1,70 @@
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-400 ring-offset-2 ring-offset-bg;
+  }
+}
+
+@layer components {
+  .section-title {
+    @apply font-display text-lg font-semibold uppercase tracking-wide text-ink;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-card shadow-card;
+  }
+  .field {
+    @apply h-11 w-full rounded-lg border border-line bg-card px-3.5 text-sm text-ink outline-none transition placeholder:text-subtle focus:border-brand-400 focus:ring-2 focus:ring-brand-400/30;
+  }
+  .field-error {
+    @apply border-destructive focus:border-destructive focus:ring-destructive/20;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .hero-title {
+    @apply font-display font-bold uppercase leading-[0.95] tracking-tight;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Form auth memakai tinggi viewport; bagian dekoratif disembunyikan di layar pendek. */
+@media (max-width: 767px), (max-height: 740px) {
+  .auth-trust {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .auth-form-panel {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

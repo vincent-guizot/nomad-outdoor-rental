@@ -25,7 +25,12 @@ export function SocialLinks({ className }: { className?: string }) {
           aria-label={`Nomad on ${name}`}
           className="text-current opacity-80 transition hover:opacity-100"
         >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5"
+            fill="currentColor"
+            aria-hidden
+          >
             {ICONS[name]}
           </svg>
         </a>

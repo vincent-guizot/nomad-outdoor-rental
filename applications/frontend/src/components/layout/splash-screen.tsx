@@ -42,7 +42,11 @@ export function SplashScreen() {
       if (!dialog.open) document.body.style.overflow = previousOverflow;
     };
     const onWheel = (event: WheelEvent) => {
-      if (event.deltaY <= 0 || dialog.scrollTop + dialog.clientHeight < dialog.scrollHeight - 1) return;
+      if (
+        event.deltaY <= 0 ||
+        dialog.scrollTop + dialog.clientHeight < dialog.scrollHeight - 1
+      )
+        return;
       // Gesture untuk menutup splash tidak ikut menggulir halaman di belakangnya.
       event.preventDefault();
       enter();
@@ -81,7 +85,10 @@ export function SplashScreen() {
       aria-busy={exiting}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto border-0 bg-brand-950 p-0 text-white backdrop:bg-transparent"
     >
-      <div inert={exiting} className="relative isolate flex min-h-full flex-col px-6 py-5 sm:px-12 lg:px-20">
+      <div
+        inert={exiting}
+        className="relative isolate flex min-h-full flex-col px-6 py-5 sm:px-12 lg:px-20"
+      >
         <Image
           src="/images/hero/camp-lake.jpg"
           alt=""
@@ -97,14 +104,29 @@ export function SplashScreen() {
         </header>
 
         <div className="my-auto max-w-xl py-10 sm:py-14">
-          <h1 id="splash-title" className="hero-title text-[clamp(3.5rem,7vw,6rem)]">
-            Gear for<br />the journey
+          <h1
+            id="splash-title"
+            className="hero-title text-[clamp(3.5rem,7vw,6rem)]"
+          >
+            Gear for
+            <br />
+            the journey
           </h1>
-          <p id="splash-description" className="mt-5 max-w-md text-base leading-relaxed text-white/90 sm:text-lg">
-            Premium outdoor gear for your next adventure.<br className="hidden sm:block" /> Trusted by explorers, built for the wild.
+          <p
+            id="splash-description"
+            className="mt-5 max-w-md text-base leading-relaxed text-white/90 sm:text-lg"
+          >
+            Premium outdoor gear for your next adventure.
+            <br className="hidden sm:block" /> Trusted by explorers, built for
+            the wild.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button autoFocus onClick={() => enter()} size="lg" className="bg-brand-500 hover:bg-brand-600">
+            <Button
+              autoFocus
+              onClick={() => enter()}
+              size="lg"
+              className="bg-brand-500 hover:bg-brand-600"
+            >
               Explore Gear <ArrowRight size={18} />
             </Button>
             <Button onClick={() => enter("/journal")} size="lg" variant="glass">
@@ -113,14 +135,23 @@ export function SplashScreen() {
           </div>
         </div>
 
-        <button onClick={() => enter()} className="mx-auto mb-5 flex flex-col items-center gap-2 text-sm text-white/85 hover:text-white">
+        <button
+          onClick={() => enter()}
+          className="mx-auto mb-5 flex flex-col items-center gap-2 text-sm text-white/85 hover:text-white"
+        >
           Scroll to explore
-          <span aria-hidden className="flex h-7 w-[18px] justify-center rounded-full border border-white/80 pt-1.5">
+          <span
+            aria-hidden
+            className="flex h-7 w-[18px] justify-center rounded-full border border-white/80 pt-1.5"
+          >
             <span className="h-1.5 w-0.5 rounded-full bg-white" />
           </span>
         </button>
         <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-xs text-white/70">
-          <p>© {new Date().getFullYear()} Nomad Outdoor Gear. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} Nomad Outdoor Gear. All rights
+            reserved.
+          </p>
           <SocialLinks />
         </footer>
       </div>

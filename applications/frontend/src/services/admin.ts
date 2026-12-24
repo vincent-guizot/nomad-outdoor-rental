@@ -7,13 +7,18 @@ import {
 } from "@/services/axios";
 import type {
   AdminOverview,
+  AdminReview,
   AdminTransaction,
   AdminTransactionDetail,
+  AdminUserCreateInput,
   AdminUserItem,
+  AdminUserUpdateInput,
   CategoryUpsertInput,
   CouponUpdateInput,
   CouponUpsertInput,
   ProductUpsertInput,
+  ReviewCreateInput,
+  ReviewUpdateInput,
 } from "@/types/admin";
 import type { Category, Product } from "@/types/catalog";
 import type { DiscountCoupon } from "@/types/checkout";
@@ -82,6 +87,18 @@ export const adminApi = {
       apiClient.get("/admin/users", { params: params(filters), signal }),
     ),
 
+  getUser: (id: string, signal?: AbortSignal) =>
+    unwrapItem<AdminUserItem>(apiClient.get(`/admin/users/${id}`, { signal })),
+
+  createUser: (body: AdminUserCreateInput) =>
+    unwrapItem<AdminUserItem>(apiClient.post("/admin/users", body)),
+
+  updateUser: (id: string, body: AdminUserUpdateInput) =>
+    unwrapItem<AdminUserItem>(apiClient.patch(`/admin/users/${id}`, body)),
+
+  deleteUser: (id: string) =>
+    unwrapItem<null>(apiClient.delete(`/admin/users/${id}`)),
+
   listCoupons: (signal?: AbortSignal) =>
     unwrapList<DiscountCoupon>(apiClient.get("/admin/coupons", { signal })),
 
@@ -97,4 +114,28 @@ export const adminApi = {
     unwrapItem<null>(
       apiClient.delete(`/admin/coupons/${encodeURIComponent(code)}`),
     ),
+
+  listReviews: (
+    filters: {
+      page?: number;
+      limit?: number;
+      q?: string;
+      productId?: string;
+      rating?: number;
+      sort?: string;
+    } = {},
+    signal?: AbortSignal,
+  ) =>
+    unwrapPage<AdminReview>(
+      apiClient.get("/admin/reviews", { params: params(filters), signal }),
+    ),
+
+  createReview: (body: ReviewCreateInput) =>
+    unwrapItem<AdminReview>(apiClient.post("/admin/reviews", body)),
+
+  updateReview: (id: string, body: ReviewUpdateInput) =>
+    unwrapItem<AdminReview>(apiClient.patch(`/admin/reviews/${id}`, body)),
+
+  deleteReview: (id: string) =>
+    unwrapItem<null>(apiClient.delete(`/admin/reviews/${id}`)),
 };

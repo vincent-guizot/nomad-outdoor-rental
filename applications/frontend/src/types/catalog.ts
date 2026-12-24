@@ -57,6 +57,7 @@ export interface Product {
   overview?: string[] | null;
   featureHighlights?: { title: string; text: string }[];
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface ProductDetail extends Product {

@@ -8,7 +8,12 @@ function maskName(name) {
   return String(name ?? "")
     .split(/\s+/)
     .filter(Boolean)
-    .map((word) => word.replace(/^(\p{L})(\p{L}*)/u, (_m, first, rest) => first + "*".repeat(rest.length)))
+    .map((word) =>
+      word.replace(
+        /^(\p{L})(\p{L}*)/u,
+        (_m, first, rest) => first + "*".repeat(rest.length),
+      ),
+    )
     .join(" ");
 }
 
@@ -39,4 +44,13 @@ const dateOnly = (d) => d.toISOString().slice(0, 10);
 /** Tanggal "YYYY-MM-DD" hari ini (UTC). */
 const todayIso = () => dateOnly(new Date());
 
-module.exports = { maskName, maskEmail, slugify, toCents, fromCents, toIsoUtc, dateOnly, todayIso };
+module.exports = {
+  maskName,
+  maskEmail,
+  slugify,
+  toCents,
+  fromCents,
+  toIsoUtc,
+  dateOnly,
+  todayIso,
+};

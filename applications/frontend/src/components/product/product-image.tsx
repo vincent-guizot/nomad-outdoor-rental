@@ -37,12 +37,26 @@ export function ProductImage({
   priority?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  const icon = fallbackIcon || (category ? CATEGORY_ICON[category] : undefined) || "camping";
+  const icon =
+    fallbackIcon ||
+    (category ? CATEGORY_ICON[category] : undefined) ||
+    "camping";
 
   if (!src || failed) {
     return (
-      <div className={cn("relative grid h-full w-full place-items-center bg-gradient-to-br from-surface to-bg", className)}>
-        <Image src={`/icons/${icon}.png`} alt={alt} width={160} height={140} className="h-1/2 w-auto object-contain opacity-90" />
+      <div
+        className={cn(
+          "relative grid h-full w-full place-items-center bg-gradient-to-br from-surface to-bg",
+          className,
+        )}
+      >
+        <Image
+          src={`/icons/${icon}.png`}
+          alt={alt}
+          width={160}
+          height={140}
+          className="h-1/2 w-auto object-contain opacity-90"
+        />
       </div>
     );
   }

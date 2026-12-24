@@ -23,25 +23,42 @@ export function WishlistButton({
   return (
     <button
       type="button"
-      aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+      aria-label={
+        saved
+          ? `Remove ${product.name} from wishlist`
+          : `Save ${product.name} to wishlist`
+      }
       aria-pressed={saved}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (requireLogin("Log in to save items to your wishlist")) toggle.mutate({ productId: product.id, name: product.name });
+        if (requireLogin("Log in to save items to your wishlist"))
+          toggle.mutate({ productId: product.id, name: product.name });
       }}
       className={cn(
         "grid h-8 w-8 place-items-center rounded-full bg-white/90 text-brand-900 shadow-sm transition hover:scale-105 hover:bg-white",
         className,
       )}
     >
-      <Heart size={size} className={cn("transition", saved && "fill-destructive text-destructive")} />
+      <Heart
+        size={size}
+        className={cn(
+          "transition",
+          saved && "fill-destructive text-destructive",
+        )}
+      />
     </button>
   );
 }
 
 /** Tombol keranjang kecil di kartu produk. Varian & ukuran default = pilihan pertama. */
-export function QuickAddButton({ product, className }: { product: Product; className?: string }) {
+export function QuickAddButton({
+  product,
+  className,
+}: {
+  product: Product;
+  className?: string;
+}) {
   const add = useAddToCart();
   const requireLogin = useRequireLogin();
   return (
@@ -66,7 +83,13 @@ export function QuickAddButton({ product, className }: { product: Product; class
   );
 }
 
-export function QuickRentButton({ product, className }: { product: Product; className?: string }) {
+export function QuickRentButton({
+  product,
+  className,
+}: {
+  product: Product;
+  className?: string;
+}) {
   const add = useAddToRental();
   const requireLogin = useRequireLogin();
   return (
@@ -77,7 +100,8 @@ export function QuickRentButton({ product, className }: { product: Product; clas
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (requireLogin("Log in to start a rental")) add.mutate({ productId: product.id, name: product.name });
+        if (requireLogin("Log in to start a rental"))
+          add.mutate({ productId: product.id, name: product.name });
       }}
       className={cn(
         "grid h-8 w-8 shrink-0 place-items-center rounded-md bg-brand-600 text-white transition hover:bg-brand-800 active:scale-95 disabled:opacity-50",

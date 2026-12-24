@@ -4,7 +4,8 @@ Dokumen acuan lengkap tersedia di
 [Volume 2 — Design System](./volumes/Volume%202%20-%20Design%20System.md).
 Implementasi aktif berada di [tokens.css](../../applications/frontend/src/styles/tokens.css),
 [tailwind.config.ts](../../applications/frontend/tailwind.config.ts), dan
-[globals.css](../../applications/frontend/src/app/globals.css).
+[globals.css](../../applications/frontend/src/styles/globals.css) (di-import melalui
+[app/globals.css](../../applications/frontend/src/app/globals.css)).
 
 ## Warna dan Lapisan Token
 
@@ -34,10 +35,12 @@ semantik melalui selector `:root[data-theme="dark"]`.
 
 Komponen bersama ada di `applications/frontend/src/components/ui`.
 `ProductGrid` merender daftar produk, `CatalogLayout` dipakai Shop dan Rent,
-`SkeletonList` mengulang placeholder, `AdminDashboard` melayani CRUD Admin Console,
-dan `QueryState` menangani state loading, kosong, serta error.
+`SkeletonList` mengulang placeholder, modul `admin/` (`AdminDashboard`, `admin-kpi-strip`,
+`admin-modals`) melayani CRUD Admin Console (termasuk tab kupon dan modal detail transaksi),
+modul `checkout/` (`checkout-view`, `checkout-sections`, `checkout-header`) mengelola alur
+Shipping → Payment → Review, dan `QueryState` menangani state loading, kosong, serta error.
 Acuan komponen ada di [Volume 3](./volumes/Volume%203%20-%20Component%20Library.md)
-dan mockup visual ada di [assets/](../../assets/README.md).
+dan mockup visual ada di [docs/assets/](../assets/README.md).
 
 Script `npm run check:rules` di `applications/frontend` otomatis menjaga agar tidak ada warna mentah
 di luar `src/styles/`, Axios hanya diimpor di `src/services/axios.ts`, dan `apiClient` hanya

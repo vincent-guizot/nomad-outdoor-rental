@@ -1,13 +1,24 @@
 const { id, isoDate, z } = require("../common/validation/validate");
 
-const required = (label) => z.string().trim().min(1, { error: `Enter ${label}` }).max(200);
+const required = (label) =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: `Enter ${label}` })
+    .max(200);
 
 const address = z.object({
   name: required("the recipient's name"),
-  phone: z.string().trim().regex(/^[+\d][\d\s-]{6,}$/, { error: "Enter a valid phone number" }),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d][\d\s-]{6,}$/, { error: "Enter a valid phone number" }),
   address: required("a street address"),
   city: required("a city"),
-  postalCode: z.string().trim().regex(/^[A-Za-z0-9 -]{3,10}$/, { error: "Enter a valid postal code" }),
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9 -]{3,10}$/, { error: "Enter a valid postal code" }),
   country: required("a country"),
 });
 
@@ -27,7 +38,9 @@ const card = z.object({
   number: z
     .string()
     .transform((v) => v.replace(/\D/g, ""))
-    .refine((v) => v.length >= 13 && v.length <= 19 && luhnValid(v), { error: "Enter a valid card number" }),
+    .refine((v) => v.length >= 13 && v.length <= 19 && luhnValid(v), {
+      error: "Enter a valid card number",
+    }),
   name: required("the name on the card"),
   expiry: z
     .string()
@@ -42,27 +55,41 @@ const card = z.object({
   cvv: z.string().regex(/^\d{3,4}$/, { error: "3 or 4 digits" }),
 });
 
-const paymentMethod = z.enum(["card", "paypal", "ewallet", "bank_transfer", "paylater"], { error: "Please choose a payment method" });
+const paymentMethod = z.enum(
+  ["card", "paypal", "ewallet", "bank_transfer", "paylater"],
+  { error: "Please choose a payment method" },
+);
 
 /** Kartu wajib hanya kalau metodenya "card". */
 const withCard = (schema) =>
   schema.superRefine((v, ctx) => {
     if (v.paymentMethod !== "card") return;
     const res = card.safeParse(v.card ?? {});
-    if (!res.success) for (const i of res.error.issues) ctx.addIssue({ code: "custom", path: ["card", ...i.path], message: i.message });
+    if (!res.success)
+      for (const i of res.error.issues)
+        ctx.addIssue({
+          code: "custom",
+          path: ["card", ...i.path],
+          message: i.message,
+        });
   });
 
 const checkoutBody = withCard(
   z.object({
     shippingAddress: address,
-    shippingMethod: z.enum(["standard", "express", "pickup"]).default("standard"),
+    shippingMethod: z
+      .enum(["standard", "express", "pickup"])
+      .default("standard"),
     paymentMethod,
     card: z.any().optional(),
     billingSameAsShipping: z.boolean().default(true),
     billingAddress: address.optional(),
     notes: z.string().max(500).optional(),
   }),
-).refine((v) => v.billingSameAsShipping || v.billingAddress, { path: ["billingAddress"], error: "Enter a billing address" });
+).refine((v) => v.billingSameAsShipping || v.billingAddress, {
+  path: ["billingAddress"],
+  error: "Enter a billing address",
+});
 
 const rentalCheckoutBody = withCard(
   z.object({
@@ -73,9 +100,18 @@ const rentalCheckoutBody = withCard(
     paymentMethod,
     card: z.any().optional(),
   }),
-).refine((v) => v.deliveryMethod === "pickup" || v.shippingAddress, { path: ["shippingAddress"], error: "Enter a delivery address" });
+).refine((v) => v.deliveryMethod === "pickup" || v.shippingAddress, {
+  path: ["shippingAddress"],
+  error: "Enter a delivery address",
+});
 
 const availabilityParams = z.object({ productId: id("products") });
 const availabilityQuery = z.object({ from: isoDate, to: isoDate });
 
-module.exports = { checkoutBody, rentalCheckoutBody, availabilityParams, availabilityQuery, card };
+module.exports = {
+  checkoutBody,
+  rentalCheckoutBody,
+  availabilityParams,
+  availabilityQuery,
+  card,
+};

@@ -10,11 +10,15 @@ interface RentalState {
 }
 
 /** Tanggal kembali paling awal untuk tanggal ambil tertentu (sewa dihitung per malam, minimum 1). */
-export const minReturnDate = (pickupDate: string) => toISODate(addDays(new Date(`${pickupDate}T00:00:00`), 1));
+export const minReturnDate = (pickupDate: string) =>
+  toISODate(addDays(new Date(`${pickupDate}T00:00:00`), 1));
 
 const defaults = () => {
   const start = addDays(new Date(), 2);
-  return { pickupDate: toISODate(start), returnDate: toISODate(addDays(start, 4)) };
+  return {
+    pickupDate: toISODate(start),
+    returnDate: toISODate(addDays(start, 4)),
+  };
 };
 
 /** Tanggal ambil & kembali sewa — dipakai halaman Rent, Product Detail, dan Checkout sewa. */
@@ -23,14 +27,24 @@ export const useRentalStore = create<RentalState>()(
     (set) => ({
       ...defaults(),
       setDates: (pickupDate, returnDate) =>
-        set({ pickupDate, returnDate: returnDate > pickupDate ? returnDate : minReturnDate(pickupDate) }),
+        set({
+          pickupDate,
+          returnDate:
+            returnDate > pickupDate ? returnDate : minReturnDate(pickupDate),
+        }),
     }),
     {
       name: "nomad-rental-dates",
       // Tanggal yang sudah lewat direset ke default saat dibaca ulang.
       merge: (persisted, current) => {
         const p = persisted as Partial<RentalState> | undefined;
-        if (!p?.pickupDate || !p.returnDate || p.pickupDate < toISODate(new Date()) || p.returnDate <= p.pickupDate) return current;
+        if (
+          !p?.pickupDate ||
+          !p.returnDate ||
+          p.pickupDate < toISODate(new Date()) ||
+          p.returnDate <= p.pickupDate
+        )
+          return current;
         return { ...current, ...p };
       },
     },

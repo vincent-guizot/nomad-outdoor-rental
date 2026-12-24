@@ -89,6 +89,18 @@ const examples = {
     status: "shipped",
     notes: "Dispatched via express courier",
   },
+  "/admin/users": {
+    name: "Jordan Trail",
+    email: "jordan@nomad.test",
+    password: "123",
+    role: "MEMBER",
+    title: "Explorer",
+  },
+  "/admin/users/{id}": {
+    name: "Jordan Updated",
+    role: "MEMBER",
+    title: "Trail Guide",
+  },
   "/admin/coupons": {
     code: "SUMMER10",
     type: "percent",
@@ -96,6 +108,14 @@ const examples = {
     description: "10% off summer gear",
   },
   "/admin/coupons/{code}": { value: 15, description: "15% off summer gear" },
+  "/admin/reviews": {
+    productId: 1,
+    userName: "Taylor M.",
+    rating: 5,
+    title: "Held up in alpine wind",
+    body: "Stayed bone dry through two stormy nights above treeline.",
+  },
+  "/admin/reviews/{id}": { rating: 4, title: "Great 3-season shelter" },
 };
 
 const errorDescriptions = {
@@ -168,6 +188,9 @@ const domainErrors = {
   "POST /admin/categories": [409],
   "DELETE /admin/categories/{slug}": [409],
   "PATCH /admin/transactions/{id}": [422],
+  "POST /admin/users": [409],
+  "PATCH /admin/users/{id}": [409, 422],
+  "DELETE /admin/users/{id}": [422],
   "POST /admin/coupons": [409],
   "PATCH /admin/coupons/{code}": [422],
 };
@@ -569,6 +592,21 @@ const operations = [
     query: admin.adminUsersQuery,
     adminOnly: true,
   }),
+  route("Admin", "get", "/admin/users/{id}", "Get account detail", {
+    adminOnly: true,
+  }),
+  route("Admin", "post", "/admin/users", "Create account", {
+    body: admin.createUserBody,
+    status: 201,
+    adminOnly: true,
+  }),
+  route("Admin", "patch", "/admin/users/{id}", "Update account", {
+    body: admin.updateUserBody,
+    adminOnly: true,
+  }),
+  route("Admin", "delete", "/admin/users/{id}", "Delete account", {
+    adminOnly: true,
+  }),
   route("Admin", "get", "/admin/coupons", "List discount coupons", {
     query: collectionQuery,
     adminOnly: true,
@@ -583,6 +621,22 @@ const operations = [
     adminOnly: true,
   }),
   route("Admin", "delete", "/admin/coupons/{code}", "Delete discount coupon", {
+    adminOnly: true,
+  }),
+  route("Admin", "get", "/admin/reviews", "List product reviews", {
+    query: admin.adminReviewsQuery,
+    adminOnly: true,
+  }),
+  route("Admin", "post", "/admin/reviews", "Create product review", {
+    body: admin.createReviewBody,
+    status: 201,
+    adminOnly: true,
+  }),
+  route("Admin", "patch", "/admin/reviews/{id}", "Update product review", {
+    body: admin.updateReviewBody,
+    adminOnly: true,
+  }),
+  route("Admin", "delete", "/admin/reviews/{id}", "Delete product review", {
     adminOnly: true,
   }),
   route("Observability", "get", "/health", "Health"),

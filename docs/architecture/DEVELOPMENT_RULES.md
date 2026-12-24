@@ -6,14 +6,15 @@ Kolom lokasi merujuk pada berkas aktif di dalam `applications/backend/` dan `app
 
 | Aturan | Lokasi |
 | ------ | ------ |
-| Controller hanya membaca input (validasi Zod) lalu memanggil service | `src/controllers/*.controller.js` |
-| Service mengembalikan nilai mentah; envelope 6-key dipasang otomatis | `src/common/contract/handler.js` |
+| Controller berbentuk ES6 class + static method, hanya membaca input (validasi Zod) lalu memanggil service | `src/controllers/*.controller.js` |
+| Service dan repository berbentuk ES6 class + static method memakai ORM Sequelize; envelope 6-key dipasang otomatis | `src/services/*.service.js`, `src/repositories/*.repository.js`, `src/common/contract/handler.js` |
+| Router berbentuk ES6 class + static method untuk registrasi route & guard | `src/routes/*.routes.js` |
 | Semua error diubah melalui satu filter terpusat | `src/common/filters/error-filter.js` |
 | Data tidak ditemukan → HTTP `404 NOT_FOUND` | `src/common/errors.js` |
-| `common/` berisi plumbing HTTP/DB/auth/OpenAPI; `helpers/` berisi fungsi murni | `src/common/`, `src/helpers/` |
+| `common/` berisi plumbing HTTP/DB/auth/OpenAPI (termasuk `common/db/product-loader.js`); `helpers/` berisi fungsi murni | `src/common/`, `src/helpers/` |
 | Konstanta role, paginasi, dan error code terpusat | `src/constants/index.js` |
-| Migrasi JS murni Sequelize (`up` & `down`) tanpa berkas `.sql` terpisah | `src/migrations/*.js` |
-| Model Sequelize terdefinisi untuk entitas utama | `src/models/*.js` |
+| 6 migrasi template `sequelize-cli` (`up` & `down`, `0001`–`0006`) tanpa berkas `.sql` terpisah | `src/migrations/*.js` |
+| 28 model ES6 class Sequelize terisolasi per instance via `ModelRegistry` | `src/models/*.js`, `src/models/index.js` |
 
 ## Database & Environment
 
@@ -42,7 +43,7 @@ Kolom lokasi merujuk pada berkas aktif di dalam `applications/backend/` dan `app
 - Password baru di-hash `bcryptjs`; hash `scrypt` lama otomatis di-upgrade saat login.
 - Refresh token acak (7 hari) disimpan sebagai hash SHA-256 dan dicabut saat `POST /api/auth/logout`.
 - Nomor kartu pembayaran disimulasikan dan tidak pernah disimpan (hanya `brand` & `last4`).
-- Seluruh SQL berparameter (`$1, $2, …`); uang disimpan sebagai integer sen.
+- Query aplikasi memakai ORM Sequelize tanpa SQL manual di `services/` dan `repositories/` (pengecualian tunggal: `pg_advisory_xact_lock` di `OrdersRepository.nextOrderNumber` untuk mencegah benturan nomor order). Uang disimpan sebagai integer sen.
 - Port PostgreSQL di Docker hanya diikat ke `127.0.0.1:1000`.
 
 ## Frontend (`applications/frontend/`)
@@ -52,11 +53,12 @@ Kolom lokasi merujuk pada berkas aktif di dalam `applications/backend/` dan `app
 | Next.js App Router murni UI (tanpa server API route handlers) | `src/app/` |
 | Axios hanya diimpor di `src/services/axios.ts` | `src/services/axios.ts` |
 | Seluruh pemanggilan API terpusat di `src/services/*.ts` | `src/services/` |
-| Konstanta aplikasi, role, dan route | `src/constants/index.ts` |
+| Konstanta aplikasi, role, route, admin, dan checkout terpusat | `src/constants/index.ts`, `src/constants/admin.ts`, `src/constants/checkout.ts` |
 | Tipe request/response per domain tanpa runtime dependency | `src/types/*.ts` |
-| Pesan error dari kode API | `src/lib/error-messages.ts` |
 | State loading, kosong, dan error melalui `<QueryState>` | `src/components/QueryState.tsx` |
+| CSS global terpusat di `src/styles/globals.css` (di-import dari `src/app/globals.css`) | `src/styles/globals.css`, `src/app/globals.css` |
 | Warna hanya berasal dari `src/styles/tokens.css` (`data-theme` dark mode) | `src/styles/tokens.css`, `tailwind.config.ts` |
+| Komponen halaman besar dipecah modular per bagian | `src/components/admin/{admin-dashboard,admin-kpi-strip,admin-modals}.tsx`, `src/components/checkout/{checkout-view,checkout-sections,checkout-header}.tsx` |
 | Proteksi halaman admin dengan `<RequireAdmin>` | `src/components/auth/require-auth.tsx`, `src/app/(main)/(store)/admin/page.tsx` |
 | Aturan otomatis dicek `npm run check:rules` & `npm run check:icons` | `scripts/` |
 

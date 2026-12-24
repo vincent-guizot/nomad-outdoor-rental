@@ -73,22 +73,22 @@ src/
     config/env.js             # Zod validation + resolusi Neon -> Local PG 17
     contract/                 # envelope 6-key, handler, OpenAPI & response schemas
     auth/                     # JWT { sub, role, iat, exp }, bcryptjs, guards (ADMIN/MEMBER)
-    db/                       # koneksi Sequelize, mappers, where builder
+    db/                       # koneksi Sequelize, mappers, product-loader
     filters/error-filter.js   # filter error tunggal
     middlewares/request-id.js # X-Request-Id tracing
     pagination/pagination.js  # { page, limit, total, totalPages, hasNextPage, hasPrevPage }
     validation/validate.js    # parse() Zod & listQuery (limit 1–100)
   config/                     # Sequelize CLI config, pricing rules, destructive guard
   constants/                  # ROLES, PAGINATION, ERROR_CODES
-  controllers/                # class controller per domain (+ admin.controller.js)
+  controllers/                # 9 ES6 class controller (+ admin.controller.js)
   helpers/                    # fungsi murni (entity-id, masking, cents, dates)
-  migrations/                 # migrasi JS murni Sequelize (0001..0005)
-  models/                     # definisi model Sequelize (User, Product, Category, Order, dll.)
-  repositories/               # query bersama cart & orders
-  routes/                     # routing HTTP + middleware RBAC
+  migrations/                 # 6 migrasi template sequelize-cli (0001..0006)
+  models/                     # 28 model ES6 class Sequelize + ModelRegistry
+  repositories/               # 2 class repository (cart & orders)
+  routes/                     # 9 class routing HTTP + middleware RBAC
   scripts/                    # db.js, check-source.js, export-openapi.js
   seeders/                    # generator, seeder, fixtures, data/*.json
-  services/                   # logika bisnis (+ admin.service.js, observability.service.js)
+  services/                   # 10 class logika bisnis (+ admin.service.js, observability.service.js)
   validators/                 # skema Zod per fitur (+ admin.schemas.js)
 tests/                        # api.test.js, flows.test.js, database-cli.test.js, openapi.test.js
 docs/openapi.json             # spesifikasi OpenAPI statis

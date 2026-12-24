@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 
-const { compatibilityAliases } = JSON.parse(readFileSync(new URL("./public/images/avatars/profiles.json", import.meta.url), "utf8"));
+const { compatibilityAliases } = JSON.parse(
+  readFileSync(
+    new URL("./public/images/avatars/profiles.json", import.meta.url),
+    "utf8",
+  ),
+);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -8,7 +13,8 @@ const nextConfig = {
   devIndicators: false,
   async rewrites() {
     return Object.entries(compatibilityAliases).map(([legacy, current]) => ({
-      source: `/images/avatars/${legacy}`, destination: `/images/avatars/${current}`,
+      source: `/images/avatars/${legacy}`,
+      destination: `/images/avatars/${current}`,
     }));
   },
   images: {

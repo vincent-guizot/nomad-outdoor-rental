@@ -2,7 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "@/services/admin";
-import type { CategoryUpsertInput, CouponUpdateInput, CouponUpsertInput, ProductUpsertInput } from "@/types/admin";
+import type {
+  CategoryUpsertInput,
+  CouponUpdateInput,
+  CouponUpsertInput,
+  ProductUpsertInput,
+} from "@/types/admin";
 
 export function useAdminOverview(enabled = true) {
   return useQuery({
@@ -13,7 +18,13 @@ export function useAdminOverview(enabled = true) {
 }
 
 export function useAdminTransactions(
-  filters: { type?: string; status?: string; page?: number; limit?: number; q?: string } = {},
+  filters: {
+    type?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+    q?: string;
+  } = {},
   enabled = true,
 ) {
   return useQuery({
@@ -49,8 +60,13 @@ export function useCreateProduct() {
 export function useUpdateProduct() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: Partial<ProductUpsertInput> }) =>
-      adminApi.updateProduct(id, body),
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: string;
+      body: Partial<ProductUpsertInput>;
+    }) => adminApi.updateProduct(id, body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["products"] });
       qc.invalidateQueries({ queryKey: ["product"] });
@@ -86,8 +102,13 @@ export function useCreateCategory() {
 export function useUpdateCategory() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ slug, body }: { slug: string; body: Partial<CategoryUpsertInput> }) =>
-      adminApi.updateCategory(slug, body),
+    mutationFn: ({
+      slug,
+      body,
+    }: {
+      slug: string;
+      body: Partial<CategoryUpsertInput>;
+    }) => adminApi.updateCategory(slug, body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["categories"] });
       qc.invalidateQueries({ queryKey: ["admin"] });

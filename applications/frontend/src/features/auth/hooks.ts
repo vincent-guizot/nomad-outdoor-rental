@@ -12,7 +12,11 @@ export function useSession() {
   const hydrated = useHydrated();
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
-  return { ready: hydrated, user: hydrated ? user : null, isLoggedIn: hydrated && !!token };
+  return {
+    ready: hydrated,
+    user: hydrated ? user : null,
+    isLoggedIn: hydrated && !!token,
+  };
 }
 
 /** Profil terbaru dari server; sesi localStorage tetap tersedia lewat useSession. */
@@ -72,7 +76,10 @@ export function useRequireLogin() {
   return (message = "Please log in to continue") => {
     if (token) return true;
     toast.info(message);
-    const next = typeof window !== "undefined" ? window.location.pathname + window.location.search : "/";
+    const next =
+      typeof window !== "undefined"
+        ? window.location.pathname + window.location.search
+        : "/";
     router.push(`/login?next=${encodeURIComponent(next)}`);
     return false;
   };

@@ -6,7 +6,8 @@ import { ApiError } from "@/services/axios";
  * jadi dipakai langsung.
  */
 const MESSAGES: Record<string, string> = {
-  NETWORK_ERROR: "Can't reach the Nomad server. Please check your connection and try again.",
+  NETWORK_ERROR:
+    "Can't reach the Nomad server. Please check your connection and try again.",
   UNAUTHORIZED: "Please log in to continue.",
   FORBIDDEN: "You don't have access to this.",
   NOT_FOUND: "We couldn't find what you were looking for.",
@@ -36,7 +37,12 @@ export function messageFor(error: unknown): string {
   if (error instanceof ApiError) {
     if (USE_SERVER_MESSAGE.has(error.code)) return error.message;
     // Login salah → pesan server ("Incorrect email or password") lebih jelas.
-    if (error.code === "UNAUTHORIZED" && error.message && !/log in/i.test(error.message)) return error.message;
+    if (
+      error.code === "UNAUTHORIZED" &&
+      error.message &&
+      !/log in/i.test(error.message)
+    )
+      return error.message;
     return MESSAGES[error.code] ?? error.message;
   }
   return error instanceof Error ? error.message : MESSAGES.INTERNAL_ERROR;
@@ -46,4 +52,5 @@ export function messageFor(error: unknown): string {
 export const toastMessageFor = messageFor;
 
 /** Error validasi per field: { "email": "...", "card.number": "..." } */
-export const fieldErrors = (error: unknown): Record<string, string> => (error instanceof ApiError ? error.fields : {});
+export const fieldErrors = (error: unknown): Record<string, string> =>
+  error instanceof ApiError ? error.fields : {};

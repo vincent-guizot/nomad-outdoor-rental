@@ -12,7 +12,9 @@ export async function orNotFound<T>(request: Promise<T>): Promise<T> {
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) notFound();
     if (e instanceof ApiError && e.status === 0) {
-      throw new Error('Tidak bisa terhubung ke backend. Jalankan "npm run dev" di folder applications/backend.');
+      throw new Error(
+        'Tidak bisa terhubung ke backend. Jalankan "npm run dev" di folder applications/backend.',
+      );
     }
     throw e;
   }

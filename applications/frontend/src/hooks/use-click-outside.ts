@@ -3,14 +3,18 @@
 import { useEffect, useRef } from "react";
 
 /** Tutup popover lewat pointer di luar elemen atau tombol Escape. */
-export function useClickOutside<T extends HTMLElement = HTMLDivElement>(open: boolean, onClose: () => void) {
+export function useClickOutside<T extends HTMLElement = HTMLDivElement>(
+  open: boolean,
+  onClose: () => void,
+) {
   const ref = useRef<T>(null);
 
   useEffect(() => {
     if (!open) return;
 
     const pointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && !ref.current?.contains(event.target)) onClose();
+      if (event.target instanceof Node && !ref.current?.contains(event.target))
+        onClose();
     };
     const keyboard = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();

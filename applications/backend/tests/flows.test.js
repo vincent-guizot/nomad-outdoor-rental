@@ -559,6 +559,32 @@ test("every documented operation has a successful HTTP exercise", async () => {
   });
   const users = await api("/admin/users?limit=5", { as: "admin" });
   assert.ok(users.length > 0);
+  const createdUser = await api("/admin/users", {
+    as: "admin",
+    method: "POST",
+    status: 201,
+    body: {
+      name: "QA Account",
+      email: "qa-admin-user@example.com",
+      password: "123",
+      role: "MEMBER",
+      title: "QA Explorer",
+    },
+  });
+  const fetchedUser = await api(`/admin/users/${createdUser.id}`, {
+    as: "admin",
+  });
+  assert.equal(fetchedUser.email, "qa-admin-user@example.com");
+  const updatedUser = await api(`/admin/users/${createdUser.id}`, {
+    as: "admin",
+    method: "PATCH",
+    body: { name: "QA Account Edited", title: "Lead Tester" },
+  });
+  assert.equal(updatedUser.name, "QA Account Edited");
+  await api(`/admin/users/${createdUser.id}`, {
+    as: "admin",
+    method: "DELETE",
+  });
 
   // User addresses CRUD (scoped to owner; hidden from other user)
   const savedAddr = await api("/addresses", {
@@ -622,6 +648,33 @@ test("every documented operation has a successful HTTP exercise", async () => {
     opts.discountCodes.some((c) => c.code === "QA15" && c.value === 20),
   );
   await api(`/admin/coupons/${newCoupon.code}`, {
+    as: "admin",
+    method: "DELETE",
+  });
+
+  // Admin reviews CRUD (reviews table)
+  await api("/admin/reviews", { status: 403 });
+  const reviewsList = await api("/admin/reviews?limit=5", { as: "admin" });
+  assert.ok(Array.isArray(reviewsList) && reviewsList.length > 0);
+  const createdReview = await api("/admin/reviews", {
+    as: "admin",
+    method: "POST",
+    status: 201,
+    body: {
+      productId: 1,
+      userName: "QA Reviewer",
+      rating: 5,
+      title: "Solid shelter",
+      body: "Handled heavy rain cleanly on our weekend trek.",
+    },
+  });
+  const updatedReview = await api(`/admin/reviews/${createdReview.id}`, {
+    as: "admin",
+    method: "PATCH",
+    body: { rating: 4, title: "Updated shelter note" },
+  });
+  assert.equal(updatedReview.rating, 4);
+  await api(`/admin/reviews/${createdReview.id}`, {
     as: "admin",
     method: "DELETE",
   });

@@ -80,6 +80,37 @@ class AdminController {
     );
   }
 
+  static getUser(req) {
+    return AdminService.getUser(
+      req.app.locals.db,
+      parse(idParams("users"), req.params).id,
+    );
+  }
+
+  static createUser(req) {
+    return AdminService.createUser(
+      req.app.locals.db,
+      parse(s.createUserBody, req.body),
+    );
+  }
+
+  static updateUser(req) {
+    return AdminService.updateUser(
+      req.app.locals.db,
+      parse(idParams("users"), req.params).id,
+      parse(s.updateUserBody, req.body),
+      req.user?.id,
+    );
+  }
+
+  static deleteUser(req) {
+    return AdminService.deleteUser(
+      req.app.locals.db,
+      parse(idParams("users"), req.params).id,
+      req.user?.id,
+    );
+  }
+
   static listCoupons(req) {
     return AdminService.listCoupons(req.app.locals.db);
   }
@@ -103,6 +134,35 @@ class AdminController {
     return AdminService.deleteCoupon(
       req.app.locals.db,
       parse(s.couponParams, req.params).code,
+    );
+  }
+
+  static listReviews(req) {
+    return AdminService.listReviews(
+      req.app.locals.db,
+      parse(s.adminReviewsQuery, req.query),
+    );
+  }
+
+  static createReview(req) {
+    return AdminService.createReview(
+      req.app.locals.db,
+      parse(s.createReviewBody, req.body),
+    );
+  }
+
+  static updateReview(req) {
+    return AdminService.updateReview(
+      req.app.locals.db,
+      parse(idParams("reviews"), req.params).id,
+      parse(s.updateReviewBody, req.body),
+    );
+  }
+
+  static deleteReview(req) {
+    return AdminService.deleteReview(
+      req.app.locals.db,
+      parse(idParams("reviews"), req.params).id,
     );
   }
 }

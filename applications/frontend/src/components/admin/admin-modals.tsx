@@ -1,6 +1,8 @@
 "use client";
 
-import { CalendarDays, CreditCard, MapPin, Package, StickyNote, Store, X } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { CalendarDays, CreditCard, Edit3, ExternalLink, Info, Mail, MapPin, Package, ShieldCheck, Star, StickyNote, Store, Trash2, X } from "lucide-react";
 import { ProductImage } from "@/components/product/product-image";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
@@ -9,12 +11,14 @@ import {
   ADMIN_NEXT_STATUS_ACTIONS,
   ADMIN_PAYMENT_STATUS_OPTIONS,
   ADMIN_STATUS_OPTIONS,
+  type AccountFormState,
   type CategoryFormState,
   type CouponFormState,
   type ProductFormState,
+  type ReviewFormState,
 } from "@/constants/admin";
 import { formatDate, formatMoney, formatSignedMoney } from "@/helpers/format";
-import type { AdminTransaction } from "@/types/admin";
+import type { AdminReview, AdminTransaction, AdminUserItem } from "@/types/admin";
 import type { Category, Product } from "@/types/catalog";
 import type { DiscountCoupon } from "@/types/checkout";
 
@@ -642,6 +646,596 @@ export function TransactionDetailModal({
             }
           >
             Save Payment & Notes
+          </Button>
+        </div>
+      </div>
+    </ModalShell>
+  );
+}
+
+// ------------------------------------------------------------------ gear info modal
+export function GearInfoModal({
+  product,
+  onClose,
+  onEdit,
+  onDelete,
+  onPreview,
+}: {
+  product: Product;
+  onClose: () => void;
+  onEdit?: (product: Product) => void;
+  onDelete?: (product: Product) => void;
+  onPreview?: (slug: string) => void;
+}) {
+  const autoNightly = Math.max(Math.round(product.price * 0.04), 3);
+  const depositTier = product.price >= 300 ? 200 : 100;
+
+  return (
+    <ModalShell
+      title={
+        <>
+          <Info size={18} className="text-brand-600 dark:text-brand-300" />
+          <span>{product.name}</span>
+          {product.badge && <Badge tone="brand">{product.badge}</Badge>}
+        </>
+      }
+      subtitle={`${product.brand} · ${product.category}${product.subcategory ? ` / ${product.subcategory}` : ""}`}
+      ariaLabel={`Gear info for ${product.name}`}
+      maxWidth="max-w-lg"
+      onClose={onClose}
+    >
+      <div className="mt-4 space-y-4 text-sm">
+        <div className="flex items-start gap-3 rounded-xl border border-line bg-surface/50 p-3">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-card ring-1 ring-line">
+            <ProductImage
+              src={product.image}
+              alt={product.name}
+              category={product.category}
+              fallbackIcon={product.fallbackIcon}
+              sizes="64px"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-ink">{product.name}</p>
+            <p className="mt-0.5 line-clamp-2 text-xs text-muted">
+              {product.subtitle || product.description || "No subtitle provided."}
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <Badge tone={product.inStock ? "success" : "warning"}>
+                {product.stock} retail stock
+              </Badge>
+              {product.isRentable && (
+                <Badge tone="info">{product.rentalStock} rental units</Badge>
+              )}
+              {product.featured && <Badge tone="sand">Featured</Badge>}
+            </div>
+          </div>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-card p-3.5 text-xs">
+          <div>
+            <dt className="text-muted">Retail Price</dt>
+            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">{formatMoney(product.price)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Rental Rate / Night</dt>
+            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
+              {product.isRentable && product.rentPricePerDay !== null
+                ? formatMoney(product.rentPricePerDay)
+                : `— (4% formula: ${formatMoney(autoNightly)})`}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Deposit Tier (Member Waived)</dt>
+            <dd className="mt-0.5 font-medium text-ink">{formatMoney(depositTier)} / unit</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Rating & Reviews</dt>
+            <dd className="mt-0.5 inline-flex items-center gap-1 font-medium text-ink">
+              <Star size={12} className="fill-warning text-warning" />
+              {product.rating.toFixed(1)} ({product.reviewCount} reviews)
+            </dd>
+          </div>
+          <div className="col-span-2">
+            <dt className="text-muted">Slug</dt>
+            <dd className="mt-0.5 font-mono text-ink">{product.slug}</dd>
+          </div>
+          <div className="col-span-2">
+            <dt className="text-muted">Product ID (UUID)</dt>
+            <dd className="mt-0.5 break-all font-mono text-[11px] text-ink">{product.id}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Created</dt>
+            <dd className="mt-0.5 text-ink">{formatDate(product.createdAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Updated</dt>
+            <dd className="mt-0.5 text-ink">{product.updatedAt ? formatDate(product.updatedAt) : "—"}</dd>
+          </div>
+        </dl>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/admin/gear/${product.slug}`}
+              onClick={onClose}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-xs font-semibold text-ink transition hover:border-brand-400"
+            >
+              Open Full Page
+            </Link>
+            {onPreview && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onPreview(product.slug);
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-xs font-medium text-muted transition hover:text-ink"
+              >
+                <ExternalLink size={13} /> Preview
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {onEdit && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  onClose();
+                  onEdit(product);
+                }}
+              >
+                <Edit3 size={14} /> Edit
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="border-destructive/40 text-destructive hover:bg-destructive-light"
+                onClick={() => {
+                  onClose();
+                  onDelete(product);
+                }}
+              >
+                <Trash2 size={14} /> Delete
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </ModalShell>
+  );
+}
+
+// ------------------------------------------------------------------ review modals
+export function ReviewFormModal({
+  editing,
+  form,
+  products,
+  pending,
+  onChange,
+  onSubmit,
+  onClose,
+}: {
+  editing: AdminReview | null;
+  form: ReviewFormState;
+  products: Product[];
+  pending: boolean;
+  onChange: React.Dispatch<React.SetStateAction<ReviewFormState>>;
+  onSubmit: (e: React.FormEvent) => void;
+  onClose: () => void;
+}) {
+  return (
+    <ModalShell
+      title={editing ? "Edit Product Review" : "Add Product Review"}
+      subtitle={editing ? `${editing.productName}` : "Create a verified catalog review entry."}
+      ariaLabel={editing ? "Edit review" : "Add review"}
+      maxWidth="max-w-lg"
+      onClose={onClose}
+    >
+      <form onSubmit={onSubmit} className="mt-4 space-y-4">
+        {!editing && (
+          <Field label="Product *" htmlFor="rev-product">
+            <Select
+              id="rev-product"
+              required
+              className="w-full"
+              value={form.productId}
+              onChange={(e) => onChange((f) => ({ ...f, productId: e.target.value }))}
+            >
+              <option value="">Select a product…</option>
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.brand})
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Field label="Reviewer name *" htmlFor="rev-user">
+            <Input
+              id="rev-user"
+              required
+              value={form.userName}
+              onChange={(e) => onChange((f) => ({ ...f, userName: e.target.value }))}
+              placeholder="e.g. Morgan T."
+            />
+          </Field>
+          <Field label="Rating *" htmlFor="rev-rating">
+            <Select
+              id="rev-rating"
+              className="w-full"
+              value={form.rating}
+              onChange={(e) => onChange((f) => ({ ...f, rating: e.target.value }))}
+            >
+              {[5, 4, 3, 2, 1].map((r) => (
+                <option key={r} value={String(r)}>
+                  {r} ★
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <Field label="Title" htmlFor="rev-title">
+          <Input
+            id="rev-title"
+            value={form.title}
+            onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))}
+            placeholder="Short summary headline (optional)"
+          />
+        </Field>
+        <Field label="Review body *" htmlFor="rev-body">
+          <textarea
+            id="rev-body"
+            required
+            rows={4}
+            className="field min-h-[100px] py-2 text-sm"
+            value={form.body}
+            onChange={(e) => onChange((f) => ({ ...f, body: e.target.value }))}
+            placeholder="Write the detailed customer review (at least 5 characters)…"
+          />
+        </Field>
+        <div className="flex items-center justify-end gap-2.5 border-t border-line pt-3">
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="dark" loading={pending}>
+            {editing ? "Save Changes" : "Create Review"}
+          </Button>
+        </div>
+      </form>
+    </ModalShell>
+  );
+}
+
+export function ReviewInfoModal({
+  review,
+  onClose,
+  onEdit,
+  onDelete,
+}: {
+  review: AdminReview;
+  onClose: () => void;
+  onEdit?: (review: AdminReview) => void;
+  onDelete?: (review: AdminReview) => void;
+}) {
+  return (
+    <ModalShell
+      title={
+        <>
+          <Info size={18} className="text-brand-600 dark:text-brand-300" />
+          <span>Review Details</span>
+        </>
+      }
+      subtitle={`Submitted by ${review.userName} · ${formatDate(review.createdAt)}`}
+      ariaLabel={`Review info by ${review.userName}`}
+      maxWidth="max-w-lg"
+      onClose={onClose}
+    >
+      <div className="mt-4 space-y-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface/50 p-3.5">
+          <div>
+            <p className="text-xs text-muted">Product</p>
+            {review.productSlug ? (
+              <Link
+                href={`/admin/gear/${review.productSlug}`}
+                onClick={onClose}
+                className="font-semibold text-brand-700 hover:underline dark:text-brand-300"
+              >
+                {review.productName || review.productSlug}
+              </Link>
+            ) : (
+              <p className="font-semibold text-ink">{review.productName || review.productId}</p>
+            )}
+          </div>
+          <div className="inline-flex items-center gap-1 rounded-full bg-warning-light px-2.5 py-1 text-xs font-bold text-warning-foreground">
+            <Star size={13} className="fill-warning text-warning" /> {review.rating} / 5
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-line bg-card p-4">
+          {review.title && <h3 className="font-semibold text-ink">{review.title}</h3>}
+          <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink">{review.body}</p>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-surface/40 p-3.5 text-xs">
+          <div>
+            <dt className="text-muted">Author</dt>
+            <dd className="mt-0.5 font-medium text-ink">{review.userName}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Source</dt>
+            <dd className="mt-0.5 font-medium text-ink">{review.userId ? "Registered account" : "Curated / Admin"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Created</dt>
+            <dd className="mt-0.5 text-ink">{formatDate(review.createdAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Updated</dt>
+            <dd className="mt-0.5 text-ink">{formatDate(review.updatedAt)}</dd>
+          </div>
+          <div className="col-span-2">
+            <dt className="text-muted">Review ID (UUID)</dt>
+            <dd className="mt-0.5 break-all font-mono text-[11px] text-ink">{review.id}</dd>
+          </div>
+        </dl>
+
+        <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            Close
+          </Button>
+          {onEdit && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onClose();
+                onEdit(review);
+              }}
+            >
+              <Edit3 size={14} /> Edit
+            </Button>
+          )}
+          {onDelete && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="border-destructive/40 text-destructive hover:bg-destructive-light"
+              onClick={() => {
+                onClose();
+                onDelete(review);
+              }}
+            >
+              <Trash2 size={14} /> Delete
+            </Button>
+          )}
+        </div>
+      </div>
+    </ModalShell>
+  );
+}
+
+// ------------------------------------------------------------------ account modals
+export function AccountFormModal({
+  editing,
+  form,
+  isSelf,
+  pending,
+  onChange,
+  onSubmit,
+  onClose,
+}: {
+  editing: AdminUserItem | null;
+  form: AccountFormState;
+  isSelf: boolean;
+  pending: boolean;
+  onChange: React.Dispatch<React.SetStateAction<AccountFormState>>;
+  onSubmit: (e: React.FormEvent) => void;
+  onClose: () => void;
+}) {
+  return (
+    <ModalShell
+      title={editing ? `Edit Account` : "Add New Account"}
+      subtitle={editing ? editing.email : "Create an ADMIN or MEMBER account."}
+      ariaLabel={editing ? "Edit account" : "Add account"}
+      maxWidth="max-w-lg"
+      onClose={onClose}
+    >
+      <form onSubmit={onSubmit} className="mt-4 space-y-4">
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Field label="Full name *" htmlFor="acc-name">
+            <Input
+              id="acc-name"
+              required
+              value={form.name}
+              onChange={(e) => onChange((f) => ({ ...f, name: e.target.value }))}
+              placeholder="e.g. Jordan Trail"
+            />
+          </Field>
+          <Field label="Role *" htmlFor="acc-role">
+            <Select
+              id="acc-role"
+              className="w-full"
+              value={form.role}
+              disabled={isSelf}
+              onChange={(e) =>
+                onChange((f) => ({
+                  ...f,
+                  role: e.target.value === "ADMIN" ? "ADMIN" : "MEMBER",
+                }))
+              }
+            >
+              <option value="MEMBER">MEMBER</option>
+              <option value="ADMIN">ADMIN</option>
+            </Select>
+          </Field>
+        </div>
+        <Field label="Email address *" htmlFor="acc-email">
+          <Input
+            id="acc-email"
+            type="email"
+            required
+            value={form.email}
+            onChange={(e) => onChange((f) => ({ ...f, email: e.target.value }))}
+            placeholder="user@example.com"
+          />
+        </Field>
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Field
+            label={editing ? "New password (optional)" : "Password *"}
+            htmlFor="acc-password"
+            hint={editing ? "Leave blank to keep current password." : "Minimum 3 characters."}
+          >
+            <Input
+              id="acc-password"
+              type="password"
+              required={!editing}
+              value={form.password}
+              onChange={(e) => onChange((f) => ({ ...f, password: e.target.value }))}
+              placeholder={editing ? "Unchanged" : "Enter password"}
+            />
+          </Field>
+          <Field label="Display title" htmlFor="acc-title">
+            <Input
+              id="acc-title"
+              value={form.title}
+              onChange={(e) => onChange((f) => ({ ...f, title: e.target.value }))}
+              placeholder="Explorer / Administrator"
+            />
+          </Field>
+        </div>
+        <Field label="Avatar URL / path" htmlFor="acc-avatar">
+          <Input
+            id="acc-avatar"
+            value={form.avatar}
+            onChange={(e) => onChange((f) => ({ ...f, avatar: e.target.value }))}
+            placeholder="/images/avatars/..."
+          />
+        </Field>
+        <div className="flex items-center justify-end gap-2.5 border-t border-line pt-3">
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="dark" loading={pending}>
+            {editing ? "Save Changes" : "Create Account"}
+          </Button>
+        </div>
+      </form>
+    </ModalShell>
+  );
+}
+
+export function AccountDetailModal({
+  account,
+  isSelf,
+  onClose,
+  onEdit,
+  onDelete,
+}: {
+  account: AdminUserItem;
+  isSelf: boolean;
+  onClose: () => void;
+  onEdit: (account: AdminUserItem) => void;
+  onDelete: (account: AdminUserItem) => void;
+}) {
+  return (
+    <ModalShell
+      title={
+        <>
+          <Info size={18} className="text-brand-600 dark:text-brand-300" />
+          <span>Account Details</span>
+        </>
+      }
+      subtitle={`Registered ${formatDate(account.createdAt)}`}
+      ariaLabel={`Account details for ${account.name}`}
+      maxWidth="max-w-lg"
+      onClose={onClose}
+    >
+      <div className="mt-4 space-y-4 text-sm">
+        <div className="flex items-center gap-3.5 rounded-xl border border-line bg-surface/50 p-3.5">
+          <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-brand-700 text-white ring-2 ring-line">
+            {account.avatar ? (
+              <Image src={account.avatar} alt={account.name} fill sizes="56px" className="object-cover" />
+            ) : (
+              <span className="grid h-full w-full place-items-center text-lg font-semibold">
+                {account.name.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="truncate font-semibold text-ink">{account.name}</p>
+              <Badge tone={account.role === "ADMIN" ? "dark" : "brand"}>{account.role}</Badge>
+              {isSelf && <Badge tone="info">You</Badge>}
+            </div>
+            <p className="mt-0.5 inline-flex items-center gap-1.5 truncate text-xs text-muted">
+              <Mail size={12} /> {account.email}
+            </p>
+            <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-muted">
+              <ShieldCheck size={12} /> {account.title || "Explorer"}
+            </p>
+          </div>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-card p-3.5 text-xs">
+          <div>
+            <dt className="text-muted">Role</dt>
+            <dd className="mt-0.5 font-semibold text-ink">{account.role}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Active / Completed Orders</dt>
+            <dd className="mt-0.5 font-semibold tabular-nums text-ink">{account.orderCount}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Joined</dt>
+            <dd className="mt-0.5 text-ink">{formatDate(account.createdAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Last Updated</dt>
+            <dd className="mt-0.5 text-ink">{account.updatedAt ? formatDate(account.updatedAt) : "—"}</dd>
+          </div>
+          <div className="col-span-2">
+            <dt className="text-muted">Account ID (UUID)</dt>
+            <dd className="mt-0.5 break-all font-mono text-[11px] text-ink">{account.id}</dd>
+          </div>
+        </dl>
+
+        <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            Close
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              onClose();
+              onEdit(account);
+            }}
+          >
+            <Edit3 size={14} /> Edit
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isSelf}
+            title={isSelf ? "Cannot delete your own account" : undefined}
+            className="border-destructive/40 text-destructive hover:bg-destructive-light disabled:opacity-50"
+            onClick={() => {
+              onClose();
+              onDelete(account);
+            }}
+          >
+            <Trash2 size={14} /> Delete
           </Button>
         </div>
       </div>

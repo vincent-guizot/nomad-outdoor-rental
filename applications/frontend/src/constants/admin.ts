@@ -1,18 +1,59 @@
-import { Ban, Box, CheckCircle2, Layers, ReceiptText, RotateCcw, Ticket, Truck, Users } from "lucide-react";
+import {
+  Ban,
+  Box,
+  CheckCircle2,
+  Layers,
+  LayoutDashboard,
+  MessageSquareQuote,
+  ReceiptText,
+  RotateCcw,
+  Ticket,
+  Truck,
+  Users,
+} from "lucide-react";
 import type { AdminTransaction } from "@/types/admin";
 import type { Product } from "@/types/catalog";
 
-// ------------------------------------------------------------------ tabs & status
-export type AdminTab = "products" | "transactions" | "categories" | "coupons" | "users";
+// ------------------------------------------------------------------ navigation & preview
+export interface AdminNavItem {
+  label: string;
+  desc: string;
+  href: string;
+  icon: typeof Box;
+  exact?: boolean;
+}
 
-export const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof Box }[] = [
-  { id: "products", label: "Gear & Inventory", icon: Box },
-  { id: "transactions", label: "All Transactions", icon: ReceiptText },
-  { id: "categories", label: "Categories", icon: Layers },
-  { id: "coupons", label: "Coupons", icon: Ticket },
-  { id: "users", label: "Accounts", icon: Users },
+export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
+  { label: "Overview", desc: "KPIs & alerts", href: "/admin", icon: LayoutDashboard, exact: true },
+  { label: "Gear & Inventory", desc: "Products & stock", href: "/admin/gear", icon: Box },
+  { label: "Transactions", desc: "Orders, rentals & returns", href: "/admin/transactions", icon: ReceiptText },
+  { label: "Categories", desc: "Catalog groups", href: "/admin/categories", icon: Layers },
+  { label: "Coupons", desc: "Discount vouchers", href: "/admin/coupons", icon: Ticket },
+  { label: "Reviews", desc: "Customer feedback", href: "/admin/reviews", icon: MessageSquareQuote },
+  { label: "Accounts", desc: "Admins & members", href: "/admin/accounts", icon: Users },
 ];
 
+export const ADMIN_PREVIEW_STORAGE_KEY = "nomad_admin_preview";
+
+/** Rute katalog yang boleh dibuka Admin saat mode Preview Storefront (read-only). */
+const PREVIEW_EXACT_PATHS = new Set(["/"]);
+const PREVIEW_PREFIX_PATHS = [
+  "/shop",
+  "/categories",
+  "/collections",
+  "/products",
+  "/rent",
+  "/journal",
+  "/about",
+  "/help",
+];
+
+export function isPreviewAllowedPath(pathname: string): boolean {
+  if (PREVIEW_EXACT_PATHS.has(pathname)) return true;
+  return PREVIEW_PREFIX_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+// ------------------------------------------------------------------ status & quick actions
 export const ADMIN_STATUS_OPTIONS: Record<AdminTransaction["type"], string[]> = {
   order: ["processing", "shipped", "delivered", "returned", "cancelled"],
   rental: ["upcoming", "active", "completed", "cancelled"],
@@ -85,6 +126,40 @@ export interface CouponFormState {
   value: string;
   description: string;
 }
+
+export interface ReviewFormState {
+  productId: string;
+  userName: string;
+  rating: string;
+  title: string;
+  body: string;
+}
+
+export const EMPTY_REVIEW_FORM: ReviewFormState = {
+  productId: "",
+  userName: "",
+  rating: "5",
+  title: "",
+  body: "",
+};
+
+export interface AccountFormState {
+  name: string;
+  email: string;
+  password: string;
+  role: "ADMIN" | "MEMBER";
+  title: string;
+  avatar: string;
+}
+
+export const EMPTY_ACCOUNT_FORM: AccountFormState = {
+  name: "",
+  email: "",
+  password: "",
+  role: "MEMBER",
+  title: "Explorer",
+  avatar: "",
+};
 
 export const EMPTY_CATEGORY_FORM: CategoryFormState = {
   name: "",

@@ -19,6 +19,7 @@ const {
   findOrder,
   notify,
 } = require("../repositories/orders.repository");
+const { hashPassword } = require("../common/auth/password");
 const { PricingService } = require("./pricing.service");
 const { TransactionsService } = require("./transactions.service");
 
@@ -717,6 +718,117 @@ class AdminService {
     return new Paginated(items, pagination);
   }
 
+  static async toAdminUser(db, user) {
+    const u = typeof user.get === "function" ? user.get({ plain: true }) : user;
+    const orderCount = await db.models.Order.count({
+      where: { userId: u.id, status: { [Op.ne]: "cancelled" } },
+    });
+    return {
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      avatar: u.avatar ?? null,
+      role: u.role,
+      title: u.title,
+      orderCount: Number(orderCount),
+      createdAt: iso(u.createdAt),
+      updatedAt: iso(u.updatedAt ?? u.createdAt),
+    };
+  }
+
+  static async getUser(db, id) {
+    const user = await db.models.User.findByPk(id, {
+      attributes: [
+        "id",
+        "name",
+        "email",
+        "avatar",
+        "role",
+        "title",
+        "createdAt",
+        "updatedAt",
+      ],
+    });
+    if (!user) throw new NotFoundError("Account");
+    return AdminService.toAdminUser(db, user);
+  }
+
+  static async createUser(db, input) {
+    const email = input.email.toLowerCase();
+    const exists = await db.models.User.findOne({
+      attributes: ["id"],
+      where: { email },
+    });
+    if (exists) {
+      throw new ConflictError(
+        "An account with this email already exists",
+        "EMAIL_TAKEN",
+        { email: "Already in use" },
+      );
+    }
+    const created = await db.models.User.create({
+      name: input.name,
+      email,
+      passwordHash: await hashPassword(input.password),
+      role: input.role ?? "MEMBER",
+      title: input.title || (input.role === "ADMIN" ? "Administrator" : "Explorer"),
+      avatar: input.avatar ?? null,
+    });
+    return AdminService.toAdminUser(db, created);
+  }
+
+  static async updateUser(db, id, patch, actorId) {
+    const current = await db.models.User.findByPk(id);
+    if (!current) throw new NotFoundError("Account");
+
+    if (actorId && actorId === id && patch.role && patch.role !== "ADMIN") {
+      throw new UnprocessableError(
+        "You cannot remove your own administrator role",
+        "CANNOT_DEMOTE_SELF",
+      );
+    }
+
+    if (patch.email && patch.email.toLowerCase() !== current.email) {
+      const taken = await db.models.User.findOne({
+        attributes: ["id"],
+        where: { email: patch.email.toLowerCase(), id: { [Op.ne]: id } },
+      });
+      if (taken) {
+        throw new ConflictError(
+          "An account with this email already exists",
+          "EMAIL_TAKEN",
+          { email: "Already in use" },
+        );
+      }
+    }
+
+    const updates = {
+      name: patch.name ?? current.name,
+      email: patch.email ? patch.email.toLowerCase() : current.email,
+      role: patch.role ?? current.role,
+      title: patch.title ?? current.title,
+      avatar: patch.avatar !== undefined ? patch.avatar : current.avatar,
+    };
+    if (patch.password) {
+      updates.passwordHash = await hashPassword(patch.password);
+    }
+
+    await current.update(updates);
+    return AdminService.toAdminUser(db, current);
+  }
+
+  static async deleteUser(db, id, actorId) {
+    if (actorId && actorId === id) {
+      throw new UnprocessableError(
+        "You cannot delete your own account",
+        "CANNOT_DELETE_SELF",
+      );
+    }
+    const removed = await db.models.User.destroy({ where: { id } });
+    if (!removed) throw new NotFoundError("Account");
+    return null;
+  }
+
   static async listCoupons(db) {
     const rows = await db.models.DiscountCode.findAll({
       attributes: ["code", "type", "value", "description"],
@@ -776,6 +888,168 @@ class AdminService {
     });
     if (!removed) throw new NotFoundError("Coupon");
     return null;
+  }
+
+  static toAdminReview(row) {
+    const r = typeof row.get === "function" ? row.get({ plain: true }) : row;
+    return {
+      id: r.id,
+      productId: r.productId,
+      productName: r.product?.name ?? "",
+      productSlug: r.product?.slug ?? "",
+      userId: r.userId ?? null,
+      userName: r.userName,
+      rating: Number(r.rating),
+      title: r.title ?? null,
+      body: r.body,
+      createdAt: iso(r.createdAt),
+      updatedAt: iso(r.updatedAt),
+    };
+  }
+
+  static async recalcProductRating(t, productId) {
+    const stats = await t.models.Review.findOne({
+      attributes: [
+        [fn("COUNT", col("id")), "cnt"],
+        [fn("AVG", col("rating")), "avg"],
+      ],
+      where: { productId },
+      raw: true,
+      transaction: t.transaction,
+    });
+    const reviewCount = Number(stats?.cnt ?? 0);
+    const rating =
+      reviewCount > 0 ? Math.round(Number(stats.avg) * 10) / 10 : 0;
+    await t.models.Product.update(
+      { rating, reviewCount },
+      { where: { id: productId }, transaction: t.transaction },
+    );
+  }
+
+  static async listReviews(
+    db,
+    { page = 1, limit = 12, q, productId, rating, sort = "-createdAt" } = {},
+  ) {
+    const where = {};
+    if (productId) where.productId = productId;
+    if (rating !== undefined) where.rating = rating;
+    if (q) {
+      const pattern = `%${q.toLowerCase()}%`;
+      where[Op.or] = [
+        sqWhere(fn("LOWER", col("Review.user_name")), { [Op.like]: pattern }),
+        sqWhere(fn("LOWER", col("Review.title")), { [Op.like]: pattern }),
+        sqWhere(fn("LOWER", col("Review.body")), { [Op.like]: pattern }),
+        sqWhere(fn("LOWER", col("product.name")), { [Op.like]: pattern }),
+      ];
+    }
+
+    const orderMap = {
+      "-createdAt": [["createdAt", "DESC"], ["id", "ASC"]],
+      createdAt: [["createdAt", "ASC"], ["id", "ASC"]],
+      "-rating": [["rating", "DESC"], ["createdAt", "DESC"]],
+      rating: [["rating", "ASC"], ["createdAt", "DESC"]],
+    };
+    const order = orderMap[sort] ?? orderMap["-createdAt"];
+    const offset = (page - 1) * limit;
+
+    const { rows, count } = await db.models.Review.findAndCountAll({
+      where,
+      include: [
+        {
+          model: db.models.Product,
+          as: "product",
+          attributes: ["id", "name", "slug"],
+          required: false,
+        },
+      ],
+      order,
+      limit,
+      offset,
+      subQuery: false,
+    });
+
+    const pagination = pageInfo(Number(count), page, limit);
+    return new Paginated(
+      rows.map((r) => AdminService.toAdminReview(r)),
+      pagination,
+    );
+  }
+
+  static createReview(db, input) {
+    return db.tx(async (t) => {
+      const product = await t.models.Product.findByPk(input.productId, {
+        attributes: ["id", "name", "slug"],
+        transaction: t.transaction,
+      });
+      if (!product) throw new NotFoundError("Product");
+
+      const created = await t.models.Review.create(
+        {
+          productId: product.id,
+          userId: null,
+          userName: input.userName,
+          rating: input.rating,
+          title: input.title ?? null,
+          body: input.body,
+        },
+        { transaction: t.transaction },
+      );
+
+      await AdminService.recalcProductRating(t, product.id);
+
+      return AdminService.toAdminReview({
+        ...created.get({ plain: true }),
+        product: product.get({ plain: true }),
+      });
+    });
+  }
+
+  static updateReview(db, id, patch) {
+    return db.tx(async (t) => {
+      const current = await t.models.Review.findByPk(id, {
+        include: [
+          {
+            model: t.models.Product,
+            as: "product",
+            attributes: ["id", "name", "slug"],
+            required: false,
+          },
+        ],
+        transaction: t.transaction,
+      });
+      if (!current) throw new NotFoundError("Review");
+
+      await current.update(
+        {
+          userName: patch.userName ?? current.userName,
+          rating: patch.rating ?? current.rating,
+          title: patch.title !== undefined ? patch.title : current.title,
+          body: patch.body ?? current.body,
+        },
+        { transaction: t.transaction },
+      );
+
+      if (patch.rating !== undefined) {
+        await AdminService.recalcProductRating(t, current.productId);
+      }
+
+      return AdminService.toAdminReview(current);
+    });
+  }
+
+  static deleteReview(db, id) {
+    return db.tx(async (t) => {
+      const current = await t.models.Review.findByPk(id, {
+        attributes: ["id", "productId"],
+        transaction: t.transaction,
+      });
+      if (!current) throw new NotFoundError("Review");
+
+      const productId = current.productId;
+      await current.destroy({ transaction: t.transaction });
+      await AdminService.recalcProductRating(t, productId);
+      return null;
+    });
   }
 }
 

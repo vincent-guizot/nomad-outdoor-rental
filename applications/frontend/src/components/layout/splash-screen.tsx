@@ -32,7 +32,14 @@ export function SplashScreen() {
     const dialog = dialogRef.current;
     // /welcome sudah merupakan halaman intro tersendiri.
     if (!dialog) return;
-    if (window.location.pathname === "/welcome") {
+    const { pathname } = window.location;
+    if (
+      pathname === "/welcome" ||
+      pathname === "/login" ||
+      pathname === "/register" ||
+      pathname === "/admin" ||
+      pathname.startsWith("/admin/")
+    ) {
       setSplashOpen(false);
       return;
     }

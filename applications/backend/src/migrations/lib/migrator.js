@@ -5,18 +5,30 @@ const { Sequelize } = require("sequelize");
 const { assertDestructiveAllowed } = require("../../config/database-guards");
 
 const MIGRATIONS_DIR = path.resolve(__dirname, "..");
+const LEGACY_VERSIONS = {
+  "20261201011937-0001_initial_schema.js": "0001_initial_schema",
+  "20261201011939-0002_refresh_tokens.js": "0002_refresh_tokens",
+  "20261201011941-0003_entity_uuids.js": "0003_entity_uuids",
+  "20261201011942-0004_timestamps.js": "0004_timestamps",
+};
 
 function listMigrations() {
-  return fs.readdirSync(MIGRATIONS_DIR).filter((file) => file.endsWith(".js")).sort().map((file) => ({
-    file,
-    version: require(path.join(MIGRATIONS_DIR, file)).legacyVersion ?? file,
-  }));
+  return fs
+    .readdirSync(MIGRATIONS_DIR)
+    .filter((file) => file.endsWith(".js"))
+    .sort()
+    .map((file) => ({
+      file,
+      version: LEGACY_VERSIONS[file] ?? file,
+    }));
 }
 
-// Adopt only recorded migrations; never infer applied schema from table names.
+// Adopt legacy schema_migrations once before SequelizeMeta exists; never re-add rolled-back rows.
 async function adoptLegacyMigrations(db) {
-  const { present } = await db.one("SELECT to_regclass('schema_migrations') IS NOT NULL AS present");
-  if (!present) return;
+  const { legacyPresent, metaPresent } = await db.one(
+    "SELECT to_regclass('schema_migrations') IS NOT NULL AS \"legacyPresent\", to_regclass('\"SequelizeMeta\"') IS NOT NULL AS \"metaPresent\"",
+  );
+  if (!legacyPresent || metaPresent) return;
   const known = new Map(listMigrations().map((m) => [m.version, m.file]));
   await db.tx(async (t) => {
     const rows = await t.many("SELECT version FROM schema_migrations ORDER BY version");

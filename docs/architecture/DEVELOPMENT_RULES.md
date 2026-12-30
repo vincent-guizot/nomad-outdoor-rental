@@ -44,7 +44,7 @@ Kolom lokasi merujuk pada berkas aktif di dalam `applications/backend/` dan `app
 - Refresh token acak (7 hari) disimpan sebagai hash SHA-256 dan dicabut saat `POST /api/auth/logout`.
 - Nomor kartu pembayaran disimulasikan dan tidak pernah disimpan (hanya `brand` & `last4`).
 - Query aplikasi memakai ORM Sequelize tanpa SQL manual di `services/` dan `repositories/` (pengecualian tunggal: `pg_advisory_xact_lock` di `OrdersRepository.nextOrderNumber` untuk mencegah benturan nomor order). Uang disimpan sebagai integer sen.
-- Port PostgreSQL di Docker hanya diikat ke `127.0.0.1:1000`.
+- API di Docker mengakses PostgreSQL lokal melalui alias `db:1000`.
 
 ## Frontend (`applications/frontend/`)
 

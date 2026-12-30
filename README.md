@@ -15,12 +15,13 @@ journal (artikel & panduan), koleksi kurasi, dan riwayat transaksi pelanggan.
 
 ## Quick Start
 
+Untuk Docker, siapkan `applications/backend/.env.docker.local` dengan `DATABASE_URL` untuk `db:1000/nomad` dan `JWT_SECRET`. Jalankan `docker compose up -d --build` dari root setelah PostgreSQL lokal aktif.
+
 Butuh **Node.js 22.9+** dan **PostgreSQL 17** lokal di port `1000` (atau Docker / Neon Serverless PostgreSQL).
 Port default: **DB `1000` · API `3210` · Web `5210`**.
 
 ```bash
-# Database (opsional via Docker) — PostgreSQL 17 di 127.0.0.1:1000
-docker compose up -d db
+# Aktifkan PostgreSQL 17 di 127.0.0.1:1000 sebelum menjalankan API.
 
 # Terminal 1 — API (http://localhost:3210/api · Swagger: http://localhost:3210/api/docs)
 cd applications/backend
@@ -120,7 +121,7 @@ Pembayaran **disimulasikan** — tidak ada transaksi uang sungguhan.
 ```text
 nomad/
   package.json                 ← script workspace (dev, build, lint, typecheck, db:*)
-  docker-compose.yml           ← PostgreSQL 17 lokal (127.0.0.1:1000)
+  docker-compose.yml           ← API (3210) dengan PostgreSQL lokal melalui db:1000
   docs/                        ← dokumentasi proyek terkelompok
     api/                       ← API_CONTRACT.md & openapi.json (63 paths, 78 operasi)
     architecture/              ← PROJECT_CONTRACT.md, DEVELOPMENT_RULES.md, DEFINITION_OF_DONE.md

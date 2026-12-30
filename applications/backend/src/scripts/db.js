@@ -1,4 +1,4 @@
-﻿/** Database commands delegate to Sequelize CLI; JSON generation stays local. */
+/** Database commands delegate to Sequelize CLI; JSON generation stays local. */
 const { spawnSync } = require("node:child_process");
 const { Client } = require("pg");
 const { loadEnv } = require("../common/config/env");
@@ -89,6 +89,6 @@ async function main() {
 
 main().catch((err) => {
   console.error(`✖ ${err.message}`);
-  if (err.code === "ECONNREFUSED") console.error("PostgreSQL is not reachable. Start PostgreSQL 17 on localhost:1000 or run: docker compose up -d db");
+  if (err.code === "ECONNREFUSED") console.error("PostgreSQL is not reachable. Start PostgreSQL 17 on the host at port 1000");
   process.exitCode = 1;
 });

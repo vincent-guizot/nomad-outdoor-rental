@@ -25,8 +25,7 @@ Lihat juga: [`docs/api/API_CONTRACT.md`](../../docs/api/API_CONTRACT.md) · [`do
 ## Menjalankan
 
 ```bash
-# Opsional via Docker (dari root repo) — PostgreSQL 17 di 127.0.0.1:1000
-docker compose up -d db
+# Aktifkan PostgreSQL 17 di 127.0.0.1:1000 sebelum menjalankan API.
 
 cd applications/backend
 npm install
